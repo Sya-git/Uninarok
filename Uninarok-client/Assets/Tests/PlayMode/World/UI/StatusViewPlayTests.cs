@@ -484,7 +484,7 @@ namespace Uninarok.World.PlayTests
             binder.Skin = Load<StatusSkin>("Assets/Data/UI/StatusSkin.asset");
             binder.WindowTree = Load<VisualTreeAsset>("Assets/UI/Status/StatusWindow.uxml");
             if (settings != null) binder.World = InactiveWorld(settings);
-            binder.UseSources(_session, _actions.FindAction("World/StatusWindow"), hotkeys ?? (() => true),
+            binder.UseSources(_session, null, hotkeys ?? (() => true),
                 prefs ?? new MemoryPrefs());
             go.SetActive(true);
             return binder;
@@ -710,7 +710,7 @@ namespace Uninarok.World.PlayTests
             equipment.Style = Load<StyleSheet>("Assets/UI/Equipment/Equipment.uss");
             equipment.Skin = Load<EquipmentSkin>("Assets/Data/UI/EquipmentSkin.asset");
             equipment.WindowTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipmentWindow.uxml");
-            equipment.UseSources(_session, _actions.FindAction("World/EquipmentWindow"), () => true, prefs,
+            equipment.UseSources(_session, null, () => true, prefs,
                 new ItemDatabase(Make<ItemTableAsset>(t => t.Records = new ItemTableAsset.Record[0])));
             go.SetActive(true);
             return equipment;

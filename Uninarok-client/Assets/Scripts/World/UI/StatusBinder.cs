@@ -15,7 +15,6 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class StatusBinder : MonoBehaviour
     {
-        const string ActionName = "World/StatusWindow";
         // Ao lado da posição inicial da janela Equipamentos; a posição lembrada vale mais.
         const float DefaultXRatio = 0.2f, DefaultYRatio = 0.25f;   // em fração da tela
         const float DefaultXOffset = 290f;                         // largura da janela Equipamentos e uma folga
@@ -30,28 +29,25 @@ namespace Uninarok.World.UI
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input e PlayerPrefs.
         WorldSession _testSession;
-        InputAction _testAction;
         Func<bool> _testHotkeys;
         IStatusPrefs _testPrefs;
+        KeyBindings _testKeys;
         bool _testSources;
 
-        InputAction _action;
-        WorldSession _bound;              // a sessão que a vista mostra
+        WorldSession _bound;             // a sessão que a vista mostra
         StatusWindowModel _model;
         StatusView _view;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        KeyBindings Keys => _testSources ? _testKeys : World != null ? World.Keys : null;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool IsOpen => _view != null && _view.Window.IsOpen;
 
-        void OnEnable()
-        {
-            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
-        }
-
+        // SPEC-0024 FR-16: a tecla vem do KeyBindings (remapeável); o casamento exato de Alt/Ctrl já exclui o AltGr.
         void Update()
         {
-            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleWindow();
+            KeyBindings keys = Keys;
+            if (keys != null && ShortcutsAllowed && keys.WasPressed(KeyActions.Status)) ToggleWindow();
         }
 
         // Só redesenha se uma das versões mudou (StatusView.Refresh).
@@ -137,14 +133,21 @@ namespace Uninarok.World.UI
 
         // ---- para os testes ----
 
-        // Antes de ativar o componente: troca as fontes do jogo (sessão, ação, atalhos e preferências).
-        internal void UseSources(WorldSession session, InputAction action, Func<bool> hotkeys, IStatusPrefs prefs)
+        // Antes de ativar o componente: troca as fontes do jogo (sessão, atalhos, preferências e teclas). "action" já não é lido
+        // (a tecla vem do KeyBindings); sem "keys", vale o teclado real com as teclas padrão.
+        internal void UseSources(WorldSession session, InputAction action, Func<bool> hotkeys, IStatusPrefs prefs,
+            KeyBindings keys = null)
         {
             _testSources = true;
             _testSession = session;
-            _testAction = action;
             _testHotkeys = hotkeys;
             _testPrefs = prefs;
+            _testKeys = keys ?? new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
         }
 
         internal StatusView View => _view;

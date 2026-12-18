@@ -25,6 +25,9 @@ namespace Uninarok.World.UI
         public WorldBootstrap World;
         public RestartPromptView Prompt;
 
+        internal const string LeaveRefusedText = "Espere alguns segundos depois de lutar para sair.";
+
+        OwnLeave _leave;
         readonly UiEscapeStack _escape = new UiEscapeStack();
         public UiEscapeStack Escape => _escape;
         InputAction _menu;
@@ -88,6 +91,7 @@ namespace Uninarok.World.UI
         {
             _menu = Input != null && Input.Actions != null ? Input.Actions.FindAction("World/Menu") : null;
             if (World != null) World.WorldLeft += OnWorldLeft;
+            BindLeave();
             EnterGame();
             if (Input != null)
             {
@@ -101,8 +105,32 @@ namespace Uninarok.World.UI
             }
         }
 
+        // SPEC-0024 FR-4, FR-5; PLAN-0024 4.2: a recusa de sair vira aviso (o jogo segue); o aceite fecha o aplicativo, sem confirmação.
+        // A sessão nasce na conexão, depois do OnEnable: o vínculo é refeito quando ela muda.
+        void BindLeave()
+        {
+            OwnLeave leave = World != null && World.Session != null ? World.Session.Leave : null;
+            if (leave == _leave) return;
+            UnbindLeave();
+            _leave = leave;
+            if (_leave == null) return;
+            _leave.Refused += OnLeaveRefused;
+            _leave.QuitAccepted += GameQuit.Run;
+        }
+
+        void UnbindLeave()
+        {
+            if (_leave == null) return;
+            _leave.Refused -= OnLeaveRefused;
+            _leave.QuitAccepted -= GameQuit.Run;
+            _leave = null;
+        }
+
+        void OnLeaveRefused() => Root?.Dialogs?.Message(LeaveRefusedText);
+
         void OnDisable()
         {
+            UnbindLeave();
             if (World != null) World.WorldLeft -= OnWorldLeft;
             if (Input != null && Input.Blocked == _inputBlocked) Input.Blocked = _inputBefore;
             if (CameraInput != null && CameraInput.Blocked == _cameraBlocked) CameraInput.Blocked = _cameraBefore;
@@ -110,6 +138,7 @@ namespace Uninarok.World.UI
 
         void Update()
         {
+            BindLeave();
             EnterGame();
             // Um diálogo aberto captura o teclado, mas o Esc ainda o responde. Fora do jogo, quem lê o Esc é o Front.
             if (_menu != null && _menu.WasPressedThisFrame() && (ShortcutsAllowed || (InGame && DialogOpen))) _escape.Dispatch();

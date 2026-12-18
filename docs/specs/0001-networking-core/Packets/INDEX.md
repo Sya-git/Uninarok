@@ -72,8 +72,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0143` | [NPC_NUMBER_ANSWER](Out/MapServer/NPC_NUMBER_ANSWER.md) | 10 | implemented | cold |
 | Cliente para servidor de mapa | `0x0146` | [NPC_CLOSE_REQUEST](Out/MapServer/NPC_CLOSE_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x0178` | [IDENTIFY_SELECT](Out/MapServer/IDENTIFY_SELECT.md) | 4 | implemented | cold |
-| Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
+| Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x0292` | [STANDING_RESURRECTION](Out/MapServer/STANDING_RESURRECTION.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
 | Cliente para servidor de mapa | `0x01E8` | [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) | 28 | implemented | cold |
 | Cliente para servidor de mapa | `0x0202` | [FRIEND_ADD](Out/MapServer/FRIEND_ADD.md) | 26 | implemented | cold |
@@ -125,6 +126,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00A1` | [ITEM_DISAPPEAR](In/MapServer/ITEM_DISAPPEAR.md) | 6 | implemented | hot |
 | Servidor de mapa para cliente | `0x00AF` | [DROP_ITEM_ACK](In/MapServer/DROP_ITEM_ACK.md) | 6 | implemented | warm |
 | Servidor de mapa para cliente | `0x00B0` | [PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) | 8 | verified | warm |
+| Servidor de mapa para cliente | `0x00B3` | [RESTART_ACK](In/MapServer/RESTART_ACK.md) | 3 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B4` | [NPC_DIALOG_TEXT](In/MapServer/NPC_DIALOG_TEXT.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x00B5` | [NPC_DIALOG_NEXT](In/MapServer/NPC_DIALOG_NEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
@@ -168,6 +170,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x0177` | [IDENTIFY_LIST](In/MapServer/IDENTIFY_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0179` | [IDENTIFY_ACK](In/MapServer/IDENTIFY_ACK.md) | 5 | implemented | cold |
+| Servidor de mapa para cliente | `0x018B` | [DISCONNECT_ACK](In/MapServer/DISCONNECT_ACK.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x0196` | [STATUS_CHANGE_END](In/MapServer/STATUS_CHANGE_END.md) | 9 | implemented | warm |
 | Servidor de mapa para cliente | `0x01B3` | [NPC_ILLUSTRATION](In/MapServer/NPC_ILLUSTRATION.md) | 67 | implemented | cold |
 | Servidor de mapa para cliente | `0x01B9` | [SKILL_CAST_CANCEL](In/MapServer/SKILL_CAST_CANCEL.md) | 6 | implemented | warm |

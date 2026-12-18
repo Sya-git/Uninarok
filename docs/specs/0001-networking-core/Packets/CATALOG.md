@@ -328,7 +328,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x025D` |  | pAuction_close | 0 | 6 |  |
 | `0x0273` |  | pMail_return | 2,6 | 30 |  |
 | `0x0288` |  | pcashshop_buy | 4,8 | -1 |  |
-| `0x0292` |  | pAutoRevive | 0 | 2 |  |
+| `0x0292` |  | pAutoRevive | 0 | 2 | [STANDING_RESURRECTION](Out/MapServer/STANDING_RESURRECTION.md) |
 | `0x029F` |  | pmercenary_action | 0 | 3 |  |
 | `0x02B6` |  | pquestStateAck | 2,6 | 7 |  |
 | `0x02BA` |  | pHotkey1 |  | 11 |  |

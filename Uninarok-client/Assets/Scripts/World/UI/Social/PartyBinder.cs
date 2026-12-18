@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
 using Uninarok.UI;
@@ -26,8 +25,6 @@ namespace Uninarok.World.UI.Social
 
         const string TalkOption = "Abrir Chat particular", AddMiniOption = "Adicionar mini-janela de grupo",
             RemoveMiniOption = "Remover mini-janela de grupo";
-        const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow",
-            ConfigActionName = "World/PartyConfigWindow";
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;
@@ -49,22 +46,14 @@ namespace Uninarok.World.UI.Social
         PartyForms _forms;
         // FR-24: nascem no Start (a HudLayer só vale depois do Awake do UiRoot); independem da janela.
         PartyMiniWindows _mini;
-        InputAction _partyAction, _friendsAction, _configAction;
         // Sessão cujos Invited e Requested estão assinados.
         WorldSession _listened;
 
         /// <summary>A janela de grupo e amigos está aberta.</summary>
         public bool IsOpen => _view != null && _view.Window.IsOpen;
 
-        bool ShortcutsAllowed => Ui != null && Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed;
-
-        void OnEnable()
-        {
-            InputActionAsset actions = Input != null ? Input.Actions : null;
-            _partyAction = actions != null ? actions.FindAction(PartyActionName) : null;
-            _friendsAction = actions != null ? actions.FindAction(FriendsActionName) : null;
-            _configAction = actions != null ? actions.FindAction(ConfigActionName) : null;
-        }
+        // SPEC-0024 FR-16: as teclas vêm do KeyBindings (o casamento exato de Alt/Ctrl já descarta o AltGr).
+        bool ShortcutsAllowed => Ui != null && Ui.ShortcutsAllowed;
 
         void Start()
         {
@@ -85,9 +74,12 @@ namespace Uninarok.World.UI.Social
         void Update()
         {
             if (World.Session != _listened) Listen(World.Session);
-            if (_partyAction != null && _partyAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Party);
-            if (_friendsAction != null && _friendsAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Friends);
-            if (_configAction != null && _configAction.WasPressedThisFrame() && ShortcutsAllowed) ToggleConfig();
+
+            KeyBindings keys = World.Keys;
+            if (keys == null || !ShortcutsAllowed) return;
+            if (keys.WasPressed(KeyActions.Party)) Toggle(PartyTab.Party);
+            if (keys.WasPressed(KeyActions.Friends)) Toggle(PartyTab.Friends);
+            if (keys.WasPressed(KeyActions.PartyConfig)) ToggleConfig();
         }
 
         void OnDestroy()

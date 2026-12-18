@@ -171,7 +171,7 @@ namespace Uninarok.World.PlayTests
             _binder.Skin = _skin;
             _binder.WindowTree = Load<VisualTreeAsset>("Assets/UI/BasicInfo/BasicInfo.uxml");
             _binder.Inventory = _inventoryObject.AddComponent<InventoryBinder>();
-            _binder.UseSources(_session, _actions.FindAction("World/BasicInfo"), () => true, () => true,
+            _binder.UseSources(_session, null, () => true, () => true,
                 new MemoryBasicInfoPrefs { Compact = compact, MenuOpen = menuOpen }, messages);
             _binderObject.SetActive(true);
         }

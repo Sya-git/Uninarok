@@ -45,3 +45,20 @@
 .restart-button:hover {
     background-color: rgb(250, 250, 250);
 }
+
+/* SPEC-0024 FR-2/FR-6/FR-7: o estado vem de uma classe na janela (restart-prompt--alive ou --dead, mais --token com item de ressurreição). */
+.restart-prompt--alive .restart-button--dead {
+    display: none;
+}
+
+.restart-prompt--dead .restart-button--alive {
+    display: none;
+}
+
+.restart-button--token {
+    display: none;
+}
+
+.restart-prompt--dead.restart-prompt--token .restart-button--token {
+    display: flex;
+}

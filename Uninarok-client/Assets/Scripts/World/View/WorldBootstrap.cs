@@ -31,6 +31,14 @@ namespace Uninarok.World.View
         public SkillSettings Skills;
         /// <summary><c>sprite_unit.mat</c>.</summary>
         public Material UnitMaterial;
+        /// <summary>As opções de jogo e de áudio (SPEC-0024 FR-13); existem antes de qualquer <c>Awake</c>.</summary>
+        public readonly GameOptions Options = new GameOptions();
+
+        /// <summary>
+        /// As teclas de atalho do jogador (SPEC-0024 FR-15 a FR-17; plano §4.8): uma instância só, posta pelo
+        /// <c>GameOptionsBinder</c> no Awake (com as prefs reais); nula antes disso e em cenas sem ele.
+        /// </summary>
+        public KeyBindings Keys { get; set; }
         [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
         public EffectSettings Effects;
 
@@ -82,6 +90,8 @@ namespace Uninarok.World.View
 
         void Start()
         {
+            Options.Changed += ApplyViewOptions;
+            ApplyViewOptions();
             if (Session != null) return; // a test brought its own connection
             var client = NetworkClient.Instance != null ? NetworkClient.Instance : FindAnyObjectByType<NetworkClient>();
             if (client == null || client.Flow == null)
@@ -94,6 +104,13 @@ namespace Uninarok.World.View
             LoadAssets();
             LoadSkills();
             LoadEffects();
+        }
+
+        // SPEC-0024 FR-8 (plano 4.9): tremor da tela e barra de HP dos monstros, no Start e a cada mudança das opções.
+        void ApplyViewOptions()
+        {
+            EffectSystem.ShakeEnabled = Options.Get(GameOption.Shake);
+            if (_overlay != null) _overlay.ShowMonsterHp = Options.Get(GameOption.MonsterHp);
         }
 
         // O EffectSystem só toca depois de receber catálogo e configurações; os efeitos de skill pedidos antes são descartados.
@@ -139,6 +156,7 @@ namespace Uninarok.World.View
             Clock = new ServerClock(clock);
             // Before this component listens: the session ends the old world first.
             Session = new WorldSession(client, flow, Clock, Settings);
+            Session.UseOptions(Options);
             if (Combat != null)
             {
                 Session.UseCombat(Combat);
@@ -258,6 +276,7 @@ namespace Uninarok.World.View
             {
                 if (_overlay == null) _overlay = gameObject.AddComponent<CombatOverlay>();
                 _overlay.SpriteMaterial = UnitMaterial;
+                _overlay.ShowMonsterHp = Options.Get(GameOption.MonsterHp);
                 _overlay.Use(Session, presenter, Combat);
             }
             WireSkillView();
@@ -376,6 +395,7 @@ namespace Uninarok.World.View
 
         void OnDestroy()
         {
+            Options.Changed -= ApplyViewOptions;
             // O EffectSystem é dono do catálogo que recebe: tirar o nosso o libera (outro que o tenha trocado já o liberou).
             if (_effectCatalog != null && ReferenceEquals(EffectSystem.Catalog, _effectCatalog)) EffectSystem.Catalog = null;
             if (_effectEntities != null && ReferenceEquals(EffectSystem.Entities, _effectEntities)) EffectSystem.Entities = null;

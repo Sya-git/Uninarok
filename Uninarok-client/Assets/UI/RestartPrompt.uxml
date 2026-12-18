@@ -1,12 +1,20 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- SPEC-0011 FR-8 (PLAN-0011 4.11, D8): the death / Esc prompt. Title and labels from the original client (T0.4). -->
+    <!-- SPEC-0011 FR-8 e SPEC-0024 FR-2/FR-6/FR-7 (PLAN-0024 4.6): o menu do jogo, que é também o aviso de morte.
+         As classes de modificador dead e alive dos botões (restart-button, sufixos dead e alive) dizem em que estado o botão aparece; o estado do menu vai na janela. -->
     <Style src="RestartPrompt.uss" />
     <ui:VisualElement name="restart-layer" picking-mode="Ignore" class="restart-layer">
-        <ui:VisualElement name="restart-prompt" class="restart-prompt ui-blocks-world">
-            <ui:Label name="restart-title" text="Game setting window" class="restart-title" />
+        <ui:VisualElement name="restart-prompt" class="restart-prompt restart-prompt--alive ui-blocks-world">
+            <ui:Label name="restart-title" text="Configurações do jogo" class="restart-title" />
             <ui:VisualElement class="restart-body">
-                <ui:Button name="save-point" text="Go to saved area" class="restart-button" />
-                <ui:Button name="close" text="Return to game" class="restart-button" />
+                <ui:Button name="open-game" text="Configurações do jogo" class="restart-button" />
+                <ui:Button name="open-video" text="Configurações de vídeo" class="restart-button" />
+                <ui:Button name="open-audio" text="Configurações de áudio" class="restart-button" />
+                <ui:Button name="open-keys" text="Teclas de atalho" class="restart-button" />
+                <ui:Button name="save-point" text="Voltar ao ponto de retorno" class="restart-button restart-button--dead" />
+                <ui:Button name="resurrect" text="Ressuscitar" class="restart-button restart-button--dead restart-button--token" />
+                <ui:Button name="char-select" text="Selecionar personagem" class="restart-button" />
+                <ui:Button name="quit" text="Sair do jogo" class="restart-button" />
+                <ui:Button name="close" text="Continuar" class="restart-button" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

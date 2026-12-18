@@ -17,7 +17,7 @@ namespace Uninarok.World
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
 
-        bool _open, _dead, _held, _closed, _awaiting;
+        bool _open, _dead, _held, _closed, _awaiting, _menuOpen;
         uint _now, _askedAt;
 
         internal RestartPrompt(WorldSession session, INetworkClient client, NetworkFlow flow)
@@ -33,7 +33,19 @@ namespace Uninarok.World
         /// <summary>Own character dead (not feigning) and its death shown, not closed, no answer awaited.</summary>
         public bool IsOpen => _open;
 
-        /// <summary>When <see cref="IsOpen"/> changes.</summary>
+        /// <summary>Personagem próprio morto (sem fingir) em jogo, mesmo com o aviso fechado ou à espera de resposta (SPEC-0024 FR-2).</summary>
+        public bool IsDead => _dead;
+
+        /// <summary>Menu do jogo aberto à mão: só vivo e em jogo (SPEC-0024 FR-1).</summary>
+        public bool MenuOpen => _menuOpen;
+
+        /// <summary>O aviso de morte ou o menu estão na tela.</summary>
+        public bool Visible => _open || _menuOpen;
+
+        /// <summary>Morto e com algum item de ressurreição no inventário (SPEC-0024 FR-7).</summary>
+        public bool CanResurrect => _dead && _session.Leave.CanResurrect;
+
+        /// <summary>When <see cref="IsOpen"/> or <see cref="MenuOpen"/> changes.</summary>
         public event Action Changed;
 
         /// <summary>Each frame, from the model's own state and the timeline's death hold.</summary>
@@ -50,8 +62,10 @@ namespace Uninarok.World
                 _closed = _awaiting = false;
                 _held = false;
                 Set(false);
+                if (!InGame) SetMenu(false); // fora de jogo o menu fecha; vivo e em jogo ele fica como está
                 return;
             }
+            SetMenu(false); // a morte põe o aviso, que tem prioridade sobre o menu
             if (_awaiting)
             {
                 if (ServerClock.Diff(now, _askedAt) < TimeoutMs)
@@ -68,7 +82,13 @@ namespace Uninarok.World
         /// <summary>Esc: closes an open prompt, opens a closed one; only while dead and no answer is awaited.</summary>
         public void ToggleByEscape()
         {
-            if (!_dead || _awaiting) return;
+            if (!_dead)
+            {
+                // Vivo e em jogo: abre ou fecha o menu (SPEC-0024 FR-1).
+                if (InGame) SetMenu(!_menuOpen);
+                return;
+            }
+            if (_awaiting) return;
             if (_open) Close();
             else if (_closed)
             {
@@ -93,6 +113,21 @@ namespace Uninarok.World
             _askedAt = _now;
             Set(false);
             return true;
+        }
+
+        /// <summary>Pede a ressurreição no lugar (SPEC-0024 FR-7); falso: não pode ou nada foi enviado.</summary>
+        public bool ResurrectInPlace() => CanResurrect && _session.Leave.ResurrectInPlace();
+
+        /// <summary>Continuar, vivo: fecha o menu.</summary>
+        public void CloseMenu() => SetMenu(false);
+
+        bool InGame => _flow.State == FlowState.InGame && _session.Model != null;
+
+        void SetMenu(bool open)
+        {
+            if (_menuOpen == open) return;
+            _menuOpen = open;
+            Changed?.Invoke();
         }
 
         void Set(bool open)

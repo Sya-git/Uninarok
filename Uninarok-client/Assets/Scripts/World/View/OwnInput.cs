@@ -50,7 +50,7 @@ namespace Uninarok.World.View
         public uint HoverTarget { get; private set; }
 
         InputActionMap _actions;
-        InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel;
+        InputAction _walk, _turnModifier, _position, _attackModifier, _skillCancel;
         Vector2 _cancelFrom;
         bool _cancelBlocked;
         // O clique direito em andamento sobre um jogador; 0: nenhum, ou já virou arrasto.
@@ -78,6 +78,12 @@ namespace Uninarok.World.View
         internal Func<OwnCombat> Combat { get; set; }
         internal Func<OwnSkillUse> SkillUse { get; set; }
         internal Func<bool> CameraRotating { get; set; }
+
+        /// <summary>
+        /// As teclas remapeáveis (SPEC-0024 FR-16): a ação Sit. Sem ela vale a do <see cref="WorldBootstrap.Keys"/>; sem as duas
+        /// ninguém senta pelo teclado.
+        /// </summary>
+        internal KeyBindings Keys { get; set; }
 
         /// <summary>The cursor of an armed skill (SPEC-0015 FR-2); null: none.</summary>
         public SkillCursor SkillCursor { get; set; }
@@ -126,7 +132,6 @@ namespace Uninarok.World.View
             if (_actions == null) return;
             _walk = _actions.FindAction("Walk", true);
             _turnModifier = _actions.FindAction("TurnModifier", true);
-            _sit = _actions.FindAction("Sit", true);
             _position = _actions.FindAction("Position", true);
             _attackModifier = _actions.FindAction("AttackModifier", true);
             _skillCancel = _actions.FindAction("SkillCancel", true);
@@ -213,7 +218,8 @@ namespace Uninarok.World.View
 
             var combat = Combat?.Invoke();
 
-            if (_sit.WasPressedThisFrame()) own.ToggleSit();
+            var keys = Keys ?? (World != null ? World.Keys : null);
+            if (keys != null && keys.WasPressed(KeyActions.Sit)) own.ToggleSit();
 
             var skill = SkillUse?.Invoke();
             if (skill != null && skill.State == SkillUseState.Armed)

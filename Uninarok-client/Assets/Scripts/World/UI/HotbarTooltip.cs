@@ -30,8 +30,9 @@ namespace Uninarok.World.UI
 
         internal Label Label => _label;
 
-        public void Show(int index, in HotbarSlot slot, string name, Vector2 panelPosition) =>
-            Show(Text(HotbarModel.KeyLabel(index), in slot, name), panelPosition);
+        /// <param name="key">o rótulo da tecla do slot (<c>KeyBindings.Label</c>); nulo: sem linha de tecla (extras)</param>
+        public void Show(string key, in HotbarSlot slot, string name, Vector2 panelPosition) =>
+            Show(Text(key, in slot, name), panelPosition);
 
         /// <summary>Um texto pronto junto do ponto do painel; nulo: esconde.</summary>
         public void Show(string text, Vector2 panelPosition)

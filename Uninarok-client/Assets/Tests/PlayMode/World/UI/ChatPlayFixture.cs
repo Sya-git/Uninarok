@@ -36,7 +36,12 @@ namespace Uninarok.World.PlayTests
         protected const string MenuItemClass = "ui-context-menu__item";
         protected const string CheckedItemClass = "ui-context-menu__item--checked";
 
-        const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
+        const BindingFlags Any =BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         // O que o responsável tiver guardado volta no fim.
         static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.openWhisperStranger", "Uninarok.chat.openWhisperContact", "Uninarok.chat.notifyWhisper", "Uninarok.chat.locked" };
@@ -75,6 +80,8 @@ namespace Uninarok.World.PlayTests
 
             _keyboard = InputSystem.AddDevice<Keyboard>();
             _rig = new WorldBootstrapPlayTests.Rig();
+            // SPEC-0024 FR-16: as teclas do chat vêm do KeyBindings do mundo; sem o GameOptionsBinder o teste põe as dele.
+            _rig.World.Keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
             _chat = null;
             _sounds = new FakeSoundCentre();
             _click = Make<SoundCue>();

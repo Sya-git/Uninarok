@@ -16,7 +16,6 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class SkillWindowBinder : MonoBehaviour
     {
-        const string ActionName = "World/SkillWindow";
         const string PortraitLayer = "UiPortrait";
 
         public WorldBootstrap World;
@@ -41,14 +40,13 @@ namespace Uninarok.World.UI
         ServerClock _testClock;
         UiWindowManager _testWindows;
         UiSkin _testSkin;
-        InputAction _testAction;
         Func<bool> _testHotkeys;
         ISkillLevelStore _testStore;
+        KeyBindings _testKeys;
         bool _testSources;
         SkillWindowPortrait _testPortrait;
         bool _testModeStore;
 
-        InputAction _action;
         PlayerPrefsSkillWindowModeStore _modeStore;   // FR-9: o modo grade/lista lembrado
         UiWindowManager _subscribedTo;
         SkillWindowModel _model;
@@ -68,24 +66,31 @@ namespace Uninarok.World.UI
         SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
         ServerClock Clock => _testSources ? _testClock : World != null ? World.Clock : null;
         UiWindowManager Windows => _testSources ? _testWindows : Root != null ? Root.Windows : null;
+        KeyBindings Keys => _testSources ? _testKeys : World != null ? World.Keys : null;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
 
         public bool IsOpen => _view != null && _view.Window.IsOpen;
 
-        // Só para os testes: troca as fontes do jogo (sessão, catálogo, relógio, gerenciador de janelas, skin, ação e atalhos) por
-        // as dele. Chamar antes de ativar o componente; os ícones ficam de fora (não há catálogo de sprites no teste).
+        // Só para os testes: troca as fontes do jogo (sessão, catálogo, relógio, gerenciador de janelas, skin, atalhos e teclas) por
+        // as dele. Chamar antes de ativar o componente; os ícones ficam de fora (não há catálogo de sprites no teste). "action" já
+        // não é lido; sem "keys", vale o teclado real com as teclas padrão.
         internal void UseSources(WorldSession session, SkillDatabase db, ServerClock clock, UiWindowManager windows, UiSkin skin,
-            InputAction action, Func<bool> hotkeys, ISkillLevelStore store)
+            InputAction action, Func<bool> hotkeys, ISkillLevelStore store, KeyBindings keys = null)
         {
+            _testKeys = keys ?? new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
             _testSources = true;
             _testSession = session;
             _testDb = db;
             _testClock = clock;
             _testWindows = windows;
             _testSkin = skin;
-            _testAction = action;
             _testHotkeys = hotkeys;
             _testStore = store;
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
         }
 
         // Só para os testes: liga o PlayerPrefs do modo grade/lista (FR-9). Sem isto, com as fontes dos testes o modo não é lido nem gravado,
@@ -99,14 +104,11 @@ namespace Uninarok.World.UI
         internal SkillWindowModel Model => _model;
         internal SkillWindowView View => _view;
 
-        void OnEnable()
-        {
-            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
-        }
-
+        // SPEC-0024 FR-16: a tecla vem do KeyBindings (remapeável); o casamento exato de Alt/Ctrl já exclui o AltGr.
         void Update()
         {
-            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) Toggle();
+            KeyBindings keys = Keys;
+            if (keys != null && ShortcutsAllowed && keys.WasPressed(KeyActions.Skills)) Toggle();
         }
 
         /// <summary>FR-1: abre a janela, ou fecha se já está aberta. Sem sessão ou catálogo de skills carregados, não abre.</summary>

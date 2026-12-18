@@ -37,6 +37,9 @@ namespace Uninarok.World.View
         bool _ready;
         ProjectileView[] _arrows = Array.Empty<ProjectileView>();
 
+        /// <summary>Opção "barra de HP dos monstros" (SPEC-0024 FR-8): falso faz as barras de monstros não serem desenhadas.</summary>
+        public bool ShowMonsterHp { get; set; } = true;
+
         /// <summary>The material of the arrow's sprite (<c>sprite_unit.mat</c>, as the units).</summary>
         public Material SpriteMaterial { get; set; }
 
@@ -288,6 +291,10 @@ namespace Uninarok.World.View
 
         // ---- bars (FR-7) ----
 
+        // Um monstro mostrado, vivo, com 0 < HP < HP máximo, e a opção ligada (SPEC-0024 FR-8).
+        internal static bool ShowsMonsterBar(EntityKind kind, EntityState state, long hp, long maxHp, bool show) =>
+            show && kind == EntityKind.Monster && state != EntityState.Dead && hp > 0 && maxHp > 0 && hp < maxHp;
+
         // The own character always, from the status; a monster that is shown, not dead, with 0 < HP < max HP; then the party.
         void DrawBars(MapData map, Camera camera)
         {
@@ -298,7 +305,7 @@ namespace Uninarok.World.View
                 ref readonly var e = ref model[slot];
                 if (e.Id == 0) continue;
                 bool own = e.Id == model.OwnId;
-                if (!own && (e.Kind != EntityKind.Monster || e.State == EntityState.Dead || e.Hp <= 0 || e.MaxHp <= 0 || e.Hp >= e.MaxHp)) continue;
+                if (!own && !ShowsMonsterBar(e.Kind, e.State, e.Hp, e.MaxHp, ShowMonsterHp)) continue;
                 if (own && e.State == EntityState.Dead) continue;
                 var view = _presenter.ViewOf(e.Id);
                 if (view == null || !view.gameObject.activeInHierarchy) continue;

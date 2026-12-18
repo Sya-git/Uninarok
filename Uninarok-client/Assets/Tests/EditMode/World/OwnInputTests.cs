@@ -14,11 +14,17 @@ namespace Uninarok.World.Tests
     // SPEC-0010 FR-9, FR-13, FR-19 (PLAN-0010 4.11, T7.3): every action through simulated devices, to the own character of a session.
     public class OwnInputTests : InputTestFixture
     {
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
         WorldSessionTests.Rig _rig;
         GameObject _go;
         OwnInput _input;
         Mouse _mouse;
         Keyboard _keyboard;
+        KeyBindings _keys;
         double _now;
         int _x = 155, _y = 200;
         uint _unit;
@@ -36,6 +42,8 @@ namespace Uninarok.World.Tests
             _input.Actions = Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
             _input.Own = () => _rig.Session.Own;
             _input.Combat = () => _rig.Session.Combat;
+            _keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+            _input.Keys = _keys;
             _input.Bind();
             _now = 100.0;
             (_x, _y, _over, _unit) = (155, 200, true, 0u);
@@ -142,6 +150,25 @@ namespace Uninarok.World.Tests
             InputSystem.Update();
             Frame();
             Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.REQUEST_ACT), "once per press");
+        }
+
+        // SPEC-0024 FR-16: a tecla de sentar é a do KeyBindings; a antiga deixa de agir.
+        [Test]
+        public void Sit_RemappedKey_ReplacesInsert()
+        {
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Sit, new KeyChord(Key.Semicolon, alt: true)));
+
+            Press(_keyboard.insertKey);
+            Frame();
+            Assert.AreEqual(0, _rig.Client.SentCount(PacketIds.REQUEST_ACT), "a antiga não senta");
+            Release(_keyboard.insertKey);
+            InputSystem.Update();
+
+            Press(_keyboard.leftAltKey);
+            InputSystem.Update();
+            Press(_keyboard.semicolonKey);
+            Frame();
+            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.REQUEST_ACT), "a nova senta");
         }
 
         [Test]

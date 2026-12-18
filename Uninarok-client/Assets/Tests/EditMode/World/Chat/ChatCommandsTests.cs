@@ -360,19 +360,11 @@ namespace Uninarok.World.Tests
 
         // ---- liga e desliga (FR-19, T7.3 e T7.4) ----
 
-        // O estado é lido de OwnChat.Options; os nomes seguem as chaves do plano §4.9 (nm é PublicTalk).
+        // O estado é lido de OwnChat.Options (SkillFail e PublicTalk; nm é PublicTalk). As opções de jogo e áudio são de GameCommandsOptionsTests.
         object Option(string name) => ChatKit.Get(ChatKit.Get(Chat.Chat, "Options"), name);
 
         bool Flag(string name) => (bool)Option(name);
 
-        int Volume(string name) => Convert.ToInt32(Option(name));
-
-        [TestCase("/noctrl", "NoCtrl", false)]
-        [TestCase("/nc", "NoCtrl", false)]
-        [TestCase("/bgm", "Bgm", true)]
-        [TestCase("/sound", "Sound", true)]
-        [TestCase("/effect", "Effect", true)]
-        [TestCase("/miss", "Miss", true)]
         [TestCase("/skillfail", "SkillFail", true)]
         [TestCase("/nm", "PublicTalk", true)]
         public void Toggle_Flips_AndAnswersTheNewState(string line, string option, bool initial)
@@ -391,33 +383,9 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 
-        [TestCase("/bv", "BgmVolume")]
-        [TestCase("/v", "SfxVolume")]
-        public void Volume_From0To127_IsKept_AndOutOfThatAnswersTheUsage(string command, string option)
-        {
-            foreach (int volume in new[] { 0, 127, 64 })
-            {
-                Chat.Log.ClearLines();
-                Run($"{command} {volume}");
-                Assert.AreEqual(volume, Volume(option));
-                Assert.IsNotEmpty(Chat.Only.Text);
-            }
-
-            foreach (string argument in new[] { "", " -1", " 128", " alto" })
-            {
-                Chat.Log.ClearLines();
-                Run(command + argument);
-                Assert.AreEqual(64, Volume(option), $"'{argument}' não muda o volume");
-                StringAssert.Contains(command, Chat.Only.Text, "o uso");
-            }
-
-            Assert.AreEqual(0, _rig.Client.Sent.Count);
-        }
-
         static readonly string[] PreferenceKeys =
         {
-            "Uninarok.chat.noctrl", "Uninarok.chat.bgm", "Uninarok.chat.sound", "Uninarok.chat.effect", "Uninarok.chat.miss",
-            "Uninarok.chat.skillfail", "Uninarok.chat.nm", "Uninarok.chat.bgmVolume", "Uninarok.chat.sfxVolume",
+            "Uninarok.chat.skillfail", "Uninarok.chat.nm",
         };
 
         static void UsePlayerPrefs(object chat)
@@ -436,7 +404,7 @@ namespace Uninarok.World.Tests
             try
             {
                 UsePlayerPrefs(Chat.Chat);
-                foreach (string line in new[] { "/noctrl", "/bgm", "/sound", "/effect", "/miss", "/skillfail", "/nm", "/bv 10", "/v 20" })
+                foreach (string line in new[] { "/skillfail", "/nm" })
                     Run(line);
                 foreach (string key in PreferenceKeys) Assert.IsTrue(PlayerPrefs.HasKey(key), key);
 
@@ -445,11 +413,8 @@ namespace Uninarok.World.Tests
                 UsePlayerPrefs(chat);
                 var options = ChatKit.Get(chat, "Options");
 
-                Assert.IsTrue((bool)ChatKit.Get(options, "NoCtrl"));
-                foreach (string name in new[] { "Bgm", "Sound", "Effect", "Miss", "SkillFail", "PublicTalk" })
+                foreach (string name in new[] { "SkillFail", "PublicTalk" })
                     Assert.IsFalse((bool)ChatKit.Get(options, name), name);
-                Assert.AreEqual(10, Convert.ToInt32(ChatKit.Get(options, "BgmVolume")));
-                Assert.AreEqual(20, Convert.ToInt32(ChatKit.Get(options, "SfxVolume")));
             }
             finally
             {
@@ -545,7 +510,11 @@ namespace Uninarok.World.Tests
         {
             var names = All(ChatKit.Get(Chat.Chat, "Commands")).Select(c => c.Name).ToArray();
 
-            CollectionAssert.IsSubsetOf(new[] { "/noctrl", "/bgm", "/sound", "/effect", "/miss", "/skillfail", "/nm", "/bv", "/v" }, names);
+            CollectionAssert.IsSubsetOf(new[]
+            {
+                "/noctrl", "/noshift", "/bgm", "/sound", "/effect", "/quake", "/miss", "/monsterhp", "/skillfail", "/nm",
+                "/bv", "/v",
+            }, names);
         }
 
         // ---- lista de jogo (T2.8 é o último grupo desta fase) ----

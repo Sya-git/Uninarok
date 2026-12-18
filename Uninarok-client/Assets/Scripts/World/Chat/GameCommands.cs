@@ -1,4 +1,5 @@
 using System.Globalization;
+using Uninarok.Audio;
 
 namespace Uninarok.World.Chat
 {
@@ -81,21 +82,28 @@ namespace Uninarok.World.Chat
             commands.Add("/bm", "alterna entre o Enter e o campo sempre focado (também /battlemode)",
                 _ => chat.ToggleAlwaysFocus(), "/battlemode");
 
-            // FR-19: liga e desliga e volumes; quem aplica ouve ChatOptions.Changed.
-            Toggle(chat, "/noctrl", "liga e desliga o ataque contínuo no clique simples (também /nc)", ChatOption.NoCtrl,
-                "Ataque contínuo ligado", "Ataque contínuo desligado", "/nc");
-            Toggle(chat, "/bgm", "liga e desliga a música", ChatOption.Bgm, "Música ligada", "Música desligada");
-            Toggle(chat, "/sound", "liga e desliga os sons", ChatOption.Sound, "Sons ligados", "Sons desligados");
-            Toggle(chat, "/effect", "liga e desliga os efeitos de skill", ChatOption.Effect,
+            // SPEC-0024 FR-14, plano §4.7: as opções de jogo e de áudio são do GameOptions da sessão, em toda build; quem
+            // aplica ouve GameOptions.Changed. /skillfail e /nm seguem em ChatOptions.
+            Toggle(chat, "/effect", "liga e desliga os efeitos de skill", GameOption.Effects,
                 "Efeitos de skill ligados", "Efeitos de skill desligados");
-            Toggle(chat, "/miss", "liga e desliga o texto de erro", ChatOption.Miss,
+            Toggle(chat, "/quake", "liga e desliga o tremor de tela", GameOption.Shake,
+                "Tremor de tela ligado", "Tremor de tela desligado");
+            Toggle(chat, "/miss", "liga e desliga o texto de erro", GameOption.Miss,
                 "Texto de erro ligado", "Texto de erro desligado");
-            Toggle(chat, "/skillfail", "liga e desliga as mensagens de falha de skill", ChatOption.SkillFail,
+            Toggle(chat, "/monsterhp", "liga e desliga a barra de HP dos monstros", GameOption.MonsterHp,
+                "Barra de HP dos monstros ligada", "Barra de HP dos monstros desligada");
+            Toggle(chat, "/noctrl", "liga e desliga o ataque contínuo no clique simples (também /nc)", GameOption.NoCtrl,
+                "Ataque contínuo ligado", "Ataque contínuo desligado", "/nc");
+            Toggle(chat, "/noshift", "liga e desliga curar monstros sem Shift (também /ns)", GameOption.NoShift,
+                "Curar monstros sem Shift ligado", "Curar monstros sem Shift desligado", "/ns");
+            ToggleChannel(chat, "/bgm", "liga e desliga a música", SoundChannel.Music, "Música ligada", "Música desligada");
+            ToggleChannel(chat, "/sound", "liga e desliga os sons de efeitos", SoundChannel.Effects, "Sons ligados", "Sons desligados");
+            ToggleChat(chat, "/skillfail", "liga e desliga as mensagens de falha de skill", ChatOption.SkillFail,
                 "Mensagens de falha de skill ligadas", "Mensagens de falha de skill desligadas");
-            Toggle(chat, "/nm", "liga e desliga as falas públicas no chat", ChatOption.PublicTalk,
+            ToggleChat(chat, "/nm", "liga e desliga as falas públicas no chat", ChatOption.PublicTalk,
                 "Falas públicas no chat ligadas", "Falas públicas no chat desligadas");
-            Volume(chat, "/bv", "volume da música, de 0 a 127", ChatOption.BgmVolume, "Volume da música");
-            Volume(chat, "/v", "volume dos sons, de 0 a 127", ChatOption.SfxVolume, "Volume dos sons");
+            Volume(chat, "/bv", "volume da música, de 0 a 127", SoundChannel.Music, "Volume da música");
+            Volume(chat, "/v", "volume dos sons de efeitos, de 0 a 127", SoundChannel.Effects, "Volume dos sons");
 
             // FR-18: informação.
             commands.Add("/where", "mostra o mapa e a célula", _ => chat.WhereAmI());
@@ -126,18 +134,31 @@ namespace Uninarok.World.Chat
                 return null;
             }, aliases);
 
-        static void Toggle(OwnChat chat, string name, string help, ChatOption option, string on, string off,
+        // O GameOptions é lido na hora do comando: a sessão troca a instância em UseOptions.
+        static void Toggle(OwnChat chat, string name, string help, GameOption option, string on, string off,
             params string[] aliases) =>
-            chat.Commands.Add(name, help, _ => chat.Options.Toggle(option) ? on : off, aliases);
+            chat.Commands.Add(name, help, _ => chat.GameOptions.Toggle(option) ? on : off, aliases);
 
-        static void Volume(OwnChat chat, string name, string help, ChatOption option, string label) =>
+        static void ToggleChannel(OwnChat chat, string name, string help, SoundChannel channel, string on, string off) =>
+            chat.Commands.Add(name, help, _ =>
+            {
+                var options = chat.GameOptions;
+                bool now = !options.IsOn(channel);
+                options.SetOn(channel, now);
+                return now ? on : off;
+            });
+
+        static void ToggleChat(OwnChat chat, string name, string help, ChatOption option, string on, string off) =>
+            chat.Commands.Add(name, help, _ => chat.Options.Toggle(option) ? on : off);
+
+        static void Volume(OwnChat chat, string name, string help, SoundChannel channel, string label) =>
             chat.Commands.Add(name, help, argument =>
             {
                 // NumberStyles.None: só dígitos, sem sinal.
                 if (!int.TryParse(argument, NumberStyles.None, CultureInfo.InvariantCulture, out int volume)
-                    || volume > ChatOptions.MaxVolume)
-                    return $"Uso: {name} <0-{ChatOptions.MaxVolume}>";
-                chat.Options.Set(option, volume);
+                    || volume > GameOptions.MaxVolume)
+                    return $"Uso: {name} <0-{GameOptions.MaxVolume}>";
+                chat.GameOptions.SetVolume(channel, volume);
                 return $"{label}: {volume}";
             });
     }

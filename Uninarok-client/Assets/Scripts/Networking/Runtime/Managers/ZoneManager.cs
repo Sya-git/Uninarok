@@ -28,6 +28,8 @@ namespace Uninarok.Networking.Managers
         private readonly PacketHandler<MAP_CHANGE> _onMapChange;
         private readonly PacketHandler<MAP_SERVER_CHANGE> _onMapServerChange;
         private readonly PacketHandler<LOGIN_SERVER_NOTICE> _onNotice;
+        private readonly PacketHandler<RESTART_ACK> _onRestartAck;
+        private readonly PacketHandler<DISCONNECT_ACK> _onDisconnectAck;
 
         // The keepalive starts at SendMapLoaded (the session is InGame, spec section 6) and stops at Exit.
         private bool _heartbeatActive;
@@ -55,6 +57,8 @@ namespace Uninarok.Networking.Managers
             _onMapChange = OnMapChange;
             _onMapServerChange = OnMapServerChange;
             _onNotice = OnNotice;
+            _onRestartAck = OnRestartAck;
+            _onDisconnectAck = OnDisconnectAck;
         }
 
         /// <summary>AUTHENTICATION_ACCEPTED was stored in <c>Context.Entry</c>.</summary>
@@ -85,6 +89,24 @@ namespace Uninarok.Networking.Managers
         /// </summary>
         public event Action MapServerChangeOrdered;
 
+        /// <summary>0x00B3 com tipo 1: o servidor autorizou voltar à seleção de personagem (SPEC-0024 FR-3).</summary>
+        public event Action CharacterSelectGranted;
+
+        /// <summary>O servidor recusou sair ou voltar: 0x018B com resultado 1, ou 0x00B3 com tipo diferente de 1 (SPEC-0024 FR-5).</summary>
+        public event Action LeaveRefused;
+
+        /// <summary>0x018B com resultado 0: o servidor aceitou encerrar a sessão (SPEC-0024 FR-4).</summary>
+        public event Action QuitGranted;
+
+        /// <summary>Pede para voltar à seleção de personagem (CZ_RESTART tipo 1). Falso se nada foi enviado.</summary>
+        internal bool RequestCharacterSelect() => _client.Send(new RESTART(RESTART.CharacterSelect));
+
+        /// <summary>Pede para sair do jogo (CZ_REQ_DISCONNECT). Falso se nada foi enviado.</summary>
+        internal bool RequestQuit() => _client.Send(new QUIT_GAME());
+
+        /// <summary>Pede para levantar no lugar, consumindo o item de ressurreição (SPEC-0024 FR-7). Falso se nada foi enviado.</summary>
+        internal bool RequestStandingResurrection() => _client.Send(new STANDING_RESURRECTION());
+
         public void Enter()
         {
             _heartbeatActive = false;
@@ -95,6 +117,8 @@ namespace Uninarok.Networking.Managers
             _subscriptions.Add(_onMapChange);
             _subscriptions.Add(_onMapServerChange);
             _subscriptions.Add(_onNotice);
+            _subscriptions.Add(_onRestartAck);
+            _subscriptions.Add(_onDisconnectAck);
         }
 
         public void Exit()
@@ -167,6 +191,18 @@ namespace Uninarok.Networking.Managers
         private void OnRefusal(in MAP_ENTRY_REFUSAL p) => EnterRefused?.Invoke(p.ErrorCode);
 
         private void OnNotice(in LOGIN_SERVER_NOTICE p) => ServerNotice?.Invoke(p.ErrorCode);
+
+        private void OnRestartAck(in RESTART_ACK p)
+        {
+            if (p.Type == RESTART.CharacterSelect) CharacterSelectGranted?.Invoke();
+            else LeaveRefused?.Invoke();
+        }
+
+        private void OnDisconnectAck(in DISCONNECT_ACK p)
+        {
+            if (p.Result == 0) QuitGranted?.Invoke();
+            else LeaveRefused?.Invoke();
+        }
 
         private void OnMapChange(in MAP_CHANGE p)
         {

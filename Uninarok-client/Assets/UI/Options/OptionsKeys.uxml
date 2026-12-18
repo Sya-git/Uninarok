@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0024 FR-15, FR-16 (PLAN-0024 4.10): o conteúdo da janela de atalhos, dentro de uma UiWindow.
+         As linhas da lista (uma por ação da aba) são clonadas de KeyRow.uxml pelo código. -->
+    <Style src="Options.uss" />
+    <ui:VisualElement class="options__tabs">
+        <ui:Button name="tab-bars" text="Barras" class="options__tab" />
+        <ui:Button name="tab-interface" text="Interface" class="options__tab" />
+        <ui:Button name="tab-emotes" text="Emotes" class="options__tab" />
+    </ui:VisualElement>
+    <ui:ScrollView name="list" class="options__keys-list" />
+    <ui:Label name="notice" class="options__notice" />
+    <ui:VisualElement class="options__buttons">
+        <ui:Button name="reset" text="Padrão" class="options__button" />
+    </ui:VisualElement>
+</ui:UXML>

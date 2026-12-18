@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.Audio;
@@ -26,13 +25,8 @@ namespace Uninarok.World.UI.Chat
         // janela da frente (10). O menu de contexto fecha antes de tudo, depois só da skill armada (0).
         const int SubmitPriority = 20;
         const int MenuEscapePriority = 1;
-        const int EscapePriority = 9;
-        const string HeightActionName = "World/ChatHeight";
-        const string ScrollActionName = "World/ChatScroll";
-        const string PanelsActionName = "World/ChatPanels";
-        const string MacroActionName = "World/Macro";
-        // A ordem dos bindings de ChatPanels: L, M, C.
-        const int EmotePanelKey = 0, MacroPanelKey = 1, RoomPanelKey = 2;
+        // SPEC-0024 FR-1, D9: o campo de texto sai antes da mira (0), do menu de contexto (1) e do resto da pilha.
+        const int EscapePriority = -1;
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -82,10 +76,8 @@ namespace Uninarok.World.UI.Chat
         EmoteView _emotes;
         EmoteSpriteLoader _emoteLoader;
         PlayerPrefsChatPrefs _prefs;
-        InputAction _heightAction, _scrollAction;
-        // Índice do binding = painel, ou casa do macro.
-        readonly KeyControl[] _panelKeys = new KeyControl[3];
-        readonly KeyControl[] _macroKeys = new KeyControl[PlayerPrefsChatPrefs.MacroCount];
+        // A versão das teclas com que a ajuda de /chat e /emotion foi escrita (SPEC-0024 FR-17).
+        int _keysVersion;
         float[] _heights;
         // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
@@ -160,24 +152,7 @@ namespace Uninarok.World.UI.Chat
         {
             PlayerMenu.Add(100, target => new UiMenuItem("Conversa 1:1", () => WithName(target, OpenWhisper)));
             PlayerMenu.Add(200, target => new UiMenuItem("Bloquear", () => WithName(target, Block)));
-
-            // FR-19: a música do login é pedida antes de existir sessão; o que está guardado vale já no arranque. O Listen
-            // reaplica: o mixer pode ignorar um volume escrito no Awake.
-            var options = new ChatOptions();
-            options.Load(Prefs);
-            ApplyAudio(options);
         }
-
-        // FR-19; PLAN-0022 4.9.
-        static void ApplyAudio(ChatOptions options)
-        {
-            IMusicPlayer music = SoundSystem.Music;
-            music.Volume = options.BgmVolume / (float)ChatOptions.MaxVolume;
-            music.Enabled = options.Bgm;
-            SoundSystem.SetSfx(options.Sound, options.SfxVolume / (float)ChatOptions.MaxVolume);
-        }
-
-        void OnOptionsChanged() => ApplyAudio(_listened.Chat.Options);
 
         void Start()
         {
@@ -206,8 +181,6 @@ namespace Uninarok.World.UI.Chat
             _view.ModeButton.clicked += ToggleChatMode;
             _view.GearButton.clicked += () => _tabs.OpenActiveMenu(_view.GearButton.worldBound.position);
             _view.LockButton.clicked += () => _view.Locked = Prefs.Locked = !_view.Locked;
-            _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
-            _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, WhisperTree, Style, Send, SentLines);
             _macros = new MacroWindow(Root, MacroTree, Style, Prefs);
             EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
@@ -215,12 +188,6 @@ namespace Uninarok.World.UI.Chat
                 type => _listened?.Chat.RequestEmote(type));
             _roomCreate = new RoomCreateWindow(Root, RoomCreateTree, Style, Skin, () => _listened?.Rooms);
             _roomWindow = new RoomWindow(Root, RoomTree, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
-            if (Input != null && Input.Actions != null)
-            {
-                HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);
-                HotbarBinder.MapKeys(Input.Actions.FindAction(MacroActionName), _macroKeys);
-            }
-
             _announcement = new AnnouncementView(Root.Overlay, AnnouncementTree, Style);
             // Balões e placas ficam acima da cabeça inteira; o emote segue no topo do corpo.
             UnitHead emoteHead = Head ?? HeadOfWorld;
@@ -257,6 +224,7 @@ namespace Uninarok.World.UI.Chat
         {
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
+            else if (session != null && World.Keys != null && World.Keys.Version != _keysVersion) RegisterPanelCommands(session);
             // SPEC-0031 FR-12: sem grupo o destino volta a "todos", e não retorna ao entrar em outro.
             if (!InParty) _destination = ChatDestination.All;
             _roomWindow.Sync();
@@ -325,23 +293,12 @@ namespace Uninarok.World.UI.Chat
             if (Settings != null) session.Chat.UseJokeLines(Settings.FrostJokeLines, Settings.ScreamLines);
             if (Emotes != null)
                 session.Chat.UseEmotes(Array.ConvertAll(Emotes.Entries, e => (e.Type, e.Command, e.Aliases)));
-            // Antes do UsePrefs, que lê as opções guardadas e avisa.
-            session.Chat.Options.Changed += OnOptionsChanged;
             session.Chat.UsePrefs(Prefs);
             session.Chat.UseCurrentTab(() => _tabs.Active);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             // FR-23: o comando abre uma janela, que o assembly do mundo não conhece.
-            session.Chat.Commands.Add("/chat", "abre a criação de sala de chat (também Alt+C)", _ =>
-            {
-                _roomCreate.Open();
-                return null;
-            });
-            session.Chat.Commands.Add("/emotion", "abre a lista de emotes (também Alt+L)", _ =>
-            {
-                _emoteList.Open();
-                return null;
-            });
+            RegisterPanelCommands(session);
             // FR-28: a janela só fecha quando o servidor tira o personagem da sala.
             session.Chat.Commands.Add("/q", "sai da sala de chat", _ =>
             {
@@ -359,11 +316,34 @@ namespace Uninarok.World.UI.Chat
             _tabs.Attach(session.Chat.Log);
         }
 
+        // SPEC-0024 FR-17: a ajuda mostra a tecla atual das janelas; registrar de novo troca o texto (ChatCommands.Add).
+        void RegisterPanelCommands(WorldSession session)
+        {
+            KeyBindings keys = World.Keys;
+            _keysVersion = keys != null ? keys.Version : -1;
+            session.Chat.Commands.Add("/chat", "abre a criação de sala de chat" + AlsoKey(keys, KeyActions.RoomCreate), _ =>
+            {
+                _roomCreate.Open();
+                return null;
+            });
+            session.Chat.Commands.Add("/emotion", "abre a lista de emotes" + AlsoKey(keys, KeyActions.EmoteList), _ =>
+            {
+                _emoteList.Open();
+                return null;
+            });
+        }
+
+        // " (também Alt+C)"; sem a tecla (ação sem combinação) ou sem as teclas, nada.
+        static string AlsoKey(KeyBindings keys, int action)
+        {
+            string label = keys?.Label(action);
+            return string.IsNullOrEmpty(label) || label == "—" ? string.Empty : " (também " + label + ")";
+        }
+
         void Unlisten()
         {
             if (_listened != null)
             {
-                _listened.Chat.Options.Changed -= OnOptionsChanged;
                 _listened.Chat.Log.Added -= OnLineAdded;
                 _listened.Chat.Whispered -= OnWhispered;
                 _listened.Chat.Announced -= OnAnnounced;
@@ -443,51 +423,44 @@ namespace Uninarok.World.UI.Chat
         // FR-4: Page Up e Page Down, também digitando.
         void ReadScrollKeys()
         {
-            if (_scrollAction == null || !_scrollAction.WasPressedThisFrame() || !Ui.ShortcutsAllowed || !_view.Shown) return;
+            KeyBindings keys = World.Keys;
+            if (keys == null || !Ui.ShortcutsAllowed || !_view.Shown) return;
 
-            _view.Page(_scrollAction.ReadValue<float>() < 0f ? -1 : 1);
+            if (keys.WasPressed(KeyActions.ChatPageUp)) _view.Page(-1);
+            else if (keys.WasPressed(KeyActions.ChatPageDown)) _view.Page(1);
         }
 
         // ---- painéis e macros ----
 
-        // FR-21 a FR-23; PLAN-0022 4.5, 4.8: Alt+L abre e fecha a lista de emotes, Alt+M os macros, Alt+C a criação de sala,
-        // e Alt+1 a Alt+0 entram no chat como se digitados; valem também digitando. Com Ctrl é o AltGr ou um atalho de dev.
+        // FR-21 a FR-23; PLAN-0022 4.5, 4.8; SPEC-0024 FR-16: por padrão Alt+L abre e fecha a lista de emotes, Alt+M os macros,
+        // Alt+C a criação de sala, e Alt+1 a Alt+0 entram no chat como se digitados; valem também digitando. O casamento do
+        // KeyBindings é exato em Alt/Ctrl, o que já descarta o AltGr (Ctrl+Alt) e os atalhos de dev com Ctrl.
         void ReadAltKeys()
         {
-            if (!Ui.ShortcutsAllowed) return;
+            KeyBindings keys = World.Keys;
+            if (keys == null || !Ui.ShortcutsAllowed) return;
 
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed) return;
+            if (keys.WasPressed(KeyActions.EmoteList)) _emoteList.Toggle();
+            if (keys.WasPressed(KeyActions.Macros)) _macros.Toggle();
+            if (keys.WasPressed(KeyActions.RoomCreate)) _roomCreate.Toggle();
 
-            KeyControl emotes = _panelKeys[EmotePanelKey];
-            if (emotes != null && emotes.wasPressedThisFrame) _emoteList.Toggle();
-
-            KeyControl macros = _panelKeys[MacroPanelKey];
-            if (macros != null && macros.wasPressedThisFrame) _macros.Toggle();
-
-            KeyControl room = _panelKeys[RoomPanelKey];
-            if (room != null && room.wasPressedThisFrame) _roomCreate.Toggle();
-
-            for (int slot = 0; slot < _macroKeys.Length; slot++)
+            for (int slot = 0; slot < PlayerPrefsChatPrefs.MacroCount; slot++)
             {
-                KeyControl key = _macroKeys[slot];
-                if (key != null && key.wasPressedThisFrame) Send(Prefs.GetMacro(slot), null);
+                if (keys.WasPressed(KeyActions.Macro(slot))) Send(Prefs.GetMacro(slot), null);
             }
         }
 
         // ---- altura e visibilidade ----
 
-        // FR-5: F10 cicla a altura e Alt+F10 esconde e mostra; valem também digitando. Com Ctrl a tecla é de outro atalho
-        // (AltGr, HUD de dev).
+        // FR-5; SPEC-0024 FR-16: por padrão F10 cicla a altura e Alt+F10 esconde e mostra; valem também digitando. Cada ação
+        // tem a sua combinação, com Alt/Ctrl exatos (Ctrl+F10 é de outro atalho, AltGr ou HUD de dev).
         void ReadHeightKey()
         {
-            if (_heightAction == null || !_heightAction.WasPressedThisFrame() || !Ui.ShortcutsAllowed) return;
+            KeyBindings keys = World.Keys;
+            if (keys == null || !Ui.ShortcutsAllowed) return;
 
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || keyboard.ctrlKey.isPressed) return;
-
-            if (keyboard.altKey.isPressed) WindowVisible = !WindowVisible;
-            else if (WindowVisible) CycleHeight();
+            if (keys.WasPressed(KeyActions.ChatHide)) WindowVisible = !WindowVisible;
+            else if (keys.WasPressed(KeyActions.ChatHeight) && WindowVisible) CycleHeight();
         }
 
         // O próximo passo acima da altura atual (que pode ter sido arrastada); depois do maior, o menor.

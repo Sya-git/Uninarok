@@ -301,7 +301,7 @@ namespace Uninarok.World.PlayTests
             _equipment.BonusSkin = Load<EquipBonusSkin>("Assets/Data/UI/EquipBonusSkin.asset");
             _equipment.WindowTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipmentWindow.uxml");
             _equipment.BonusTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipBonusWindow.uxml");
-            _equipment.UseSources(_session, _actions.FindAction("World/EquipmentWindow"), () => true,
+            _equipment.UseSources(_session, null, () => true,
                 new MemoryEquipmentPrefs(), _items);
             _equipment.UsePortrait(_portrait);
             _equipment.gameObject.SetActive(true);
@@ -315,7 +315,7 @@ namespace Uninarok.World.PlayTests
             _status.Style = Load<StyleSheet>("Assets/UI/Status/Status.uss");
             _status.Skin = Load<StatusSkin>("Assets/Data/UI/StatusSkin.asset");
             _status.WindowTree = Load<VisualTreeAsset>("Assets/UI/Status/StatusWindow.uxml");
-            _status.UseSources(_session, _actions.FindAction("World/StatusWindow"), () => true,
+            _status.UseSources(_session, null, () => true,
                 new MemoryStatusPrefs { TalentsExpanded = true });
             _status.gameObject.SetActive(true);
             yield return Frames();

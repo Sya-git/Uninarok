@@ -204,7 +204,7 @@ namespace Uninarok.World.PlayTests
             binder.Style = Load<StyleSheet>("Assets/UI/BasicInfo/BasicInfo.uss");
             binder.Skin = _skin;
             binder.WindowTree = Load<VisualTreeAsset>("Assets/UI/BasicInfo/BasicInfo.uxml");
-            binder.UseSources(_session, _actions.FindAction("World/BasicInfo"), () => _inGame, () => _hotkeys,
+            binder.UseSources(_session, null, () => _inGame, () => _hotkeys,
                 new PlayerPrefsBasicInfoPrefs(), _messages);
             go.SetActive(true);
             return binder;

@@ -32,5 +32,18 @@ namespace Uninarok.Front.Tests
         {
             Assert.AreEqual(expected, FrontScreens.For(state, true));
         }
+
+        // SPEC-0024 FR-3: voltar à seleção mostra o carregamento, não a lista de servidores.
+        [Test]
+        public void For_ConnectingToChar_Returning_ShowsLoading()
+        {
+            Assert.AreEqual(FrontScreen.Loading, FrontScreens.For(FlowState.ConnectingToChar, false, true));
+        }
+
+        [Test]
+        public void For_ConnectingToChar_NotReturning_KeepsServerList()
+        {
+            Assert.AreEqual(FrontScreen.ServerList, FrontScreens.For(FlowState.ConnectingToChar, false, false));
+        }
     }
 }

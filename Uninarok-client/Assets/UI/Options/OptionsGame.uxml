@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0024 FR-8, FR-9, FR-10, FR-13 (PLAN-0024 4.10): o conteúdo da janela de opções do jogo, dentro de uma UiWindow.
+         Uma caixa por opção; o nome "opt-<opção>" é o da GameOption em minúsculas. -->
+    <Style src="Options.uss" />
+    <ui:Toggle name="opt-effects" text="Efeitos" class="options__toggle" />
+    <ui:Toggle name="opt-shake" text="Tremor de tela" class="options__toggle" />
+    <ui:Toggle name="opt-miss" text="Mostrar Miss" class="options__toggle" />
+    <ui:Toggle name="opt-monsterhp" text="Barra de HP dos monstros" class="options__toggle" />
+    <ui:Toggle name="opt-noctrl" text="Atacar sem Ctrl" class="options__toggle" />
+    <ui:Toggle name="opt-noshift" text="Curar sem Shift" class="options__toggle" />
+    <ui:Toggle name="opt-confinemouse" text="Prender o mouse na janela" class="options__toggle" />
+    <ui:Toggle name="opt-farzoom" text="Zoom afastado" class="options__toggle" />
+    <ui:VisualElement class="options__buttons">
+        <ui:Button name="reset" text="Padrão" class="options__button" />
+    </ui:VisualElement>
+</ui:UXML>

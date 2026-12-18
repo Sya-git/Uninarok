@@ -41,6 +41,11 @@ namespace Uninarok.World.PlayTests
             public HotbarHidden Hidden { get; set; }
         }
 
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
         const int Bash = 5, Heal = 28;
         const uint NpcId = 0x06000123;
         const string ChatFieldClass = "ui-chat-field";
@@ -73,6 +78,8 @@ namespace Uninarok.World.PlayTests
 
             _keyboard = InputSystem.AddDevice<Keyboard>();
             _rig = new WorldBootstrapPlayTests.Rig();
+            // SPEC-0024 FR-16: as teclas do chat vêm do KeyBindings do mundo; sem o GameOptionsBinder o teste põe as dele.
+            _rig.World.Keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
             _chat = null;
             _hotbar = null;
 

@@ -57,6 +57,9 @@ namespace Uninarok.Networking.Flow
             Zone.EnterRefused += OnEnterRefused;
             Zone.MapChangeOrdered += OnMapChangeOrdered;
             Zone.MapServerChangeOrdered += OnMapServerChangeOrdered;
+            Zone.CharacterSelectGranted += OnCharacterSelectGranted;
+            Zone.LeaveRefused += OnLeaveRefused;
+            Zone.QuitGranted += OnQuitGranted;
         }
 
         public FlowState State { get; private set; } = FlowState.Idle;
@@ -73,6 +76,15 @@ namespace Uninarok.Networking.Flow
         /// accepted the entry, and again for every map change, also one that arrives while a map is still loading (PLAN-0010 D15).
         /// </summary>
         public event Action MapLoadRequested;
+
+        /// <summary>O servidor recusou sair ou voltar à seleção (até 10 s após lutar); o jogo segue em InGame (SPEC-0024 FR-5).</summary>
+        public event Action LeaveRefused;
+
+        /// <summary>O servidor aceitou encerrar a sessão. Levantado depois do <c>Disconnect</c>; quem fecha o app é a interface (SPEC-0024 FR-4).</summary>
+        public event Action QuitAccepted;
+
+        /// <summary>Verdadeiro da autorização de voltar à seleção até <c>CharSelection</c> ou uma falha (SPEC-0024 FR-3).</summary>
+        public bool ReturningToCharacters { get; private set; }
 
         // ---- commands (main thread). Each validates the current state; otherwise it warns and is ignored. ----
 
@@ -93,6 +105,7 @@ namespace Uninarok.Networking.Flow
             if (index < 0 || index >= Context.Servers.Count) { Reject("SelectServer(" + index + "): no such server;"); return; }
 
             ServerEndpoint server = Context.Servers[index];
+            Context.CharacterServer = server;
             Activate(Character, ConnectionRole.Character);
             BeginConnecting(FlowState.ConnectingToChar);
             _client.Connect(server.Host, server.Port, ConnectionRole.Character);
@@ -196,6 +209,19 @@ namespace Uninarok.Networking.Flow
             return true;
         }
 
+        // SPEC-0024 FR-3, FR-4, FR-7 (plan 4.2): pedidos de saída. Valem só em InGame; falso = nada enviado.
+        public bool RequestCharacterSelect() => State == FlowState.InGame ? Zone.RequestCharacterSelect() : Refuse("RequestCharacterSelect");
+
+        public bool RequestQuit() => State == FlowState.InGame ? Zone.RequestQuit() : Refuse("RequestQuit");
+
+        public bool RequestStandingResurrection() => State == FlowState.InGame ? Zone.RequestStandingResurrection() : Refuse("RequestStandingResurrection");
+
+        private bool Refuse(string command)
+        {
+            Reject(command);
+            return false;
+        }
+
         /// <summary>The game finished loading the map scene. Valid in LoadingMap once the server accepted the entry.</summary>
         public void MapLoaded()
         {
@@ -249,6 +275,9 @@ namespace Uninarok.Networking.Flow
             Zone.EnterRefused -= OnEnterRefused;
             Zone.MapChangeOrdered -= OnMapChangeOrdered;
             Zone.MapServerChangeOrdered -= OnMapServerChangeOrdered;
+            Zone.CharacterSelectGranted -= OnCharacterSelectGranted;
+            Zone.LeaveRefused -= OnLeaveRefused;
+            Zone.QuitGranted -= OnQuitGranted;
 
             DeactivateManager();
         }
@@ -399,6 +428,42 @@ namespace Uninarok.Networking.Flow
             _client.Connect(Context.Map.Host, Context.Map.Port, ConnectionRole.Map);
         }
 
+        // SPEC-0024 FR-3 (plan 4.2): o servidor autorizou voltar à seleção. A conexão do mapa é fechada aqui e o manager do mapa
+        // deixado, então o fechamento que o servidor fizer depois é descartado (papel diferente do ativo). Repetido ou fora de
+        // InGame, o 0x00B3 é ignorado.
+        private void OnCharacterSelectGranted()
+        {
+            if (State != FlowState.InGame) return;
+            if (string.IsNullOrEmpty(Context.CharacterServer.Host))
+            {
+                NetLog.Warn("CharacterSelectGranted ignored: no character server in the session");
+                return;
+            }
+            _client.Disconnect();
+            Activate(Character, ConnectionRole.Character);
+            ReturningToCharacters = true;
+            BeginConnecting(FlowState.ConnectingToChar);
+            _client.Connect(Context.CharacterServer.Host, Context.CharacterServer.Port, ConnectionRole.Character);
+        }
+
+        private void OnLeaveRefused()
+        {
+            if (State != FlowState.InGame) return;
+            try { LeaveRefused?.Invoke(); }
+            catch (Exception e) { NetLog.HandlerError(e); }
+        }
+
+        // SPEC-0024 FR-4: Disconnect e saída do manager antes do evento, para um fechamento do servidor não virar Disconnected.
+        private void OnQuitGranted()
+        {
+            if (State != FlowState.InGame) return;
+            _client.Disconnect();
+            DeactivateManager();
+            ClearDeadline();
+            try { QuitAccepted?.Invoke(); }
+            catch (Exception e) { NetLog.HandlerError(e); }
+        }
+
         private void RequestMapLoad()
         {
             try { MapLoadRequested?.Invoke(); }
@@ -538,6 +603,7 @@ namespace Uninarok.Networking.Flow
             if (State == next) return;
             FlowState previous = State;
             State = next;
+            if (next != FlowState.ConnectingToChar) ReturningToCharacters = false;     // vale só até chegar à seleção ou falhar
             NetLog.Info("Flow " + previous + " -> " + next);
             try { StateChanged?.Invoke(next); }
             catch (Exception e) { NetLog.HandlerError(e); }          // a UI handler must not break the flow
