@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **How to use this file**
 - Tarefas de teste vêm antes da implementação (test-first) e ficam com `[Ignore("pending Tn.m")]` até a tarefa de implementação retirar o `Ignore`.

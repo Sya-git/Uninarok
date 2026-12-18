@@ -1,6 +1,6 @@
 # PLAN-0024: Menu do jogo e opções
 
-| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: [PLAN-0011](../0011-combat/plan.md) (aviso de morte), [PLAN-0018](../0018-ui-windows/plan.md) (janelas e pilha do `Esc`), [PLAN-0022](../0022-chat/plan.md) (comandos `/`, opções do chat), [PLAN-0023](../0023-game-entry/plan.md) (seleção de personagem), [PLAN-0025](../0025-basic-info-window/plan.md) (botões Opções e Atalhos do menu da tela), [PLAN-0013](../0013-audio/plan.md) e [PLAN-0016](../0016-music/plan.md) (volumes). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
