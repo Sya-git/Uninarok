@@ -40,7 +40,7 @@ namespace Uninarok.World.Tests
 
         // ---- modelo ----
 
-        [Test, Ignore("pending T8.4")]
+        [Test]
         public void Entity_Cloaked_OnlyNpcWithBit()
         {
             var npc = new Entity { Kind = EntityKind.Npc, Options = Cloak };
@@ -52,7 +52,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0x4, Entity.OptionCloak);
         }
 
-        [Test, Ignore("pending T8.4")]
+        [Test]
         public void SetOptions_Changes_RaisesVersion()
         {
             int slot = Add(NpcId, EntityKind.Npc);
@@ -71,7 +71,7 @@ namespace Uninarok.World.Tests
             Assert.Greater(_world[slot].Version, cloaked);
         }
 
-        [Test, Ignore("pending T8.4")]
+        [Test]
         public void SetOptions_Repeated_KeepsVersion()
         {
             int slot = Add(NpcId, EntityKind.Npc);
@@ -83,7 +83,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(version, _world[slot].Version);
         }
 
-        [Test, Ignore("pending T8.4")]
+        [Test]
         public void SetOptions_UnknownId_DoesNothing()
         {
             int slot = Add(NpcId, EntityKind.Npc);
