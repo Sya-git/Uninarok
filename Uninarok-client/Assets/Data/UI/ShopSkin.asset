@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62a39624f948f3e408e4b16903ef776e, type: 3}
+  m_Name: ShopSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.ShopSkin
+  BuyNormal: {fileID: 21300000, guid: 10c716fd9cc98c64da2cbb0bb72dd4ed, type: 3}
+  BuyOver: {fileID: 21300000, guid: aa27ef3cb7774aa4585d818a1805be72, type: 3}
+  BuyPressed: {fileID: 21300000, guid: f46e0b5be2126bf4c97466424db1c089, type: 3}
+  SellNormal: {fileID: 21300000, guid: b3119405d252b634fa51c1efc97be706, type: 3}
+  SellOver: {fileID: 21300000, guid: b9fe61a0afe1b0642b2845dcca3b501f, type: 3}
+  SellPressed: {fileID: 21300000, guid: e6cfac03a3543f5409483589f8fec5de, type: 3}
+  OkNormal: {fileID: 21300000, guid: 5820bbc7e24798647adb25f38937cf4d, type: 3}
+  OkOver: {fileID: 21300000, guid: 6632502e637491c4ba44a47cf00f574f, type: 3}
+  OkPressed: {fileID: 21300000, guid: 38ea284bbe7a077428765406adb5e600, type: 3}
+  CancelNormal: {fileID: 21300000, guid: 5d622c4a2c2c189469ffac91e1fab804, type: 3}
+  CancelOver: {fileID: 21300000, guid: 46be91eb5b0312d468ad43e2162fa43c, type: 3}
+  CancelPressed: {fileID: 21300000, guid: d07142750c9c7154880134bdad731966, type: 3}
+  ResizeHandle: {fileID: 21300000, guid: cab005bfae8554445bd4277ca14ed275, type: 3}

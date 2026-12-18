@@ -85,7 +85,7 @@
 - [x] **T5.2** [core] Implementar as ações do `ShopBinder` (plan §4.6, §4.8): `PlanAdd`/`PlanRemove` com `wholeStack = SellWholeStack || Alt`; `Direct` chama `Add`/`Remove` com `Initial`; `Ask` abre `UiDialogs.Amount(Max, ok, null, Initial)` e, no OK, relê a oferta antes de `Add`/`Remove`; botões `OK` (`Confirm`) e `Cancelar` (`Cancel`); descrição por `InventoryBinder.ShowDescription`/`ShowDescriptionOf`. (FR-4, FR-5, FR-8, FR-11)
   *Done when:* o projeto compila e nenhuma regra de quantidade fica na vista (todas passam pelo modelo); T5.4 e T5.5 passam.
 
-- [ ] **T5.3** [quick] Ligar o `ShopBinder` na cena `Scenes/Bootstrap.unity` pelo Unity-MCP, com `World`, `Ui`, `Root`, `Inventory`, `Skin`, `Style`, `ChoiceTree`, `ListTree`, `DealTree` e `RowTree` preenchidos, sem mudar outros objetos da cena (plan §3). (FR-1)
+- [x] **T5.3** [quick] Ligar o `ShopBinder` na cena `Scenes/Bootstrap.unity` pelo Unity-MCP, com `World`, `Ui`, `Root`, `Inventory`, `Skin`, `Style`, `ChoiceTree`, `ListTree`, `DealTree` e `RowTree` preenchidos, sem mudar outros objetos da cena (plan §3). (FR-1)
   *Done when:* o componente existe em `Bootstrap` com as referências preenchidas, a cena está salva e o log não ganha warning novo.
 
 - [ ] **T5.4** [core] Escrever e rodar `ShopViewPlayTests` (PlayMode, plan §6): escolha com três botões; compra com duas janelas, ícone, nome e preço; duplo clique e arrasto; caixa na compra com `Initial = 1` e total somado; `preço → final`; não passa do zeny; `OK` envia; `Cancelar`, X e `Esc` fecham sem envio; botão direito abre a descrição; altura pela alça muda as quatro e é lembrada. (FR-1, FR-2, FR-4, FR-6, FR-7, FR-8, FR-9, FR-11, FR-12)
