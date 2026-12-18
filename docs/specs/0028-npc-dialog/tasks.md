@@ -179,7 +179,7 @@
 - [x] **T8.7** [core] Trocar `!e.IsItem && IsInvisible(e.Look)` por `!e.IsItem && IsHidden(e)` em `Scripts/World/View/Combat/UnitPicker.cs`, em `OwnInput.TargetKindOf` e em `Scripts/World/UI/TargetNamesView.cs`; `TargetRules` não muda. Acrescentar a `WorldPresenterPlayTests` o caso "picker não acha o NPC camuflado" e remover o `Ignore` do caso de `TargetRulesTests`. (FR-13)
   *Done when:* o caso do picker passa e `TargetRulesTests` passa por completo.
 
-- [ ] **T8.8** [quick] Rodar só os testes da FR-13 (casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, `WorldModelOptionsTests`, `TargetRulesTests` e `WorldPresenterPlayTests`) e conferir `Logs/Editor.log`. (FR-13)
+- [x] **T8.8** [quick] Rodar só os testes da FR-13 (casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, `WorldModelOptionsTests`, `TargetRulesTests` e `WorldPresenterPlayTests`) e conferir `Logs/Editor.log`. (FR-13)
   *Done when:* todos passam, e não há warning novo em `Logs/Editor.log`.
 
 ---
