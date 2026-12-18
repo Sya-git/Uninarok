@@ -25,7 +25,7 @@
 
 ## Phase 2: Modelo da loja (F2)
 
-- [ ] **T2.1** [core] Escrever `ShopCartTests`, `ShopFormatTests`, `ShopResultMessageTests` e `ShopWindowModelTests` (plan §6), cobrindo os casos da linha correspondente, com stubs mínimos de `ShopLine`, `ShopCart`, `ShopFormat`, `ShopResultMessage`, `IShopPrefs` e `ShopWindowModel` (plan §4.3 a §4.5). Os testes ficam com `[Ignore("pending T2.2")]` (`ShopCartTests`), `[Ignore("pending T2.3")]` (`ShopFormatTests`, `ShopResultMessageTests`) e `[Ignore("pending T2.4")]` (`ShopWindowModelTests`). (FR-4, FR-5, FR-6, FR-7, FR-8, FR-12)
+- [x] **T2.1** [core] Escrever `ShopCartTests`, `ShopFormatTests`, `ShopResultMessageTests` e `ShopWindowModelTests` (plan §6), cobrindo os casos da linha correspondente, com stubs mínimos de `ShopLine`, `ShopCart`, `ShopFormat`, `ShopResultMessage`, `IShopPrefs` e `ShopWindowModel` (plan §4.3 a §4.5). Os testes ficam com `[Ignore("pending T2.2")]` (`ShopCartTests`), `[Ignore("pending T2.3")]` (`ShopFormatTests`, `ShopResultMessageTests`) e `[Ignore("pending T2.4")]` (`ShopWindowModelTests`). (FR-4, FR-5, FR-6, FR-7, FR-8, FR-12)
   *Done when:* o projeto compila e os testes aparecem como ignorados com o `pending` do id certo; nenhum falha.
 
 - [ ] **T2.2** [core] Implementar `ShopLine` e `ShopCart` (plan §4.3): `Room` (limite e, na compra, zeny menos total pelo preço final), `TryAdd`, `Remove`, `Clear`, total em `long` com preço final, linha não empilhável acumulando, lista interna reaproveitada; remover o `Ignore` de `ShopCartTests`. (FR-4, FR-6, FR-7)
