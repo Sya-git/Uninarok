@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Draft |
 
 **Como usar este arquivo**
 - Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
@@ -164,6 +164,28 @@
   *Done when:* as comparações e os números estão na nota da tarefa e em `docs/color-space.md`.
   *Resultado (2026-12-10):* renders do editor com câmera fixa (inclinação 50°, FOV 30, para o norte; vista geral, de perto e só o chão com os modelos desligados), antes com URP Lit e depois com `Uninarok/RoLit`. Luminância média do chão só, antes → depois (textura pura, luz = 1): prontera 237,6 → 212,8 (212,8); izlude 213,6 → 189,0 (189,0); prt_fild08 120,9 → 122,8 (124,9); iz_int 36,3 → 36,2. Em prontera e izlude o chão é agora a cor da textura, como no cliente; prt_fild08 e iz_int quase não mudam (soma perto de 1 ou abaixo; o URP Lit ainda multiplicava por 0,96). Ainda difere: as sombras dos modelos no chão claro de prontera e izlude ficam fracas (na sombra a soma é cerca de 0,9), porque no cliente a sombra do chão vem do lightmap do GND, que o projeto não usa (memória do owner e FR-6); a luz é por pixel e não por vértice. Não comparado com o cliente original lado a lado; as capturas ficam com o owner.
 
+## Fase 11: Água (FR-14, FR-31, FR-32; plano §4.10, D22 a D24)
+
+Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`, NN de 00 a 31, tipos 0 a 9, 320 arquivos) extraídas à mão. A T11.5 não começa sem elas; pare e avise o owner.
+
+- [x] **T11.1** [core] Verificar antes de construir: as regras por versão da D22, o URP e as contagens. (FR-14)
+  *Done when:* o resultado está no `plan.md` §4.10 e o owner confirmou o nível 0.
+  *Resultado (2026-12-18):* (a) as regras por versão (< 1.3, 1.3 a 1.7, ≥ 2.6) são aplicadas pelo reader sobre `VersionMajor`/`VersionMinor` e **substituem** os valores do GRF; nenhum RSW anterior à 1.9 existe nos GRFs (994 mapas), então não há arquivo real para essas versões e `RoWaterRulesTests` usa `RoRsw` em memória, sem bytes sintéticos. Os dois RSW 1.9 (alb_ship, moc_pryd03) trazem todos os valores, inclusive o período. (b) O URP 17.7 (Unity 6000.7) não tem água (nenhum arquivo de água no pacote); `com.unity.shadergraph` está instalado, então a D23 se mantém. (c) O owner conferiu no cliente original (2026-12-18) que os 22 mapas com nível 0 e cubos sob ele têm água visível (D25). As contagens de cubos do relatório para izlude, iz_int, prontera e prt_fild08 são as alvo da T11.4.
+- [ ] **T11.2** [core] Testes primeiro, todos com `[Ignore("pending Tn")]`: `RoWaterMeshTests`, `RoWaterRulesTests`, `RoWaterAnimationTests` (plan §6); `RoMapSettingsTests` passa a esperar `WaterAnimPeriod`; `RoMapSceneTests` ganha os dois casos de `Water`. (FR-14, FR-31)
+  *Done when:* os testes compilam e aparecem como ignorados.
+- [ ] **T11.3** [core] Dados: `RoRswWater.TextureCycling`, `RoRswReader` (membro `Water.TextureCycling`, sem parsing próprio), as regras por versão da D22 e `WaterSourceUnsupported` em `RoIssueCode`, `MapSettings.waterAnimPeriod` com `Assign` e `RoMapSettingsBuilder`; `RoMapDataConverter.RulesVersion` sobe. Tira o `Ignore` de `RoWaterRulesTests` e do teste de settings. (FR-14, FR-31)
+  *Done when:* os testes da água de dados e os de `RoMapSettingsTests`, `RoMapDataWriterTests` e `RoRswReaderTests` passam.
+- [ ] **T11.4** [core] `Core/Water/RoWaterMesh` (malha indexada, regra de cubo, UV `cubo / 5`), `RoWaterAnimation` e `RoWaterRules` (constantes de fase, opacidade e limiar). Tira o `Ignore` de `RoWaterMeshTests` e `RoWaterAnimationTests`. (FR-14, FR-31)
+  *Done when:* os dois conjuntos passam e os mapas izlude, iz_int, prontera e prt_fild08 do cliente completo dão 13.775, 0, 477 e 2.504 quads.
+- [ ] **T11.5** [core] `RoWaterTextureConverter`: 32 quadros → um `Texture2DArray` por tipo, dependência por `ctx` memoizada, `WaterTextureMissing` em `RoIssueCode`, ledger. `RoWaterTextureTests` (`NeedsData`) primeiro, ignorados, depois sem `Ignore`. (FR-32)
+  *Done when:* `RoWaterTextureTests` passam com os dados do owner: os tipos 0 a 9 geram 32 quadros cada, um quadro removido gera um aviso e o mapa converte.
+- [ ] **T11.6** [core] Shader Graph `Uninarok/RoWater` (plan §4.10): array de textura por quadro de `_Time`, onda de vértice, tipos 4 e 6 opacos, neblina, sem luz; `RoWaterShaderTests` primeiro, ignorados, depois ativos. (FR-31)
+  *Done when:* `RoWaterShaderTests` passam e o shader compila sem mensagens.
+- [ ] **T11.7** [core] `RoWaterPrefabBuilder` (malha, material por mapa, prefab por mapa), `RoMapNames.Water`, `RoMapSceneBuilder` cria `Water` entre `Effects` e `Sun` sem flags estáticas, saídas e dependências no ledger; `RoMapConverter.RulesVersion` sobe. Tira o `Ignore` dos casos de `Water` em `RoMapSceneTests`. (FR-14)
+  *Done when:* `RoMapSceneTests`, `RoMapIdempotencyTests`, `RoMapAdditiveTests` e `RoMapBatchTests` passam e izlude, iz_int, prontera e prt_fild08 reconvertem sem falha, com `Water` nos três que têm cubo sob o nível e sem ele em iz_int.
+- [ ] **T11.8** [core] Verificar e encerrar: prt_fild08, prontera e izlude lado a lado com o cliente original (margem, ritmo da troca de textura, amplitude e ritmo da onda, opacidade); ajustar as constantes de `RoWaterRules` pela comparação; Profiler parado no mapa com água, sem alocação por quadro, e custo de GPU de izlude; atualizar spec (FR-14, FR-31, FR-32 `Implementado`; FR-15 segue Pendente), plan §10 e a tabela abaixo; mover o que sobrar para `docs/specs/BACKLOG.md` (a linha da água de FR-14 e FR-15 em §201 é atualizada); status de spec, plano e tarefas conforme o que ficar pendente (FR-15 e FR-16 a FR-30). (FR-14, FR-31, FR-32)
+  *Done when:* as capturas lado a lado e as medições estão na nota da tarefa e o owner aprovou as constantes finais.
+
 ## Verificação de cobertura (FR → tarefas)
 
 | FR | Tarefas |
@@ -181,3 +203,6 @@
 | FR-11 | T5.1, T5.2, T5.3, T5.4, T8.4 |
 | FR-12 | T0.1, T5.4, T7.1, T7.2 |
 | FR-13 | T6.1, T8.4 |
+| FR-14 | T11.1, T11.2, T11.3, T11.4, T11.7, T11.8 |
+| FR-31 | T11.2, T11.3, T11.4, T11.6, T11.8 |
+| FR-32 | T11.5, T11.8 |
