@@ -4,7 +4,7 @@
          rodapé listrado da UiSkin, com a alça de tamanho à direita. A caixa sell-all só aparece na venda (classe de compra). -->
     <Style src="Shop.uss" />
     <ui:VisualElement name="shop-list" class="shop-window">
-        <ui:ScrollView name="shop-items" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="AlwaysVisible" />
+        <ui:ScrollView name="shop-items" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" />
         <ui:VisualElement name="shop-list-footer" class="shop-window__footer shop--buy">
             <ui:Toggle name="sell-all" text="Não pergunte a quantidade" />
             <ui:VisualElement name="resize" />

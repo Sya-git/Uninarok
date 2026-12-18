@@ -15,7 +15,8 @@ namespace Uninarok.World.UI
     // (pool, D4). Só exibe: as regras de quantidade e de zeny são do OwnNpcShop e do ShopCart. Refaz as linhas só quando uma
     // Version muda (loja, carrinho, inventário, zeny, ícones) ou a altura; parada, só compara inteiros e não aloca. A altura
     // (2 a 9 linhas) é individual por janela de lista (D9): vem do ShopWindowModel pelo id, e a vista a relê no Refresh. Os
-    // carrinhos têm altura fixa, sem alça. O fundo listrado e o rodapé são os da UiSkin (rodapé) e a textura listrada do cliente
+    // carrinhos também têm alça e altura própria (T4.8) e, com menos itens que linhas, mostram slots vazios (só o fundo do
+    // slot) até preencher a altura. O fundo listrado e o rodapé são os da UiSkin (rodapé) e a textura listrada do cliente
     // (corpo); a lista branca fica por cima do corpo e é a que rola. Thread principal.
     internal sealed class ShopListView
     {
@@ -24,20 +25,17 @@ namespace Uninarok.World.UI
 
         // Altura de uma linha (Shop.uss .shop-row), o passo do UiResizer.
         internal const float RowHeight = 32f;
-        // Altura fixa (em linhas) dos carrinhos, que não têm alça (D9).
-        internal const int DealRows = 3;
-
         // Uma linha do pool. Source: posição na lista de origem (oferta, oferta de venda ou linha do carrinho); Index: índice
         // do inventário na venda (os gestos de T4.5 usam os dois).
         internal sealed class Row
         {
-            public VisualElement Root, Icon;
+            public VisualElement Root, Slot, Icon;
             public Label Name, Qty, Price, Subtotal;
             public int Source = -1;
             public uint ItemId;
             public ushort Index;
             public bool Identified = true;
-            public bool Active;                           // linha com conteúdo (as escondidas não reagem a gestos)
+            public bool Active;                           // linha com conteúdo (as escondidas e os slots vazios não reagem a gestos)
             public string Tip;                            // texto do tooltip, refeito só quando a linha é preenchida
             public readonly ShopDragPayload Payload = new ShopDragPayload();
         }
@@ -54,6 +52,7 @@ namespace Uninarok.World.UI
         readonly List<Row> _rows = new List<Row>();
         readonly UiRoot _root;
         readonly ShopSide _side;
+        readonly Sprite _slotSprite;   // fundo do slot: o mesmo do inventário e do equipamento (UiSkin.Slot)
 
         // O tooltip é o mesmo da barra de atalhos (HotbarTooltip); o binder o passa. Nulo: sem tooltip.
         HotbarTooltip _tooltip;
@@ -80,6 +79,7 @@ namespace Uninarok.World.UI
             _items = items;
             _icons = icons;
             _rowTree = rowTree;
+            _slotSprite = root.Skin != null ? root.Skin.Slot : null;
 
             Window = new UiWindow(IdOf(role), TitleOf(role), root.Skin, TitleStyleOf(skin));
             Window.ShowMinimize = false;
@@ -107,7 +107,7 @@ namespace Uninarok.World.UI
             _total = footer.Q<Label>("total");
             _zeny = footer.Q<Label>("zeny");
             VisualElement resize = footer.Q("resize");
-            if (_list == null || (!IsDeal && resize == null)) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-items' ou 'resize'.");
+            if (_list == null || resize == null) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-items' ou 'resize'.");
             ShopScrollSkin.Apply(_list, skin);
 
             // A caixa de vender tudo só existe na lista do jogador (FR-5); na compra a classe shop--buy a esconde.
@@ -130,9 +130,8 @@ namespace Uninarok.World.UI
                 cancel.clicked += () => CancelClicked?.Invoke();
             }
 
-            // Só as janelas de lista têm a alça de tamanho (T4.6); o carrinho acompanha a altura delas (D9).
-            if (resize == null) { }
-            else if (skin != null && skin.ResizeHandle != null)
+            // As quatro janelas têm a alça de tamanho, cada uma com a sua altura (T4.8, D9). A imagem é a cinza do cliente.
+            if (skin != null && skin.ResizeHandle != null)
             {
                 resize.style.width = skin.ResizeHandle.rect.width;
                 resize.style.height = skin.ResizeHandle.rect.height;
@@ -141,9 +140,11 @@ namespace Uninarok.World.UI
             }
             else if (skin != null)
                 Debug.LogWarning("[Shop] ShopSkin sem a alça de tamanho; usando o quadrado do Shop.uss.");
+            else
+                resize.style.backgroundColor = new Color(140f / 255f, 160f / 255f, 210f / 255f);
 
             // Só o eixo y varia: 2 a 9 linhas, só desta janela (D9, FR-12).
-            resize?.AddManipulator(new UiResizer(new Vector2(1f, RowHeight),
+            resize.AddManipulator(new UiResizer(new Vector2(1f, RowHeight),
                 new Vector2Int(1, ShopWindowModel.MinRows), new Vector2Int(1, ShopWindowModel.MaxRows),
                 () => new Vector2Int(1, CurrentRows), size => _model.Resize(Window.Id, size.y)));
 
@@ -152,8 +153,8 @@ namespace Uninarok.World.UI
 
         public UiWindow Window { get; }
 
-        // Linhas desta janela: a lembrada por id na lista, a fixa no carrinho.
-        int CurrentRows => IsDeal ? DealRows : _model.RowsOf(Window.Id);
+        // Linhas desta janela: a lembrada pelo id dela (as quatro são independentes).
+        int CurrentRows => _model.RowsOf(Window.Id);
         public ShopListRole Role => _role;
 
         /// <summary>O botão OK do carrinho (só nas janelas de carrinho).</summary>
@@ -251,7 +252,10 @@ namespace Uninarok.World.UI
 
             // A janela do outro modo não tem o que mostrar.
             int count = shop.IsOpen && shop.Selling == IsSelling ? Fill(session, shop) : 0;
-            for (int i = count; i < _rows.Count; i++)
+            // Carrinho com menos itens que linhas: slots vazios até preencher a altura da janela (T4.8, FR-2). Não são do carrinho.
+            int empty = IsDeal && count < _shownRows ? _shownRows - count : 0;
+            for (int i = count; i < count + empty; i++) ShowEmpty(RowFor(i));
+            for (int i = count + empty; i < _rows.Count; i++)
             {
                 Row hidden = _rows[i];
                 hidden.Root.style.display = DisplayStyle.None;
@@ -321,6 +325,22 @@ namespace Uninarok.World.UI
             return shown;
         }
 
+        // Slot vazio: só o fundo do slot; sem ícone, nome, preço, gestos nem tooltip.
+        void ShowEmpty(Row row)
+        {
+            row.Source = -1;
+            row.ItemId = 0;
+            row.Index = 0;
+            row.Active = false;
+            row.Tip = null;
+            row.Root.style.display = DisplayStyle.Flex;
+            row.Icon.style.display = DisplayStyle.None;
+            row.Name.style.display = DisplayStyle.None;
+            row.Price.style.display = DisplayStyle.None;
+            row.Qty.style.display = DisplayStyle.None;
+            row.Subtotal.style.display = DisplayStyle.None;
+        }
+
         // qty < 0 esconde a quantidade; subtotal < 0 esconde o subtotal (lista da loja não tem nenhum dos dois na compra).
         void Set(Row row, int source, uint itemId, ushort index, string name, bool identified, bool stackable, int qty,
             uint listPrice, uint finalPrice, long subtotal)
@@ -333,6 +353,8 @@ namespace Uninarok.World.UI
             // FR-11: tooltip com o nome; empilhável com quantidade mostra "nome: quantidade". Só refeito quando a linha muda.
             row.Tip = stackable && qty >= 0 ? name + ": " + qty : name;
             row.Root.style.display = DisplayStyle.Flex;
+            row.Icon.style.display = DisplayStyle.Flex;
+            row.Name.style.display = DisplayStyle.Flex;
             row.Name.text = name;
             row.Price.text = ShopFormat.Price(listPrice, finalPrice);
 
@@ -362,6 +384,7 @@ namespace Uninarok.World.UI
                 var row = new Row
                 {
                     Root = root,
+                    Slot = root.Q("slot"),
                     Icon = root.Q("icon"),
                     Name = root.Q<Label>("item-name"),
                     Qty = root.Q<Label>("qty"),
@@ -370,6 +393,12 @@ namespace Uninarok.World.UI
                 };
                 // Nomes vêm dos dados do cliente: sem rich text.
                 row.Name.enableRichText = false;
+                // O mesmo fundo de slot do inventário; sem a imagem, o quadro simples do USS.
+                if (_slotSprite != null && row.Slot != null)
+                {
+                    row.Slot.RemoveFromClassList("shop-row__slot--plain");
+                    row.Slot.style.backgroundImage = new StyleBackground(_slotSprite);
+                }
                 WireGestures(row);
                 _list.Add(root);
                 _rows.Add(row);
@@ -463,7 +492,7 @@ namespace Uninarok.World.UI
             _tooltip.Show(_hovered.Tip, _pointer);
         }
 
-        // A altura da lista é o número de linhas vezes a altura de uma linha; a barra de rolagem fica sempre visível.
+        // A altura da lista é o número de linhas vezes a altura de uma linha; a barra de rolagem só aparece quando há o que rolar.
         void ApplyRows()
         {
             _shownRows = CurrentRows;

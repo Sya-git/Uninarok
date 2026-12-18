@@ -71,6 +71,7 @@
 .shop-window__totals {
     flex-direction: column;
     justify-content: center;
+    margin-right: 8px;
 }
 
 .shop-window__total {
@@ -156,7 +157,7 @@
     background-color: rgb(210, 210, 210);
 }
 
-/* Linha do item: ícone (com a quantidade no canto), nome e preço à direita. */
+/* Linha do item: fundo de slot (o mesmo do inventário e do equipamento), ícone, nome e preço à direita. */
 .shop-row {
     flex-direction: row;
     align-items: center;
@@ -165,11 +166,27 @@
     padding-right: 4px;
 }
 
-.shop-row__icon {
+/* Fundo do slot: a imagem da UiSkin (itemwin_mid, 32 x 32) vem do código; sem ela, o quadro simples abaixo. */
+.shop-row__slot {
     flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+}
+
+.shop-row__slot--plain {
+    background-color: rgb(245, 247, 252);
+    border-width: 1px;
+    border-color: rgb(210, 220, 235);
+}
+
+/* O ícone de 24 x 24 fica a 4 px das bordas do slot, como no inventário. */
+.shop-row__icon {
+    position: absolute;
+    left: 4px;
+    top: 4px;
     width: 24px;
     height: 24px;
-    margin-right: 6px;
 }
 
 /* A quantidade, pequena, no canto inferior esquerdo do ícone (venda e carrinhos). */
@@ -211,29 +228,33 @@
     display: none;
 }
 
-/* Alça de tamanho (UiResizer, FR-12); a imagem vem do ShopSkin. */
+/* Alça de tamanho (UiResizer, FR-12), colada no canto inferior direito do rodapé; a imagem vem do ShopSkin. */
 #resize {
-    flex-shrink: 0;
-    margin-left: auto;
-    width: 12px;
-    height: 12px;
-    background-color: rgb(140, 160, 210);
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 13px;
+    height: 13px;
+}
+
+/* O carrinho deixa o canto direito para a alça. */
+.shop-window__footer--deal {
+    padding-right: 20px;
 }
 
 /* Barra de rolagem do cliente original (peças do ShopSkin, pelo ShopScrollSkin): 13 de largura, setas de 13 x 13, trilho e
-   polegar azuis. Sem as imagens, as cores abaixo. */
+   polegar. As peças têm cantos transparentes e o fundo do original é branco: nada azul por trás delas. Só aparece quando há o
+   que rolar (visibilidade Auto da ScrollView). Sem as imagens, a classe --plain traz as cores de reserva. */
 .shop-scroller.unity-scroller--vertical {
     width: 13px;
     min-width: 0;
     overflow: hidden;
-    background-color: rgb(214, 222, 236);
+    background-color: rgb(255, 255, 255);
     border-width: 0;
 }
 
-/* A barra fica inteira mesmo sem o que rolar: o desabilitado do tema (meia opacidade) não vale aqui. */
-.shop-scroller:disabled,
-.shop-scroller *:disabled {
-    opacity: 1;
+.shop-scroller--plain.unity-scroller--vertical {
+    background-color: rgb(214, 222, 236);
 }
 
 /* O trilho fica entre as duas setas (13 px de cada lado); sem a margem ele cobre as setas e vaza para fora da lista. */
@@ -243,6 +264,8 @@
     margin: 13px 0 13px 0;
     padding: 0;
     overflow: hidden;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
 }
 
 .shop-scroller .unity-base-slider__input,
@@ -253,35 +276,56 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
 }
 
+/* Setas: só a imagem; o tema põe cor, borda e destaque nos estados hover, active e focus. */
 .shop-scroller .unity-scroller__low-button,
-.shop-scroller .unity-scroller__high-button {
+.shop-scroller .unity-scroller__high-button,
+.shop-scroller .unity-scroller__low-button:hover,
+.shop-scroller .unity-scroller__high-button:hover,
+.shop-scroller .unity-scroller__low-button:active,
+.shop-scroller .unity-scroller__high-button:active,
+.shop-scroller .unity-scroller__low-button:focus,
+.shop-scroller .unity-scroller__high-button:focus {
     width: 13px;
     height: 13px;
+    min-width: 0;
+    min-height: 0;
     margin: 0;
     padding: 0;
     border-width: 0;
-    background-color: rgb(123, 156, 222);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
     -unity-background-image-tint-color: rgb(255, 255, 255);
     -unity-background-scale-mode: stretch-to-fill;
 }
 
+.shop-scroller--plain .unity-scroller__low-button,
+.shop-scroller--plain .unity-scroller__high-button {
+    background-color: rgb(123, 156, 222);
+}
+
 .shop-scroller .unity-base-slider__tracker {
-    border-width: 0;
-    background-color: rgb(214, 222, 236);
     -unity-background-scale-mode: stretch-to-fill;
 }
 
-.shop-scroller .unity-base-slider__drag-container .unity-base-slider__dragger {
+.shop-scroller .unity-base-slider__drag-container .unity-base-slider__dragger,
+.shop-scroller .unity-base-slider__drag-container .unity-base-slider__dragger:hover,
+.shop-scroller .unity-base-slider__drag-container .unity-base-slider__dragger:active {
     left: 0;
     width: 13px;
     min-width: 0;
     margin: 0;
     border-width: 0;
     border-radius: 0;
-    background-color: rgb(123, 156, 222);
+    background-color: rgba(0, 0, 0, 0);
     -unity-background-scale-mode: stretch-to-fill;
+}
+
+.shop-scroller--plain .unity-base-slider__dragger {
+    background-color: rgb(123, 156, 222);
 }
 
 .shop-scroller .unity-base-slider__dragger-border {

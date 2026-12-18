@@ -22,7 +22,8 @@ namespace Uninarok.RoImport.Editor.Ui
         // Peça -> arquivo de origem (.bmp, relativo a texture/) e destino no skin.
         static readonly (string File, Action<ShopSkin, Sprite> Set)[] Pieces =
         {
-            (UiFolder + "basic_interface/btn_comparison_resize", (skin, sprite) => skin.ResizeHandle = sprite),
+            // A alça cinza do cliente (btn_resize), não a azul do comparador de equipamentos (T4.8).
+            (UiFolder + "btn_resize", (skin, sprite) => skin.ResizeHandle = sprite),
             (UiFolder + "basic_interface/titlebar_left", (skin, sprite) => skin.TitleLeft = sprite),
             (UiFolder + "basic_interface/titlebar_mid", (skin, sprite) => skin.TitleMid = sprite),
             (UiFolder + "basic_interface/titlebar_right", (skin, sprite) => skin.TitleRight = sprite),

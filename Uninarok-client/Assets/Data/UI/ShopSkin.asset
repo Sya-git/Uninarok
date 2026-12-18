@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62a39624f948f3e408e4b16903ef776e, type: 3}
   m_Name: ShopSkin
   m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.ShopSkin
-  ResizeHandle: {fileID: 21300000, guid: cab005bfae8554445bd4277ca14ed275, type: 3}
+  ResizeHandle: {fileID: 21300000, guid: e3e68066bc2760246ad0ee37eca404bb, type: 3}
   TitleLeft: {fileID: 21300000, guid: 1a01fd909d76b8d42a0f77b2c8a56b2a, type: 3}
   TitleMid: {fileID: 21300000, guid: da0a98e41327aca46b40dd7b6cfd028a, type: 3}
   TitleRight: {fileID: 21300000, guid: 3f987518c8c3d6748a33d5ed37ed6132, type: 3}

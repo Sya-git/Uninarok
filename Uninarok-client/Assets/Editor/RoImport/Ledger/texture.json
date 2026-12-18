@@ -3331,6 +3331,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/btn_resize.bmp",
+            "SourceHash": "878bac6895c7add4381bdd2ee4da7e0819744b443fcc6f25918a9405989ffc14",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_resize.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/btn_sell.bmp",
             "SourceHash": "1b2794031cf4bd5446e27624253207233d484d891014c9cd00382beff38634da",
             "Rules": 2,

@@ -315,9 +315,8 @@ namespace Uninarok.World.PlayTests
             for (int i = 0; i < 12; i++) offers += i % 2 == 0 ? BuyItem(Potion, (uint)(1000 + i), (uint)(1000 + i), Healing) : BuyItem(Knife, 100, 100, Weapon);
             Select();
             _client.Deliver(new NPC_BUY_LIST(Hex(offers)));
-            yield return Frames();
-            yield return Click(_shopBinder.BuyList.RowAt(1).Root, times: 2);
             yield return Frames(8);
+            // Lista com barra de rolagem (12 itens) e carrinho vazio com os slots vazios (T4.8).
             yield return ShopCapture.Save("ours-buy.png");
         }
 
@@ -553,7 +552,22 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, _session.Shop.Cart.Count, "o botão direito não move");
         }
 
-        // ---- FR-12: a alça muda só a altura da própria janela e é lembrada por janela ----
+        // ---- FR-12: a alça muda só a altura da própria janela (as quatro são independentes) e é lembrada por janela ----
+
+        IEnumerator DragHandle(ShopListView view, float dy)
+        {
+            VisualElement handle = view.Window.Q("resize");
+            Vector2 from = handle.worldBound.center;
+            Down(handle, from);
+            using (PointerMoveEvent move = PointerMoveEvent.GetPooled(
+                new Event { type = EventType.MouseDrag, mousePosition = from + new Vector2(0f, dy) }))
+            {
+                move.target = handle;
+                handle.SendEvent(move);
+            }
+            Up(handle, from + new Vector2(0f, dy));
+            yield return Frames();
+        }
 
         [UnityTest]
         public IEnumerator Handle_ResizesOnlyItsOwnWindow_AndIsRemembered()
@@ -565,26 +579,15 @@ namespace Uninarok.World.PlayTests
             ShopListView list = _shopBinder.BuyList;
             Assert.AreEqual(ShopWindowModel.DefaultRows, _shopBinder.Model.RowsOf(ShopListView.BuyListId));
 
-            VisualElement handle = list.Window.Q("resize");
-            Vector2 from = handle.worldBound.center;
-            Down(handle, from);
-            using (PointerMoveEvent move = PointerMoveEvent.GetPooled(
-                new Event { type = EventType.MouseDrag, mousePosition = from + new Vector2(0f, 2f * ShopListView.RowHeight) }))
-            {
-                move.target = handle;
-                handle.SendEvent(move);
-            }
-            Up(handle, from + new Vector2(0f, 2f * ShopListView.RowHeight));
-            yield return Frames();
+            yield return DragHandle(list, 2f * ShopListView.RowHeight);
 
             int rows = ShopWindowModel.DefaultRows + 2;
             Assert.AreEqual(rows, _shopBinder.Model.RowsOf(ShopListView.BuyListId), "a alça muda a altura");
             Assert.AreEqual(rows, _prefs.GetRows(ShopListView.BuyListId), "gravada nas preferências, por janela");
             Assert.AreEqual(rows, new ShopWindowModel(_prefs).RowsOf(ShopListView.BuyListId), "lembrada por outra instância");
             Assert.AreEqual(rows * ShopListView.RowHeight, list.List.style.height.value.value, 0.01f);
-            Assert.AreEqual(ShopListView.DealRows * ShopListView.RowHeight, _shopBinder.BuyDeal.List.style.height.value.value, 0.01f,
+            Assert.AreEqual(ShopWindowModel.DefaultRows * ShopListView.RowHeight, _shopBinder.BuyDeal.List.style.height.value.value, 0.01f,
                 "o carrinho não muda");
-            Assert.IsNull(_shopBinder.BuyDeal.Window.Q("resize"), "o carrinho não tem alça");
 
             // A lista de venda tem a própria altura: continua no padrão.
             _session.Shop.Cancel();
@@ -597,18 +600,96 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(ShopWindowModel.DefaultRows, _shopBinder.Model.RowsOf(ShopListView.SellListId));
         }
 
-        // ---- FR-2: a barra de rolagem fica visível mesmo sem o que rolar ----
+        // T4.8, FR-12: o carrinho também tem alça e altura própria, sem mexer na lista.
+        [UnityTest]
+        public IEnumerator CartHandle_ResizesOnlyTheCart_AndIsRemembered()
+        {
+            StartBinder();
+            yield return Frames();
+            yield return OpenBuy();
+
+            Assert.IsNotNull(_shopBinder.BuyDeal.Window.Q("resize"), "o carrinho tem alça");
+            yield return DragHandle(_shopBinder.BuyDeal, -2f * ShopListView.RowHeight);
+
+            int rows = ShopWindowModel.DefaultRows - 2;
+            Assert.AreEqual(rows, _shopBinder.Model.RowsOf(ShopListView.BuyDealId));
+            Assert.AreEqual(rows, _prefs.GetRows(ShopListView.BuyDealId), "gravada por janela");
+            Assert.AreEqual(rows * ShopListView.RowHeight, _shopBinder.BuyDeal.List.style.height.value.value, 0.01f);
+            Assert.AreEqual(ShopWindowModel.DefaultRows * ShopListView.RowHeight, _shopBinder.BuyList.List.style.height.value.value, 0.01f,
+                "a lista não muda");
+            Assert.AreEqual(rows, VisibleRows(_shopBinder.BuyDeal), "os slots vazios acompanham a altura");
+        }
+
+        static int VisibleRows(ShopListView view)
+        {
+            int n = 0;
+            foreach (VisualElement child in view.List.contentContainer.Children())
+                if (child.resolvedStyle.display != DisplayStyle.None) n++;
+            return n;
+        }
+
+        // T4.8, FR-2: carrinho sem itens mostra slots vazios até preencher a altura; eles não são do carrinho.
+        [UnityTest]
+        public IEnumerator EmptyCart_ShowsEmptySlotsUpToTheHeight_WithoutGestures()
+        {
+            StartBinder();
+            yield return Frames();
+            yield return OpenBuy();
+
+            ShopListView deal = _shopBinder.BuyDeal;
+            Assert.AreEqual(ShopWindowModel.DefaultRows, VisibleRows(deal), "um slot vazio por linha da altura");
+            Assert.AreEqual(0, deal.ActiveRows, "nenhum conta como item");
+            Assert.IsFalse(deal.RowAt(0).Active);
+            Assert.IsTrue(deal.RowAt(0).Slot.resolvedStyle.backgroundImage.sprite != null
+                || deal.RowAt(0).Slot.resolvedStyle.backgroundImage.texture != null, "com o fundo do slot");
+            Assert.AreEqual(DisplayStyle.None, deal.RowAt(0).Name.resolvedStyle.display, "sem nome");
+
+            // Um item entra: ocupa a primeira linha, o resto continua vazio.
+            yield return Click(_shopBinder.BuyList.RowAt(1).Root, times: 2);
+            Assert.AreEqual(1, deal.ActiveRows);
+            Assert.AreEqual(ShopWindowModel.DefaultRows, VisibleRows(deal));
+            Assert.AreEqual(1, _session.Shop.Cart.Count, "só o item está no carrinho");
+
+            // A lista (não carrinho) nunca mostra slot vazio.
+            Assert.AreEqual(2, VisibleRows(_shopBinder.BuyList));
+        }
+
+        // T4.8, FR-2: toda linha de item traz o fundo de slot do inventário.
+        [UnityTest]
+        public IEnumerator Rows_HaveTheInventorySlotBackground()
+        {
+            StartBinder();
+            yield return Frames();
+            yield return OpenBuy();
+
+            UiSkin skin = _root.Skin;
+            Assert.IsNotNull(skin.Slot);
+            ShopListView.Row row = _shopBinder.BuyList.RowAt(0);
+            Assert.AreSame(skin.Slot, row.Slot.resolvedStyle.backgroundImage.sprite, "o mesmo sprite do UiSkin/inventário");
+        }
+
+        // ---- FR-2: a barra de rolagem só existe quando há o que rolar ----
 
         [UnityTest]
-        public IEnumerator Scroller_StaysVisible_WithNothingToScroll()
+        public IEnumerator Scroller_IsHidden_WithNothingToScroll_AndVisibleWhenOverflowing()
         {
             StartBinder();
             yield return Frames();
             yield return OpenBuy();
             Scroller scroller = _shopBinder.BuyDeal.List.verticalScroller;
-            Assert.AreNotEqual(DisplayStyle.None, scroller.resolvedStyle.display, "carrinho vazio");
-            Assert.AreEqual(1f, scroller.lowButton.resolvedStyle.opacity, 0.001f, "setas sem a meia opacidade do desabilitado");
-            Assert.Greater(scroller.layout.height, 0f);
+            Assert.AreEqual(DisplayStyle.None, scroller.resolvedStyle.display, "carrinho vazio: sem barra");
+            Scroller listScroller = _shopBinder.BuyList.List.verticalScroller;
+            Assert.AreEqual(DisplayStyle.None, listScroller.resolvedStyle.display, "2 itens em 5 linhas: sem barra");
+
+            _session.Shop.Cancel();
+            yield return Frames();
+            string offers = "";
+            for (int i = 0; i < 12; i++) offers += i % 2 == 0 ? BuyItem(Potion, (uint)(1000 + i), (uint)(1000 + i), Healing) : BuyItem(Knife, 100, 100, Weapon);
+            Select();
+            _client.Deliver(new NPC_BUY_LIST(Hex(offers)));
+            yield return Frames(8);
+            Assert.AreNotEqual(DisplayStyle.None, _shopBinder.BuyList.List.verticalScroller.resolvedStyle.display, "12 itens: a barra aparece");
+            Assert.AreEqual(13f, _shopBinder.BuyList.List.verticalScroller.resolvedStyle.width, 0.5f);
         }
 
         [UnityTest]

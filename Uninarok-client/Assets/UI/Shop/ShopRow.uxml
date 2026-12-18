@@ -1,11 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- SPEC-0029 FR-2, FR-4 (PLAN-0029 4.4, 4.6, T4.6): uma linha da lista, clonada pelo ShopListView. O ícone (ItemIconCache),
+    <!-- SPEC-0029 FR-2, FR-4 (PLAN-0029 4.4, 4.6, T4.6): uma linha da lista, clonada pelo ShopListView. O fundo do slot (imagem da UiSkin, posta pelo código), o ícone (ItemIconCache),
          a quantidade (pequena, no canto do ícone; só na venda e nos carrinhos), o nome e o preço (ou o subtotal, nos
          carrinhos) são preenchidos pelo código. -->
     <Style src="Shop.uss" />
     <ui:VisualElement class="shop-row">
-        <ui:VisualElement name="icon" picking-mode="Ignore" class="shop-row__icon">
-            <ui:Label name="qty" picking-mode="Ignore" class="shop-row__qty" />
+        <ui:VisualElement name="slot" picking-mode="Ignore" class="shop-row__slot shop-row__slot--plain">
+            <ui:VisualElement name="icon" picking-mode="Ignore" class="shop-row__icon">
+                <ui:Label name="qty" picking-mode="Ignore" class="shop-row__qty" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:Label name="item-name" picking-mode="Ignore" class="shop-row__name" />
         <ui:Label name="price" picking-mode="Ignore" class="shop-row__price" />

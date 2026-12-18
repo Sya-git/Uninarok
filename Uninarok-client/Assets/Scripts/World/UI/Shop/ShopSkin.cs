@@ -8,7 +8,7 @@ namespace Uninarok.World.UI
     // cliente não trazem o texto em português). Peça nula: vale o estilo simples do USS.
     public sealed class ShopSkin : ScriptableObject
     {
-        // Alça de tamanho das janelas de lista (peça única).
+        // Alça de tamanho cinza das quatro janelas (btn_resize, peça única).
         public Sprite ResizeHandle;
 
         // Título azul de 17 px (basic_interface/titlebar_left, _mid, _right).

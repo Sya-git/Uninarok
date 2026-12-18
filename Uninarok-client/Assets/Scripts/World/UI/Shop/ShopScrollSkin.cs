@@ -5,14 +5,19 @@ namespace Uninarok.World.UI
 {
     // SPEC-0029 FR-2; PLAN-0029 4.6 (T4.6). Põe no Scroller vertical de uma ScrollView as imagens da barra de rolagem do cliente
     // original (setas, trilho e polegar do ShopSkin). O tamanho e as cores de reserva vêm do Shop.uss (.shop-scroller); sem uma
-    // das peças, o elemento fica com a cor do USS. Uma vez por ScrollView, ao criar a janela.
+    // das peças, a barra fica com as cores do USS (--plain). As peças têm cantos transparentes: o USS não põe cor azul atrás delas. Uma vez por ScrollView, ao criar a janela.
     internal static class ShopScrollSkin
     {
         public static void Apply(ScrollView list, ShopSkin skin)
         {
             Scroller scroller = list.verticalScroller;
             scroller.AddToClassList("shop-scroller");
-            if (skin == null) return;
+            // Sem alguma das peças, as cores de reserva do USS (--plain) valem para a barra inteira.
+            if (skin == null || skin.ScrollUp == null || skin.ScrollDown == null || skin.ScrollTrack == null || skin.ThumbMid == null)
+            {
+                scroller.AddToClassList("shop-scroller--plain");
+                if (skin == null) return;
+            }
 
             Paint(scroller.lowButton, skin.ScrollUp);
             Paint(scroller.highButton, skin.ScrollDown);
