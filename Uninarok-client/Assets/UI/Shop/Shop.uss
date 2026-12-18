@@ -218,6 +218,7 @@
 /* Alça de tamanho (UiResizer, FR-12); a imagem vem do ShopSkin. */
 #resize {
     flex-shrink: 0;
+    margin-left: auto;
     width: 12px;
     height: 12px;
     background-color: rgb(140, 160, 210);
