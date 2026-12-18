@@ -333,13 +333,38 @@ namespace Uninarok.World.UI
         {
             if (Root.Dialogs == null || !TryKey(shop, add, source, out uint key)) return;
 
+            string name = NameAt(shop, add, source);
             Root.Dialogs.Amount(move.Max, amount =>
             {
                 OwnNpcShop current = Shop;
                 if (current == null || (current.Stage != ShopStage.Buying && current.Stage != ShopStage.Selling)) return;
                 int now = Find(current, add, key);
                 if (now >= 0) Execute(current, add, now, amount);
-            }, null, move.Initial);
+            }, null, move.Initial, name, false);   // FR-4: o nome do item no lugar do título, só o OK (Esc cancela)
+        }
+
+        // Nome completo do item da posição, para a caixa de quantidade; sem os dados de item, "#id".
+        string NameAt(OwnNpcShop shop, bool add, int source)
+        {
+            uint itemId = 0;
+            bool identified = true;
+            int refine = 0;
+            ushort index = 0;
+            if (add && shop.Stage == ShopStage.Buying) itemId = shop.Offers[source].ItemId;
+            else if (add) index = shop.SellOffers[source].Index;
+            else
+            {
+                ShopLine line = shop.Cart[source];
+                itemId = line.ItemId;
+                if (shop.Selling) index = (ushort)line.Key;
+            }
+            if (index != 0 && _listened != null && _listened.Inventory.TryGet(index, out InventoryItem item))
+            {
+                itemId = item.ItemId;
+                identified = item.Identified;
+                refine = item.Refine;
+            }
+            return _items != null ? _items.FullName(itemId, identified, refine) : "#" + itemId;
         }
 
         // FR-11: botão direito abre a descrição como o inventário; venda pelo índice, compra pelo id.

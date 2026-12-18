@@ -44,7 +44,9 @@ namespace Uninarok.World.PlayTests
 
         sealed class MemoryShopPrefs : IShopPrefs
         {
-            public int Rows { get; set; } = ShopWindowModel.DefaultRows;
+            public readonly System.Collections.Generic.Dictionary<string, int> Rows = new System.Collections.Generic.Dictionary<string, int>();
+            public int GetRows(string windowId) => Rows.TryGetValue(windowId, out int rows) ? rows : ShopWindowModel.DefaultRows;
+            public void SetRows(string windowId, int rows) => Rows[windowId] = rows;
             public bool SellWholeStack { get; set; }
         }
 
@@ -551,17 +553,17 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, _session.Shop.Cart.Count, "o botão direito não move");
         }
 
-        // ---- FR-12: a alça muda a altura das quatro janelas e é lembrada ----
+        // ---- FR-12: a alça muda só a altura da própria janela e é lembrada por janela ----
 
         [UnityTest]
-        public IEnumerator Handle_ResizesTheFourWindows_AndIsRemembered()
+        public IEnumerator Handle_ResizesOnlyItsOwnWindow_AndIsRemembered()
         {
             StartBinder();
             yield return Frames();
             yield return OpenBuy();
 
             ShopListView list = _shopBinder.BuyList;
-            Assert.AreEqual(ShopWindowModel.DefaultRows, _shopBinder.Model.Rows);
+            Assert.AreEqual(ShopWindowModel.DefaultRows, _shopBinder.Model.RowsOf(ShopListView.BuyListId));
 
             VisualElement handle = list.Window.Q("resize");
             Vector2 from = handle.worldBound.center;
@@ -576,22 +578,52 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
 
             int rows = ShopWindowModel.DefaultRows + 2;
-            Assert.AreEqual(rows, _shopBinder.Model.Rows, "a alça muda a altura");
-            Assert.AreEqual(rows, _prefs.Rows, "gravada nas preferências");
-            Assert.AreEqual(rows, new ShopWindowModel(_prefs).Rows, "lembrada por outra instância");
+            Assert.AreEqual(rows, _shopBinder.Model.RowsOf(ShopListView.BuyListId), "a alça muda a altura");
+            Assert.AreEqual(rows, _prefs.GetRows(ShopListView.BuyListId), "gravada nas preferências, por janela");
+            Assert.AreEqual(rows, new ShopWindowModel(_prefs).RowsOf(ShopListView.BuyListId), "lembrada por outra instância");
             Assert.AreEqual(rows * ShopListView.RowHeight, list.List.style.height.value.value, 0.01f);
-            Assert.AreEqual(rows * ShopListView.RowHeight, _shopBinder.BuyDeal.List.style.height.value.value, 0.01f,
-                "o carrinho acompanha");
+            Assert.AreEqual(ShopListView.DealRows * ShopListView.RowHeight, _shopBinder.BuyDeal.List.style.height.value.value, 0.01f,
+                "o carrinho não muda");
+            Assert.IsNull(_shopBinder.BuyDeal.Window.Q("resize"), "o carrinho não tem alça");
 
-            // As janelas de venda, ainda fechadas, nascem com a mesma altura quando abrem.
+            // A lista de venda tem a própria altura: continua no padrão.
             _session.Shop.Cancel();
             yield return Frames();
             Select();
             _client.Deliver(new NPC_SELL_LIST(Hex("")));
             yield return Frames();
             Assert.AreEqual(ShopStage.Selling, _session.Shop.Stage);
-            Assert.AreEqual(rows * ShopListView.RowHeight, _shopBinder.SellList.List.style.height.value.value, 0.01f);
-            Assert.AreEqual(rows * ShopListView.RowHeight, _shopBinder.SellDeal.List.style.height.value.value, 0.01f);
+            Assert.AreEqual(ShopWindowModel.DefaultRows * ShopListView.RowHeight, _shopBinder.SellList.List.style.height.value.value, 0.01f);
+            Assert.AreEqual(ShopWindowModel.DefaultRows, _shopBinder.Model.RowsOf(ShopListView.SellListId));
+        }
+
+        // ---- FR-2: a barra de rolagem fica visível mesmo sem o que rolar ----
+
+        [UnityTest]
+        public IEnumerator Scroller_StaysVisible_WithNothingToScroll()
+        {
+            StartBinder();
+            yield return Frames();
+            yield return OpenBuy();
+            Scroller scroller = _shopBinder.BuyDeal.List.verticalScroller;
+            Assert.AreNotEqual(DisplayStyle.None, scroller.resolvedStyle.display, "carrinho vazio");
+            Assert.AreEqual(1f, scroller.lowButton.resolvedStyle.opacity, 0.001f, "setas sem a meia opacidade do desabilitado");
+            Assert.Greater(scroller.layout.height, 0f);
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_Quantity()
+        {
+            StartBinder();
+            yield return Frames();
+            string offers = BuyItem(Potion, 1000, 1000, Healing);
+            Select();
+            _client.Deliver(new NPC_BUY_LIST(Hex(offers)));
+            yield return Frames();
+            yield return Click(_shopBinder.BuyList.RowAt(0).Root, times: 2);
+            yield return Frames(8);
+            Assert.IsTrue(_root.Dialogs.IsOpen);
+            yield return ShopCapture.Save("ours-quantity.png", new Rect(720, 470, 480, 140));
         }
     }
 }

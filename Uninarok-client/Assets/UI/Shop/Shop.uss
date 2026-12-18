@@ -1,16 +1,20 @@
 /* SPEC-0029 FR-1, FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6, T4.6): as telas da loja de NPC, como no cliente original: título azul
    (imagem do ShopSkin, pelo código), lista branca, rodapé cinza e botões cinza em relevo, desenhados aqui. */
 
-/* Moldura das quatro janelas (classe posta no UiWindow): sem o X e sem o rodapé da UiSkin; o rodapé é o da própria loja. */
-.shop-frame {
-    border-width: 1px;
-    border-color: rgb(140, 160, 210);
+/* Moldura das quatro janelas (classe posta no UiWindow): sem o X; título azul e rodapé listrado são os da UiSkin/ShopSkin. */
+.shop-frame #window-close,
+.shop-frame #window-icon {
+    display: none;
 }
 
-.shop-frame #window-close,
-.shop-frame #window-icon,
-.shop-frame > .ui-window__footer {
-    display: none;
+/* Corpo: fundo listrado (ShopStripes, pelo código) com a lista branca por cima; sobra à esquerda uma faixa de 19 px e à
+   direita de 2 px, como no cliente original. As bordas laterais cinza são do próprio corpo (o rodapé traz as suas). */
+.shop-content {
+    padding: 0 2px 0 19px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-color: rgb(198, 198, 198);
+    border-right-color: rgb(198, 198, 198);
 }
 
 /* Escolha Comprar/Vender/Cancelar: caixa branca com título azul, mensagem e rodapé cinza com os botões à direita. */
@@ -53,24 +57,15 @@
 
 .shop-window {
     flex-shrink: 0;
-    background-color: rgb(255, 255, 255);
 }
 
-/* Faixa cinza abaixo da lista. */
+/* Conteúdo do rodapé listrado da UiSkin (as peças de imagem ficam atrás). */
 .shop-window__footer {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    flex-shrink: 0;
-    min-height: 20px;
-    padding: 0 3px 0 6px;
-    background-color: rgb(232, 232, 232);
-    border-top-width: 1px;
-    border-top-color: rgb(210, 210, 210);
-}
-
-.shop-window__footer--deal {
-    min-height: 30px;
+    flex-grow: 1;
+    padding: 0 6px 0 8px;
 }
 
 .shop-window__totals {
@@ -101,6 +96,7 @@
 #shop-items {
     flex-grow: 1;
     background-color: rgb(255, 255, 255);
+    overflow: hidden;
 }
 
 #sell-all {
@@ -234,7 +230,21 @@
     border-width: 0;
 }
 
-.shop-scroller .unity-scroller__slider,
+/* A barra fica inteira mesmo sem o que rolar: o desabilitado do tema (meia opacidade) não vale aqui. */
+.shop-scroller:disabled,
+.shop-scroller *:disabled {
+    opacity: 1;
+}
+
+/* O trilho fica entre as duas setas (13 px de cada lado); sem a margem ele cobre as setas e vaza para fora da lista. */
+.shop-scroller .unity-scroller__slider {
+    width: 13px;
+    min-width: 0;
+    margin: 13px 0 13px 0;
+    padding: 0;
+    overflow: hidden;
+}
+
 .shop-scroller .unity-base-slider__input,
 .shop-scroller .unity-base-slider__drag-container,
 .shop-scroller .unity-base-slider__tracker {

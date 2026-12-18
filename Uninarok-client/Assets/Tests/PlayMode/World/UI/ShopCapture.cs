@@ -26,7 +26,8 @@ namespace Uninarok.World.PlayTests
 
         // Desenha o painel numa RenderTexture própria (limpa a cada quadro), para a imagem não trazer restos de outros testes que
         // ficaram na Game View. O PanelSettings é copiado: o asset do projeto não muda.
-        public static IEnumerator Save(string fileName)
+        // area: recorte em pixels da tela (x, y de cima para baixo, largura, altura); nulo: a área da loja.
+        public static IEnumerator Save(string fileName, Rect? area = null)
         {
             UIDocument[] documents = Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
             var originals = new PanelSettings[documents.Length];
@@ -51,6 +52,11 @@ namespace Uninarok.World.PlayTests
             RenderTexture.active = target;
             // Só a área da interface da loja (esquerda e topo da tela, de cima para baixo).
             int x0 = 80, width = 840, height = 420, y0 = 1080 - 190 - height;
+            if (area.HasValue)
+            {
+                x0 = (int)area.Value.x; width = (int)area.Value.width; height = (int)area.Value.height;
+                y0 = 1080 - (int)area.Value.y - height;
+            }
             var crop = new Texture2D(width, height, TextureFormat.RGB24, false);
             crop.ReadPixels(new Rect(x0, y0, width, height), 0, 0);
             crop.Apply();

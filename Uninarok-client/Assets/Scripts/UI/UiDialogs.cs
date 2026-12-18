@@ -65,7 +65,9 @@ namespace Uninarok.UI
 
         // SPEC-0026 FR-11; PLAN-0026 4.5. Quantidade já preenchida com o total; confirma com o valor preso em 1..max.
         // SPEC-0029 FR-4; PLAN-0029 4.7. initial (null = max) é o valor com que o campo nasce, preso em 1..max.
-        public void Amount(int max, Action<int> ok, Action cancel, int? initial = null)
+        // SPEC-0029 FR-4: label (nome do item) troca o título "Quantidade" e dá a caixa pequena da loja, com o valor selecionado;
+        // showCancel falso deixa só o OK (o Esc continua cancelando). Sem os dois, nada muda.
+        public void Amount(int max, Action<int> ok, Action cancel, int? initial = null, string label = null, bool showCancel = true)
         {
             var dialog = new Dialog
             {
@@ -79,7 +81,9 @@ namespace Uninarok.UI
             int start = initial.HasValue ? Math.Max(1, Math.Min(initial.Value, max)) : max;
             field.SetValueWithoutNotify(start.ToString(CultureInfo.InvariantCulture));
             field.RegisterValueChangedCallback(evt => KeepDigits(field, evt.newValue));
-            OpenField(dialog, "Quantidade", field);
+            bool compact = label != null;
+            if (compact) field.selectAllOnFocus = true;
+            OpenField(dialog, compact ? label : "Quantidade", field, showCancel, compact);
         }
 
         public bool TryEscape() => Answer(false);
@@ -123,14 +127,15 @@ namespace Uninarok.UI
             return true;
         }
 
-        void OpenField(Dialog dialog, string prompt, TextField field)
+        void OpenField(Dialog dialog, string prompt, TextField field, bool showCancel = true, bool compact = false)
         {
             Build(dialog, prompt);
             dialog.Field = field;
             field.AddToClassList("ui-dialog__field");
+            if (compact) dialog.Box.AddToClassList("ui-dialog__box--compact");
             dialog.Box.Insert(1, field);
             AddButton(dialog, "OK", true);
-            AddButton(dialog, "Cancelar", false);
+            if (showCancel) AddButton(dialog, "Cancelar", false);
             Open(dialog);
         }
 

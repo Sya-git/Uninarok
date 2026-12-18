@@ -10,7 +10,9 @@ namespace Uninarok.World.Tests
     {
         sealed class MemoryPrefs : IShopPrefs
         {
-            public int Rows { get; set; } = ShopWindowModel.DefaultRows;
+            public readonly System.Collections.Generic.Dictionary<string, int> Rows = new System.Collections.Generic.Dictionary<string, int>();
+            public int GetRows(string windowId) => Rows.TryGetValue(windowId, out int rows) ? rows : ShopWindowModel.DefaultRows;
+            public void SetRows(string windowId, int rows) => Rows[windowId] = rows;
             public bool SellWholeStack { get; set; }
         }
 
@@ -18,7 +20,7 @@ namespace Uninarok.World.Tests
         public void DefaultsAre5RowsAndAskAmount()
         {
             var model = new ShopWindowModel(new MemoryPrefs());
-            Assert.AreEqual(5, model.Rows);
+            Assert.AreEqual(5, model.RowsOf("a"));
             Assert.IsFalse(model.SellWholeStack);
         }
 
@@ -34,17 +36,28 @@ namespace Uninarok.World.Tests
         {
             var prefs = new MemoryPrefs();
             var model = new ShopWindowModel(prefs);
-            model.Resize(asked);
-            Assert.AreEqual(expected, model.Rows);
-            Assert.AreEqual(expected, prefs.Rows);
+            model.Resize("a", asked);
+            Assert.AreEqual(expected, model.RowsOf("a"));
+            Assert.AreEqual(expected, prefs.GetRows("a"));
         }
 
         [Test]
         public void Rows_AreRememberedBetweenInstances()
         {
             var prefs = new MemoryPrefs();
-            new ShopWindowModel(prefs).Resize(7);
-            Assert.AreEqual(7, new ShopWindowModel(prefs).Rows);
+            new ShopWindowModel(prefs).Resize("a", 7);
+            Assert.AreEqual(7, new ShopWindowModel(prefs).RowsOf("a"));
+        }
+
+        [Test]
+        public void Rows_AreIndependentPerWindow()
+        {
+            var prefs = new MemoryPrefs();
+            var model = new ShopWindowModel(prefs);
+            model.Resize("a", 8);
+            Assert.AreEqual(8, model.RowsOf("a"));
+            Assert.AreEqual(ShopWindowModel.DefaultRows, model.RowsOf("b"), "a outra janela não muda");
+            Assert.AreEqual(ShopWindowModel.DefaultRows, new ShopWindowModel(prefs).RowsOf("b"));
         }
 
         [TestCase(0)]
@@ -53,10 +66,11 @@ namespace Uninarok.World.Tests
         [TestCase(-5)]
         public void RememberedRowsOutOfRange_FallBackToDefaultWithWarning(int remembered)
         {
-            var prefs = new MemoryPrefs { Rows = remembered };
-            LogAssert.Expect(LogType.Warning, new Regex(".*"));
+            var prefs = new MemoryPrefs();
+            prefs.Rows["a"] = remembered;
             var model = new ShopWindowModel(prefs);
-            Assert.AreEqual(ShopWindowModel.DefaultRows, model.Rows);
+            LogAssert.Expect(LogType.Warning, new Regex(".*"));
+            Assert.AreEqual(ShopWindowModel.DefaultRows, model.RowsOf("a"));
         }
 
         [Test]

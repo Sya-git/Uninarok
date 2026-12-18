@@ -63,6 +63,35 @@ namespace Uninarok.UI.Tests
             Assert.That(result, Is.EqualTo(1));
         }
 
+        // SPEC-0029 FR-4: com label, o nome do item e só o OK; o Esc cancela e o Enter confirma.
+        [Test]
+        public void Amount_LabelWithoutCancel_ShowsNameAndOnlyOk_EscCancels_EnterConfirms()
+        {
+            bool cancelled = false;
+            _dialogs.Amount(20, _ => { }, () => cancelled = true, 1, "Faca Envenenada", false);
+
+            Assert.That(_layer.Q<Label>("dialog-text").text, Is.EqualTo("Faca Envenenada"));
+            Assert.That(_layer.Q("dialog-buttons").childCount, Is.EqualTo(1));
+            Assert.That(_layer.Q<Button>().text, Is.EqualTo("OK"));
+
+            Assert.That(_dialogs.TryEscape(), Is.True);
+            Assert.That(cancelled, Is.True);
+
+            int result = 0;
+            _dialogs.Amount(20, value => result = value, null, 3, "Faca", false);
+            Enter();
+            Assert.That(result, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Amount_Default_KeepsQuantityTitleAndBothButtons()
+        {
+            _dialogs.Amount(20, _ => { }, null);
+
+            Assert.That(_layer.Q<Label>("dialog-text").text, Is.EqualTo("Quantidade"));
+            Assert.That(_layer.Q("dialog-buttons").childCount, Is.EqualTo(2));
+        }
+
         [Test]
         public void Open_StacksInLayerAndBlocksWorld()
         {

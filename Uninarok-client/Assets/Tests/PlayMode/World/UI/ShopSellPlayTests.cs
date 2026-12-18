@@ -46,7 +46,9 @@ namespace Uninarok.World.PlayTests
 
         sealed class MemoryShopPrefs : IShopPrefs
         {
-            public int Rows { get; set; } = ShopWindowModel.DefaultRows;
+            public readonly System.Collections.Generic.Dictionary<string, int> Rows = new System.Collections.Generic.Dictionary<string, int>();
+            public int GetRows(string windowId) => Rows.TryGetValue(windowId, out int rows) ? rows : ShopWindowModel.DefaultRows;
+            public void SetRows(string windowId, int rows) => Rows[windowId] = rows;
             public bool SellWholeStack { get; set; }
         }
 
