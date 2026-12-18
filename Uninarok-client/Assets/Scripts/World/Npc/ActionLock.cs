@@ -9,5 +9,6 @@ namespace Uninarok.World
         None = 0,
         NpcDialog = 1,
         ChatRoom = 2,
+        Shop = 4,
     }
 }

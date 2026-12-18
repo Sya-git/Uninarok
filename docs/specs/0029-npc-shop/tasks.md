@@ -37,7 +37,7 @@
 - [x] **T2.4** [core] Implementar `IShopPrefs` e `ShopWindowModel` (plan §4.4): altura de 2 a 9 com padrão 5, `Resize` prende e grava, `SellWholeStack` grava, valor lembrado fora da faixa vira padrão com `LogWarning`; remover o `Ignore` de `ShopWindowModelTests`. (FR-5, FR-12)
   *Done when:* `ShopWindowModelTests` passa, incluindo a opção lembrada entre instâncias com os mesmos prefs.
 
-- [ ] **T2.5** [quick] Acrescentar `Shop = 4` em `Scripts/World/Npc/ActionLock.cs` e o caso `Shop` em `ActionLockTests` (trava andar, atacar, pegar e skill; plan §4.2, §6). (FR-10)
+- [x] **T2.5** [quick] Acrescentar `Shop = 4` em `Scripts/World/Npc/ActionLock.cs` e o caso `Shop` em `ActionLockTests` (trava andar, atacar, pegar e skill; plan §4.2, §6). (FR-10)
   *Done when:* `ActionLockTests` passa com o caso `Shop`, e os valores existentes não mudaram.
 
 - [ ] **T2.6** [core] Escrever `OwnNpcShopTests` (plan §6) com stubs de `OwnNpcShop`, `ShopOffer`, `ShopSellOffer` e `ShopMove` (plan §4.2), com `[Ignore("pending T2.7")]`. (FR-1, FR-3, FR-4, FR-5, FR-7, FR-8, FR-9, FR-10)
