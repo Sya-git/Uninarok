@@ -35,6 +35,9 @@ namespace Uninarok.World.UI
                 UiSkin.ApplyStrip(_box.Q("shop-choice-title"), "shop-choice__title--skinned", skin.TitleLeft, skin.TitleMid,
                     skin.TitleRight);
 
+            // Rodapé listrado como o das outras janelas da loja (moldura simples em Shop.uss).
+            ShopStripes.Apply(_box.Q("shop-choice-footer"));
+
             _buy = Bind("shop-buy", () => BuyClicked?.Invoke());
             _sell = Bind("shop-sell", () => SellClicked?.Invoke());
             _cancel = Bind("shop-cancel", () => CancelClicked?.Invoke());

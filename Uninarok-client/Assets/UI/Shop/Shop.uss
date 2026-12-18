@@ -41,8 +41,10 @@
     flex-shrink: 0;
     width: 280px;
     background-color: rgb(255, 255, 255);
-    border-width: 1px;
-    border-color: rgb(140, 160, 210);
+    border-width: 0 1px 1px 1px;
+    border-color: rgb(198, 198, 198);
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
 }
 
 .shop-choice__title {
@@ -66,11 +68,14 @@
     justify-content: flex-end;
     align-items: center;
     flex-shrink: 0;
-    height: 26px;
+    height: 29px;
     padding: 0 4px;
-    background-color: rgb(232, 232, 232);
+    background-color: rgb(255, 255, 255);
     border-top-width: 1px;
-    border-top-color: rgb(210, 210, 210);
+    border-top-color: rgb(198, 198, 198);
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-position-y: 1px;
 }
 
 .shop-window {
