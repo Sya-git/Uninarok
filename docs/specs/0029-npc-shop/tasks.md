@@ -40,7 +40,7 @@
 - [x] **T2.5** [quick] Acrescentar `Shop = 4` em `Scripts/World/Npc/ActionLock.cs` e o caso `Shop` em `ActionLockTests` (trava andar, atacar, pegar e skill; plan §4.2, §6). (FR-10)
   *Done when:* `ActionLockTests` passa com o caso `Shop`, e os valores existentes não mudaram.
 
-- [ ] **T2.6** [core] Escrever `OwnNpcShopTests` (plan §6) com stubs de `OwnNpcShop`, `ShopOffer`, `ShopSellOffer` e `ShopMove` (plan §4.2), com `[Ignore("pending T2.7")]`. (FR-1, FR-3, FR-4, FR-5, FR-7, FR-8, FR-9, FR-10)
+- [x] **T2.6** [core] Escrever `OwnNpcShopTests` (plan §6) com stubs de `OwnNpcShop`, `ShopOffer`, `ShopSellOffer` e `ShopMove` (plan §4.2), com `[Ignore("pending T2.7")]`. (FR-1, FR-3, FR-4, FR-5, FR-7, FR-8, FR-9, FR-10)
   *Done when:* o projeto compila e os testes aparecem como ignorados com `pending T2.7`.
 
 - [ ] **T2.7** [critical] Implementar `OwnNpcShop` em `Scripts/World/Shop/` (plan §4.2): estágios `Closed`/`Choosing`/`Buying`/`Selling`/`Waiting`; abertura por `0x00C4`, `0x0B77` e `0x00C7`, com substituição de lista; lista de venda sem vestidos, favoritos nem índices fora do inventário; `ChooseBuy`/`ChooseSell` enviam `0x00C5` só em jogo; `PlanAdd`/`PlanRemove`/`Add`/`Remove` com `ShopMove` conforme as regras de compra, venda e devolução; `Confirm` envia `0x00C8` (uma entrada por linha empilhável, N entradas de 1 por linha de equipamento) ou `0x00C9` (uma por índice) e vai a `Waiting`; `0x00CA`/`0x00CB` sempre fecham e escrevem a msg 54 ou a linha de erro pelo `ShopResultMessage`; `Cancel` não envia; `Close`/`Reset` limpam e soltam `ActionLock.Shop`; `Changed` e `Version`. Remover os `Ignore` de `OwnNpcShopTests`. (FR-1, FR-3, FR-4, FR-5, FR-7, FR-8, FR-9, FR-10)
