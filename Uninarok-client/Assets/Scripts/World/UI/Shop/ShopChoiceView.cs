@@ -66,27 +66,7 @@ namespace Uninarok.World.UI
 
             button.focusable = false;
             button.clicked += clicked;
-            if (normal == null) return button;
-
-            Sprite hover = over != null ? over : normal;
-            Sprite down = pressed != null ? pressed : hover;
-            bool isOver = false, isDown = false;
-
-            button.text = string.Empty;
-            button.style.width = normal.rect.width;
-            button.style.height = normal.rect.height;
-            button.style.minWidth = 0f;
-            button.style.borderTopWidth = button.style.borderBottomWidth = 0f;
-            button.style.borderLeftWidth = button.style.borderRightWidth = 0f;
-            button.style.backgroundColor = Color.clear;
-
-            void Paint() => button.style.backgroundImage = new StyleBackground(isDown ? down : isOver ? hover : normal);
-
-            button.RegisterCallback<PointerEnterEvent>(_ => { isOver = true; Paint(); });
-            button.RegisterCallback<PointerLeaveEvent>(_ => { isOver = false; isDown = false; Paint(); });
-            button.RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) { isDown = true; Paint(); } });
-            button.RegisterCallback<PointerUpEvent>(_ => { isDown = false; Paint(); });
-            Paint();
+            ShopButtonSkin.Apply(button, normal, over, pressed);
             return button;
         }
     }

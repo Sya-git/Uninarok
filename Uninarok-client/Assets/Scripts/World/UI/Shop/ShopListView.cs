@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Uninarok.ClientData;
+using Uninarok.UI;
+
+namespace Uninarok.World.UI
+{
+    // Qual das quatro janelas da loja a vista mostra.
+    internal enum ShopListRole : byte { BuyList, BuyDeal, SellList, SellDeal }
+
+    // SPEC-0029 FR-2 a FR-7, FR-12; PLAN-0029 4.4 e 4.6. Uma janela da loja (lista da loja, carrinho de compra, lista do jogador ou
+    // carrinho de venda): moldura em ShopListWindow.uxml / ShopDealWindow.uxml, linhas clonadas de ShopRow.uxml e reaproveitadas
+    // (pool, D4). Só exibe: as regras de quantidade e de zeny são do OwnNpcShop e do ShopCart. Refaz as linhas só quando uma
+    // Version muda (loja, carrinho, inventário, zeny, ícones) ou a altura; parada, só compara inteiros e não aloca. A altura
+    // (2 a 9 linhas) é uma só para as quatro janelas (D9): vem do ShopWindowModel, e cada vista a relê no Refresh. Thread principal.
+    internal sealed class ShopListView
+    {
+        public const string BuyListId = "shop.buy.list", BuyDealId = "shop.buy.deal",
+            SellListId = "shop.sell.list", SellDealId = "shop.sell.deal";
+
+        // Altura de uma linha (Shop.uss .shop-row), o passo do UiResizer.
+        internal const float RowHeight = 28f;
+
+        // Uma linha do pool. Source: posição na lista de origem (oferta, oferta de venda ou linha do carrinho); Index: índice
+        // do inventário na venda (os gestos de T4.5 usam os dois).
+        internal sealed class Row
+        {
+            public VisualElement Root, Icon;
+            public Label Name, Qty, Price, Subtotal;
+            public int Source = -1;
+            public uint ItemId;
+            public ushort Index;
+        }
+
+        readonly ShopListRole _role;
+        readonly ShopWindowModel _model;
+        readonly ItemDatabase _items;
+        readonly ItemIconCache _icons;
+        readonly VisualTreeAsset _rowTree;
+        readonly VisualElement _body;
+        readonly ScrollView _list;
+        readonly Toggle _sellAll;
+        readonly Label _total, _zeny;
+        readonly List<Row> _rows = new List<Row>();
+
+        WorldSession _shownSession;
+        int _shownShop = -1, _shownCart = -1, _shownInventory = -1, _shownStatus = -1, _shownIcons = -1, _shownRows = -1;
+        int _active;
+
+        // items e icons podem ser nulos (nome vira #id, sem ícone); skin e style, também.
+        public ShopListView(UiRoot root, ShopListRole role, ShopWindowModel model, ShopSkin skin, StyleSheet style,
+            VisualTreeAsset windowTree, VisualTreeAsset rowTree, ItemDatabase items, ItemIconCache icons)
+        {
+            if (root == null) throw new ArgumentNullException(nameof(root));
+            if (model == null) throw new ArgumentNullException(nameof(model));
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (rowTree == null) throw new ArgumentNullException(nameof(rowTree));
+
+            _role = role;
+            _model = model;
+            _items = items;
+            _icons = icons;
+            _rowTree = rowTree;
+
+            Window = new UiWindow(IdOf(role), TitleOf(role), root.Skin);
+            Window.ShowMinimize = false;
+            // O estilo das linhas e da moldura é aplicado na janela: o que vem do <Style> do UXML fica no contêiner clonado.
+            if (style != null) Window.styleSheets.Add(style);
+
+            TemplateContainer template = windowTree.CloneTree();
+            _body = template.Q(IsDeal ? "shop-deal" : "shop-list");
+            if (_body == null) throw new InvalidOperationException($"{WindowTreeName}: sem a raiz '{(IsDeal ? "shop-deal" : "shop-list")}'.");
+            Window.Content.Add(_body);
+
+            _list = _body.Q<ScrollView>("shop-items");
+            _sellAll = _body.Q<Toggle>("sell-all");
+            _total = _body.Q<Label>("total");
+            _zeny = _body.Q<Label>("zeny");
+            VisualElement resize = _body.Q("resize");
+            if (_list == null || resize == null) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-items' ou 'resize'.");
+
+            // A caixa de vender tudo só existe na lista do jogador (FR-5); na compra a classe shop--buy a esconde.
+            _body.EnableInClassList("shop--buy", !IsSelling);
+            if (_sellAll != null)
+            {
+                _sellAll.focusable = false;
+                _sellAll.SetValueWithoutNotify(model.SellWholeStack);
+                _sellAll.RegisterValueChangedCallback(OnSellAllChanged);
+            }
+
+            if (IsDeal)
+            {
+                Button ok = _body.Q<Button>("shop-ok");
+                Button cancel = _body.Q<Button>("shop-deal-cancel");
+                if (ok == null || cancel == null) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-ok' ou 'shop-deal-cancel'.");
+                ok.focusable = false;
+                cancel.focusable = false;
+                ok.clicked += () => OkClicked?.Invoke();
+                cancel.clicked += () => CancelClicked?.Invoke();
+                if (skin != null)
+                {
+                    ShopButtonSkin.Apply(ok, skin.OkNormal, skin.OkOver, skin.OkPressed);
+                    ShopButtonSkin.Apply(cancel, skin.CancelNormal, skin.CancelOver, skin.CancelPressed);
+                }
+            }
+
+            if (skin != null && skin.ResizeHandle != null)
+            {
+                resize.style.width = skin.ResizeHandle.rect.width;
+                resize.style.height = skin.ResizeHandle.rect.height;
+                resize.style.backgroundColor = Color.clear;
+                resize.style.backgroundImage = new StyleBackground(skin.ResizeHandle);
+            }
+            else if (skin != null)
+                Debug.LogWarning("[Shop] ShopSkin sem a alça de tamanho; usando o quadrado do Shop.uss.");
+
+            // Só o eixo y varia: 2 a 9 linhas, as quatro janelas juntas (D9, FR-12).
+            resize.AddManipulator(new UiResizer(new Vector2(1f, RowHeight),
+                new Vector2Int(1, ShopWindowModel.MinRows), new Vector2Int(1, ShopWindowModel.MaxRows),
+                () => new Vector2Int(1, _model.Rows), size => _model.Resize(size.y)));
+
+            ApplyRows();
+        }
+
+        public UiWindow Window { get; }
+        public ShopListRole Role => _role;
+
+        /// <summary>O botão OK do carrinho (só nas janelas de carrinho).</summary>
+        public event Action OkClicked;
+        /// <summary>O botão Cancelar do carrinho (só nas janelas de carrinho).</summary>
+        public event Action CancelClicked;
+
+        internal bool IsDeal => _role == ShopListRole.BuyDeal || _role == ShopListRole.SellDeal;
+        internal bool IsSelling => _role == ShopListRole.SellList || _role == ShopListRole.SellDeal;
+        internal int ActiveRows => _active;
+        internal Row RowAt(int position) => _rows[position];
+        internal ScrollView List => _list;
+        internal Toggle SellAll => _sellAll;
+        internal Label TotalLabel => _total;
+        internal Label ZenyLabel => _zeny;
+
+        string WindowTreeName => IsDeal ? "ShopDealWindow.uxml" : "ShopListWindow.uxml";
+
+        static string IdOf(ShopListRole role)
+        {
+            switch (role)
+            {
+                case ShopListRole.BuyList: return BuyListId;
+                case ShopListRole.BuyDeal: return BuyDealId;
+                case ShopListRole.SellList: return SellListId;
+                default: return SellDealId;
+            }
+        }
+
+        // Títulos propostos no plano (a confirmar).
+        static string TitleOf(ShopListRole role)
+        {
+            switch (role)
+            {
+                case ShopListRole.BuyList: return "Loja";
+                case ShopListRole.BuyDeal: return "Compra";
+                case ShopListRole.SellList: return "Seus itens";
+                default: return "Venda";
+            }
+        }
+
+        void OnSellAllChanged(ChangeEvent<bool> evt)
+        {
+            if (evt.newValue != _model.SellWholeStack) _model.ToggleSellWholeStack();
+        }
+
+        /// <summary>Refaz as linhas se algo mudou desde a última vez; parado, não faz nada (nem aloca).</summary>
+        public void Refresh(WorldSession session)
+        {
+            if (session == null) return;
+
+            OwnNpcShop shop = session.Shop;
+            int inventory = session.Inventory.Version, status = session.Status.Version, icons = _icons != null ? _icons.Version : 0;
+            if (ReferenceEquals(session, _shownSession) && shop.Version == _shownShop && shop.Cart.Version == _shownCart
+                && inventory == _shownInventory && status == _shownStatus && icons == _shownIcons && _model.Rows == _shownRows)
+                return;
+
+            _shownSession = session;
+            _shownShop = shop.Version;
+            _shownCart = shop.Cart.Version;
+            _shownInventory = inventory;
+            _shownStatus = status;
+            _shownIcons = icons;
+            if (_model.Rows != _shownRows) ApplyRows();
+
+            if (_sellAll != null && _sellAll.value != _model.SellWholeStack) _sellAll.SetValueWithoutNotify(_model.SellWholeStack);
+
+            // A janela do outro modo não tem o que mostrar.
+            int count = shop.IsOpen && shop.Selling == IsSelling ? Fill(session, shop) : 0;
+            for (int i = count; i < _rows.Count; i++) _rows[i].Root.style.display = DisplayStyle.None;
+            _active = count;
+
+            if (IsDeal)
+            {
+                _total.text = "Total: " + ShopFormat.Zeny(shop.Cart.Total);
+                _zeny.text = "Zeny: " + ShopFormat.Zeny(session.Status.Zeny);
+            }
+        }
+
+        // Preenche as linhas do papel e devolve quantas ficaram visíveis.
+        int Fill(WorldSession session, OwnNpcShop shop)
+        {
+            int shown = 0;
+            switch (_role)
+            {
+                case ShopListRole.BuyList:
+                    for (int i = 0; i < shop.Offers.Count; i++)
+                    {
+                        ShopOffer offer = shop.Offers[i];
+                        Row row = RowFor(shown++);
+                        Set(row, i, offer.ItemId, 0, FullName(offer.ItemId, true, 0), true, -1, offer.Price, offer.FinalPrice, -1);
+                    }
+                    break;
+
+                case ShopListRole.SellList:
+                    for (int i = 0; i < shop.SellOffers.Count; i++)
+                    {
+                        ShopSellOffer offer = shop.SellOffers[i];
+                        if (!shop.IsSellable(offer) || !session.Inventory.TryGet(offer.Index, out InventoryItem item)) continue;
+                        // O que já está no carrinho sai da lista; zerou, a linha some.
+                        int available = item.Amount - shop.Cart.AmountOf(offer.Index);
+                        if (available <= 0) continue;
+                        Row row = RowFor(shown++);
+                        Set(row, i, item.ItemId, offer.Index, FullName(item.ItemId, item.Identified, item.Refine), item.Identified,
+                            available, offer.Price, offer.FinalPrice, -1);
+                    }
+                    break;
+
+                default:
+                    for (int i = 0; i < shop.Cart.Count; i++)
+                    {
+                        ShopLine line = shop.Cart[i];
+                        Row row = RowFor(shown++);
+                        ushort index = 0;
+                        string name;
+                        bool identified = true;
+                        if (IsSelling && session.Inventory.TryGet((ushort)line.Key, out InventoryItem item))
+                        {
+                            index = (ushort)line.Key;
+                            identified = item.Identified;
+                            name = FullName(item.ItemId, item.Identified, item.Refine);
+                        }
+                        else name = FullName(line.ItemId, true, 0);
+                        Set(row, i, line.ItemId, index, name, identified, line.Amount, line.ListPrice, line.FinalPrice,
+                            (long)line.FinalPrice * line.Amount);
+                    }
+                    break;
+            }
+            return shown;
+        }
+
+        // qty < 0 esconde a quantidade; subtotal < 0 esconde o subtotal (lista da loja não tem nenhum dos dois na compra).
+        void Set(Row row, int source, uint itemId, ushort index, string name, bool identified, int qty, uint listPrice,
+            uint finalPrice, long subtotal)
+        {
+            row.Source = source;
+            row.ItemId = itemId;
+            row.Index = index;
+            row.Root.style.display = DisplayStyle.Flex;
+            row.Name.text = name;
+            row.Price.text = ShopFormat.Price(listPrice, finalPrice);
+
+            // Quantidade: venda e carrinhos (FR-4). Subtotal: só nos carrinhos.
+            row.Qty.style.display = qty >= 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (qty >= 0) row.Qty.text = qty.ToString();
+            row.Subtotal.style.display = subtotal >= 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (subtotal >= 0) row.Subtotal.text = ShopFormat.Zeny(subtotal);
+
+            if (_icons != null && _icons.TryGet(itemId, identified, out Sprite icon))
+                row.Icon.style.backgroundImage = new StyleBackground(icon);
+            else
+                row.Icon.style.backgroundImage = StyleKeyword.None;
+        }
+
+        string FullName(uint itemId, bool identified, int refine) =>
+            _items != null ? _items.FullName(itemId, identified, refine) : "#" + itemId;
+
+        // A linha da posição, criada (clonada de ShopRow.uxml) só quando o pool ainda não chega lá.
+        Row RowFor(int position)
+        {
+            while (_rows.Count <= position)
+            {
+                VisualElement root = _rowTree.CloneTree().Q(className: "shop-row");
+                if (root == null) throw new InvalidOperationException("ShopRow.uxml sem a classe 'shop-row'.");
+                var row = new Row
+                {
+                    Root = root,
+                    Icon = root.Q("icon"),
+                    Name = root.Q<Label>("item-name"),
+                    Qty = root.Q<Label>("qty"),
+                    Price = root.Q<Label>("price"),
+                    Subtotal = root.Q<Label>("subtotal"),
+                };
+                // Nomes vêm dos dados do cliente: sem rich text.
+                row.Name.enableRichText = false;
+                _list.Add(root);
+                _rows.Add(row);
+            }
+            return _rows[position];
+        }
+
+        // A altura da lista é o número de linhas vezes a altura de uma linha; a barra de rolagem entra com mais itens.
+        void ApplyRows()
+        {
+            _shownRows = _model.Rows;
+            float height = _shownRows * RowHeight;
+            _list.style.height = height;
+            _list.style.minHeight = height;
+            _list.style.maxHeight = height;
+        }
+    }
+}
