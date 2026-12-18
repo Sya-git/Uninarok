@@ -65,7 +65,7 @@
 - [x] **T4.1** [quick] Criar em `Assets/UI/Shop/` o `Shop.uss`, `ShopChoice.uxml`, `ShopListWindow.uxml`, `ShopDealWindow.uxml` e `ShopRow.uxml` com a moldura do plan §4.6: botões `shop-buy`, `shop-sell`, `shop-cancel`; `ScrollView` `shop-items`; `Toggle` `sell-all` com o texto `não perguntar a quantidade, vender tudo`; rótulos `Total`, `Zeny`; botões `OK` e `Cancelar`; alça `resize`; classe `shop--buy`. (FR-1, FR-2, FR-3, FR-5, FR-12)
   *Done when:* os cinco arquivos existem, importam sem erro e têm os nomes listados.
 
-- [ ] **T4.2** [core] Implementar `ShopChoiceView` (plan §4.6): bloco `Shop.Choice` com `UiDragMover`, classe `ui-blocks-world`, três botões com `focusable = false`, peça nula vira rótulo simples; ligar ao `ShopChoice.uxml` por nome. (FR-1)
+- [x] **T4.2** [core] Implementar `ShopChoiceView` (plan §4.6): bloco `Shop.Choice` com `UiDragMover`, classe `ui-blocks-world`, três botões com `focusable = false`, peça nula vira rótulo simples; ligar ao `ShopChoice.uxml` por nome. (FR-1)
   *Done when:* o projeto compila e a escolha montada expõe os botões `shop-buy`, `shop-sell` e `shop-cancel` com foco desligado.
 
 - [ ] **T4.3** [quick] Implementar `PlayerPrefsShopPrefs` em `Scripts/World/UI/` com as chaves `Uninarok.Shop.Rows` (padrão 5) e `Uninarok.Shop.SellWholeStack` (padrão desligada), plan §4.4. (FR-5, FR-12)
