@@ -6,7 +6,6 @@ using UnityEngine.TestTools;
 namespace Uninarok.World.Tests
 {
     // SPEC-0029 FR-5, FR-12 (PLAN-0029 4.4): altura 2..9, opção de venda lembrada.
-    [Ignore("pending T2.4")]
     public class ShopWindowModelTests
     {
         sealed class MemoryPrefs : IShopPrefs

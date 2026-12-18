@@ -34,7 +34,7 @@
 - [x] **T2.3** [core] Implementar `ShopFormat` (`Zeny` com `BasicInfoFormat.Thousands`; `Price` com a constante `→` U+2192, plan §4.4), `ShopResultMessage.Id` (tabela do plan §4.5) e as constantes 54, 56, 57, 221 e 3568 em `ChatMessageIds` (a 55 já existe; só acrescentar); remover os `Ignore` de `ShopFormatTests` e `ShopResultMessageTests`. (FR-6, FR-7, FR-8)
   *Done when:* `ShopFormatTests` e `ShopResultMessageTests` passam; `ChatMessageIds` tem as cinco constantes novas e nenhuma existente foi renomeada.
 
-- [ ] **T2.4** [core] Implementar `IShopPrefs` e `ShopWindowModel` (plan §4.4): altura de 2 a 9 com padrão 5, `Resize` prende e grava, `SellWholeStack` grava, valor lembrado fora da faixa vira padrão com `LogWarning`; remover o `Ignore` de `ShopWindowModelTests`. (FR-5, FR-12)
+- [x] **T2.4** [core] Implementar `IShopPrefs` e `ShopWindowModel` (plan §4.4): altura de 2 a 9 com padrão 5, `Resize` prende e grava, `SellWholeStack` grava, valor lembrado fora da faixa vira padrão com `LogWarning`; remover o `Ignore` de `ShopWindowModelTests`. (FR-5, FR-12)
   *Done when:* `ShopWindowModelTests` passa, incluindo a opção lembrada entre instâncias com os mesmos prefs.
 
 - [ ] **T2.5** [quick] Acrescentar `Shop = 4` em `Scripts/World/Npc/ActionLock.cs` e o caso `Shop` em `ActionLockTests` (trava andar, atacar, pegar e skill; plan §4.2, §6). (FR-10)
