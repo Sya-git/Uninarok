@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.World.Tests
 {
     // SPEC-0029 FR-4, FR-6, FR-7 (PLAN-0029 4.3).
-    [Ignore("pending T2.2")]
     public class ShopCartTests
     {
         const uint Potion = 501, Knife = 1201;
