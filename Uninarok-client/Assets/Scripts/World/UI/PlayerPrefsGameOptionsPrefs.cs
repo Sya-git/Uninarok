@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Uninarok.Audio;
 
@@ -6,6 +7,7 @@ namespace Uninarok.World.UI
 {
     // SPEC-0024 FR-8 a FR-10, FR-12, FR-13; plano §4.3, D10. As opções de jogo e de áudio, lembradas neste computador.
     // Chave nova ausente: lê a antiga do chat (SPEC-0022), para o jogador não perder o que já escolheu.
+    [NoAutoStaticsCleanup] // tabela só de leitura, nada a repor ao entrar no Play Mode
     public sealed class PlayerPrefsGameOptionsPrefs : IGameOptionsPrefs
     {
         public const string Prefix = "Uninarok.Options.";

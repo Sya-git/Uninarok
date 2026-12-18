@@ -144,7 +144,7 @@
 
 ## Fase 6: Fechamento
 
-- [ ] **T6.1** [core] Criar `MenuIdleAllocationTests` (plan §6): menu e as quatro janelas abertos e parados por N frames, sem alocação, medida com `GC.GetAllocatedBytesForCurrentThread`; corrigir o que alocar (views só escrevem quando o valor muda, rótulos vêm de cache) (plan §5). (FR-2, FR-15)
+- [x] **T6.1** [core] Criar `MenuIdleAllocationTests` (plan §6): menu e as quatro janelas abertos e parados por N frames, sem alocação, medida com `GC.GetAllocatedBytesForCurrentThread`; corrigir o que alocar (views só escrevem quando o valor muda, rótulos vêm de cache) (plan §5). (FR-2, FR-15)
   *Done when:* `MenuIdleAllocationTests` passa com 0 bytes por frame.
 
 ---

@@ -155,6 +155,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.PARTY_HP, PacketIds.PARTY_MEMBER_JOB_LEVEL, PacketIds.PARTY_MEMBER_DEAD,
                 PacketIds.FRIEND_LIST, PacketIds.FRIEND_STATE, PacketIds.FRIEND_REQUEST, PacketIds.FRIEND_REQUEST_RESULT,
                 PacketIds.FRIEND_REMOVED,
+                // SPEC-0024
+                PacketIds.RESTART_ACK, PacketIds.DISCONNECT_ACK,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);
