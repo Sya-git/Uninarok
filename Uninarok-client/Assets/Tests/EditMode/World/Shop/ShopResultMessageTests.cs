@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.World.Tests
 {
     // SPEC-0029 FR-8 (PLAN-0029 4.5): tabela de resultado -> id da mensagem do cliente (msgstringtable).
-    [Ignore("pending T2.3")]
     public class ShopResultMessageTests
     {
         [TestCase((byte)0, 54)]     // sucesso

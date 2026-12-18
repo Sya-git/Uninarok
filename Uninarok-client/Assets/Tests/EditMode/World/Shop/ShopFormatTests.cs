@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.World.Tests
 {
     // SPEC-0029 FR-6, FR-7 (PLAN-0029 4.4): milhar, "preço → final", igual não mostra a seta.
-    [Ignore("pending T2.3")]
     public class ShopFormatTests
     {
         [Test]

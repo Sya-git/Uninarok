@@ -31,7 +31,7 @@
 - [x] **T2.2** [core] Implementar `ShopLine` e `ShopCart` (plan §4.3): `Room` (limite e, na compra, zeny menos total pelo preço final), `TryAdd`, `Remove`, `Clear`, total em `long` com preço final, linha não empilhável acumulando, lista interna reaproveitada; remover o `Ignore` de `ShopCartTests`. (FR-4, FR-6, FR-7)
   *Done when:* `ShopCartTests` passa, incluindo "100z não passa de 100z" e "limite 30000".
 
-- [ ] **T2.3** [core] Implementar `ShopFormat` (`Zeny` com `BasicInfoFormat.Thousands`; `Price` com a constante `→` U+2192, plan §4.4), `ShopResultMessage.Id` (tabela do plan §4.5) e as constantes 54, 56, 57, 221 e 3568 em `ChatMessageIds` (a 55 já existe; só acrescentar); remover os `Ignore` de `ShopFormatTests` e `ShopResultMessageTests`. (FR-6, FR-7, FR-8)
+- [x] **T2.3** [core] Implementar `ShopFormat` (`Zeny` com `BasicInfoFormat.Thousands`; `Price` com a constante `→` U+2192, plan §4.4), `ShopResultMessage.Id` (tabela do plan §4.5) e as constantes 54, 56, 57, 221 e 3568 em `ChatMessageIds` (a 55 já existe; só acrescentar); remover os `Ignore` de `ShopFormatTests` e `ShopResultMessageTests`. (FR-6, FR-7, FR-8)
   *Done when:* `ShopFormatTests` e `ShopResultMessageTests` passam; `ChatMessageIds` tem as cinco constantes novas e nenhuma existente foi renomeada.
 
 - [ ] **T2.4** [core] Implementar `IShopPrefs` e `ShopWindowModel` (plan §4.4): altura de 2 a 9 com padrão 5, `Resize` prende e grava, `SellWholeStack` grava, valor lembrado fora da faixa vira padrão com `LogWarning`; remover o `Ignore` de `ShopWindowModelTests`. (FR-5, FR-12)
