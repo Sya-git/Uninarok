@@ -89,6 +89,12 @@ namespace Uninarok.Networking.Packets
         public const ushort USER_COUNT_REQUEST = 0x00C1;             // out
         public const ushort USER_COUNT = 0x00C2;                     // in
         public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
+        public const ushort NPC_SHOP_CHOICE = 0x00C5;                // out
+        public const ushort NPC_SELL_LIST = 0x00C7;                  // in
+        public const ushort NPC_BUY_REQUEST = 0x00C8;                // out
+        public const ushort NPC_SELL_REQUEST = 0x00C9;               // out
+        public const ushort NPC_BUY_RESULT = 0x00CA;                 // in
+        public const ushort NPC_SELL_RESULT = 0x00CB;                // in
         public const ushort WHISPER_IGNORE = 0x00CF;                 // out
         public const ushort WHISPER_IGNORE_ALL = 0x00D0;             // out
         public const ushort WHISPER_IGNORE_ACK = 0x00D1;             // in
@@ -231,5 +237,6 @@ namespace Uninarok.Networking.Packets
         public const ushort HOTKEY_CHANGE = 0x0B21;                  // out
         public const ushort INVENTORY_LIST_EQUIP = 0x0B39;           // in
         public const ushort ITEM_PICKUP_ACK = 0x0B41;                // in
+        public const ushort NPC_BUY_LIST = 0x0B77;                   // in
     }
 }
