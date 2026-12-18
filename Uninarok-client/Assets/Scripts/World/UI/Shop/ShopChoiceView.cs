@@ -6,9 +6,9 @@ using Uninarok.UI;
 namespace Uninarok.World.UI
 {
     // SPEC-0029 FR-1; PLAN-0029 4.6. A escolha Comprar/Vender/Cancelar (ShopChoice.uxml), um bloco na HudLayer arrastável pelo
-    // fundo, sem título nem X, com a posição lembrada e a classe ui-blocks-world (no UXML). Só exibe e repassa o clique: o
+    // fundo, com título azul (sem X), com a posição lembrada e a classe ui-blocks-world (no UXML). Só exibe e repassa o clique: o
     // estado é do OwnNpcShop e a abertura e o fechamento, do ShopBinder. Os botões não recebem foco, para o UI Toolkit não
-    // os acionar com Enter ou Espaço. Peça de skin nula: rótulo simples do UXML. Thread principal.
+    // os acionar com Enter ou Espaço. Peça de skin nula: cor lisa do USS. Thread principal.
     internal sealed class ShopChoiceView
     {
         internal const string PositionId = "Shop.Choice";
@@ -30,12 +30,14 @@ namespace Uninarok.World.UI
             _box = template.Q("shop-choice");
             if (styles != null) _box.styleSheets.Add(styles);
 
-            _buy = Bind("shop-buy", skin != null ? skin.BuyNormal : null, skin != null ? skin.BuyOver : null,
-                skin != null ? skin.BuyPressed : null, () => BuyClicked?.Invoke());
-            _sell = Bind("shop-sell", skin != null ? skin.SellNormal : null, skin != null ? skin.SellOver : null,
-                skin != null ? skin.SellPressed : null, () => SellClicked?.Invoke());
-            _cancel = Bind("shop-cancel", skin != null ? skin.CancelNormal : null, skin != null ? skin.CancelOver : null,
-                skin != null ? skin.CancelPressed : null, () => CancelClicked?.Invoke());
+            // Título azul do cliente (as peças do ShopSkin); sem elas, a cor lisa do Shop.uss.
+            if (skin != null)
+                UiSkin.ApplyStrip(_box.Q("shop-choice-title"), "shop-choice__title--skinned", skin.TitleLeft, skin.TitleMid,
+                    skin.TitleRight);
+
+            _buy = Bind("shop-buy", () => BuyClicked?.Invoke());
+            _sell = Bind("shop-sell", () => SellClicked?.Invoke());
+            _cancel = Bind("shop-cancel", () => CancelClicked?.Invoke());
 
             layer.Add(_box);
             _box.AddManipulator(new UiDragMover(_box, PositionId, positions, DefaultPosition));
@@ -58,15 +60,14 @@ namespace Uninarok.World.UI
             _box.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        // Liga o clique pelo nome e, havendo a imagem normal, troca o rótulo por ela (hover e pressionado quando existirem).
-        Button Bind(string name, Sprite normal, Sprite over, Sprite pressed, Action clicked)
+        // Liga o clique pelo nome; o botão é desenhado pelo Shop.uss.
+        Button Bind(string name, Action clicked)
         {
             Button button = _box.Q<Button>(name);
             if (button == null) throw new InvalidOperationException($"ShopChoice.uxml sem o botão '{name}'.");
 
             button.focusable = false;
             button.clicked += clicked;
-            ShopButtonSkin.Apply(button, normal, over, pressed);
             return button;
         }
     }

@@ -19,22 +19,19 @@ namespace Uninarok.RoImport.Editor.Ui
         public const string DefaultAssetPath = "Assets/Data/UI/ShopSkin.asset";
         public const string UiFolder = "texture/유저인터페이스/";
 
-        // Peça -> arquivo de origem (.bmp, relativo a texture/) e destino no skin. Sufixo _a: hover; _b: pressionado.
+        // Peça -> arquivo de origem (.bmp, relativo a texture/) e destino no skin.
         static readonly (string File, Action<ShopSkin, Sprite> Set)[] Pieces =
         {
-            (UiFolder + "btn_buy", (skin, sprite) => skin.BuyNormal = sprite),
-            (UiFolder + "btn_buy_a", (skin, sprite) => skin.BuyOver = sprite),
-            (UiFolder + "btn_buy_b", (skin, sprite) => skin.BuyPressed = sprite),
-            (UiFolder + "btn_sell", (skin, sprite) => skin.SellNormal = sprite),
-            (UiFolder + "btn_sell_a", (skin, sprite) => skin.SellOver = sprite),
-            (UiFolder + "btn_sell_b", (skin, sprite) => skin.SellPressed = sprite),
-            (UiFolder + "btn_ok", (skin, sprite) => skin.OkNormal = sprite),
-            (UiFolder + "btn_ok_a", (skin, sprite) => skin.OkOver = sprite),
-            (UiFolder + "btn_ok_b", (skin, sprite) => skin.OkPressed = sprite),
-            (UiFolder + "btn_cancel", (skin, sprite) => skin.CancelNormal = sprite),
-            (UiFolder + "btn_cancel_a", (skin, sprite) => skin.CancelOver = sprite),
-            (UiFolder + "btn_cancel_b", (skin, sprite) => skin.CancelPressed = sprite),
             (UiFolder + "basic_interface/btn_comparison_resize", (skin, sprite) => skin.ResizeHandle = sprite),
+            (UiFolder + "basic_interface/titlebar_left", (skin, sprite) => skin.TitleLeft = sprite),
+            (UiFolder + "basic_interface/titlebar_mid", (skin, sprite) => skin.TitleMid = sprite),
+            (UiFolder + "basic_interface/titlebar_right", (skin, sprite) => skin.TitleRight = sprite),
+            (UiFolder + "scroll0up", (skin, sprite) => skin.ScrollUp = sprite),
+            (UiFolder + "scroll0mid", (skin, sprite) => skin.ScrollTrack = sprite),
+            (UiFolder + "scroll0down", (skin, sprite) => skin.ScrollDown = sprite),
+            (UiFolder + "scroll0bar_up", (skin, sprite) => skin.ThumbTop = sprite),
+            (UiFolder + "scroll0bar_mid", (skin, sprite) => skin.ThumbMid = sprite),
+            (UiFolder + "scroll0bar_down", (skin, sprite) => skin.ThumbBottom = sprite),
         };
 
         // Arquivos de origem (sem extensão, relativos à raiz do cliente), na ordem da tabela: usado pelos testes.

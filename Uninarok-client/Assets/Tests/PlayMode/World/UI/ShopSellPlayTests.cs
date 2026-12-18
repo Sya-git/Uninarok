@@ -321,6 +321,16 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, _shopBinder.SellList.ActiveRows, "a faca saiu da lista; só a poção ficou");
         }
 
+        // T4.6: captura para a comparação com o cliente original (evidence/ours-sell.png).
+        [UnityTest]
+        public IEnumerator Capture_Sell()
+        {
+            yield return OpenSell();
+            yield return Click(_shopBinder.SellList.RowAt(1).Root, times: 2);
+            yield return Frames(8);
+            yield return ShopCapture.Save("ours-sell.png");
+        }
+
         // ---- FR-5: a caixa "vender tudo" ----
 
         [UnityTest]

@@ -292,6 +292,33 @@ namespace Uninarok.World.PlayTests
 
         void AssertNothingSent() => Assert.AreEqual(0, _client.Sent.Count, "nada enviado");
 
+        // ---- T4.6: capturas para a comparação com o cliente original (evidence/ours-*.png) ----
+
+        [UnityTest]
+        public IEnumerator Capture_Choice()
+        {
+            StartBinder();
+            yield return Frames();
+            Select();
+            yield return Frames(8);
+            yield return ShopCapture.Save("ours-choice.png");
+        }
+
+        [UnityTest]
+        public IEnumerator Capture_Buy()
+        {
+            StartBinder();
+            yield return Frames();
+            string offers = "";
+            for (int i = 0; i < 12; i++) offers += i % 2 == 0 ? BuyItem(Potion, (uint)(1000 + i), (uint)(1000 + i), Healing) : BuyItem(Knife, 100, 100, Weapon);
+            Select();
+            _client.Deliver(new NPC_BUY_LIST(Hex(offers)));
+            yield return Frames();
+            yield return Click(_shopBinder.BuyList.RowAt(1).Root, times: 2);
+            yield return Frames(8);
+            yield return ShopCapture.Save("ours-buy.png");
+        }
+
         // ---- FR-1: a escolha ----
 
         [UnityTest]
@@ -411,7 +438,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_root.Dialogs.IsOpen);
             Assert.AreEqual(3, _session.Shop.Cart.AmountOf(Potion));
             Assert.AreEqual(3 * 46L, _session.Shop.Cart.Total, "preço final, não o de lista");
-            Assert.AreEqual("Total: " + ShopFormat.Zeny(138), _shopBinder.BuyDeal.TotalLabel.text);
+            Assert.AreEqual(ShopFormat.Total(138), _shopBinder.BuyDeal.TotalLabel.text);
             Assert.AreEqual("Zeny: " + ShopFormat.Zeny(1000), _shopBinder.BuyDeal.ZenyLabel.text);
             Assert.AreEqual("3", _shopBinder.BuyDeal.RowAt(0).Qty.text);
         }

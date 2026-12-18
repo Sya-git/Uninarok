@@ -1,11 +1,12 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- SPEC-0029 FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6): a janela da lista (compra ou venda do jogador), instanciada pelo
-         ShopListView dentro de uma UiWindow. A caixa sell-all só aparece na venda: a classe de compra (shop, buy) a esconde na compra. -->
+    <!-- SPEC-0029 FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6, T4.6): a janela da lista (compra ou venda do jogador), instanciada pelo
+         ShopListView dentro de uma UiWindow. Lista branca e rodapé cinza com a alça de tamanho à direita. A caixa sell-all só
+         aparece na venda: a classe de compra (shop, buy) a esconde na compra. -->
     <Style src="Shop.uss" />
     <ui:VisualElement name="shop-list" class="shop-window shop--buy">
-        <ui:ScrollView name="shop-items" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:ScrollView name="shop-items" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="AlwaysVisible" />
         <ui:VisualElement name="shop-list-footer" class="shop-window__footer">
-            <ui:Toggle name="sell-all" text="não perguntar a quantidade, vender tudo" />
+            <ui:Toggle name="sell-all" text="Não pergunte a quantidade" />
             <ui:VisualElement name="resize" />
         </ui:VisualElement>
     </ui:VisualElement>

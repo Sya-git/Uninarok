@@ -21,7 +21,7 @@ namespace Uninarok.World.UI
             SellListId = "shop.sell.list", SellDealId = "shop.sell.deal";
 
         // Altura de uma linha (Shop.uss .shop-row), o passo do UiResizer.
-        internal const float RowHeight = 28f;
+        internal const float RowHeight = 32f;
 
         // Uma linha do pool. Source: posição na lista de origem (oferta, oferta de venda ou linha do carrinho); Index: índice
         // do inventário na venda (os gestos de T4.5 usam os dois).
@@ -77,8 +77,10 @@ namespace Uninarok.World.UI
             _icons = icons;
             _rowTree = rowTree;
 
-            Window = new UiWindow(IdOf(role), TitleOf(role), root.Skin);
+            Window = new UiWindow(IdOf(role), TitleOf(role), root.Skin, TitleStyleOf(skin));
             Window.ShowMinimize = false;
+            // T4.6: título azul do cliente, sem o X e sem o rodapé da UiSkin (Shop.uss .shop-frame).
+            Window.AddToClassList("shop-frame");
             // FR-4: a janela inteira recebe o arrasto da outra lista.
             Window.userData = new DropTarget(this);
             // O estilo das linhas e da moldura é aplicado na janela: o que vem do <Style> do UXML fica no contêiner clonado.
@@ -94,7 +96,8 @@ namespace Uninarok.World.UI
             _total = _body.Q<Label>("total");
             _zeny = _body.Q<Label>("zeny");
             VisualElement resize = _body.Q("resize");
-            if (_list == null || resize == null) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-items' ou 'resize'.");
+            if (_list == null || (!IsDeal && resize == null)) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-items' ou 'resize'.");
+            ShopScrollSkin.Apply(_list, skin);
 
             // A caixa de vender tudo só existe na lista do jogador (FR-5); na compra a classe shop--buy a esconde.
             _body.EnableInClassList("shop--buy", !IsSelling);
@@ -112,16 +115,14 @@ namespace Uninarok.World.UI
                 if (ok == null || cancel == null) throw new InvalidOperationException($"{WindowTreeName}: faltam 'shop-ok' ou 'shop-deal-cancel'.");
                 ok.focusable = false;
                 cancel.focusable = false;
+                ok.text = IsSelling ? "Vender" : "Comprar";
                 ok.clicked += () => OkClicked?.Invoke();
                 cancel.clicked += () => CancelClicked?.Invoke();
-                if (skin != null)
-                {
-                    ShopButtonSkin.Apply(ok, skin.OkNormal, skin.OkOver, skin.OkPressed);
-                    ShopButtonSkin.Apply(cancel, skin.CancelNormal, skin.CancelOver, skin.CancelPressed);
-                }
             }
 
-            if (skin != null && skin.ResizeHandle != null)
+            // Só as janelas de lista têm a alça de tamanho (T4.6); o carrinho acompanha a altura delas (D9).
+            if (resize == null) { }
+            else if (skin != null && skin.ResizeHandle != null)
             {
                 resize.style.width = skin.ResizeHandle.rect.width;
                 resize.style.height = skin.ResizeHandle.rect.height;
@@ -132,7 +133,7 @@ namespace Uninarok.World.UI
                 Debug.LogWarning("[Shop] ShopSkin sem a alça de tamanho; usando o quadrado do Shop.uss.");
 
             // Só o eixo y varia: 2 a 9 linhas, as quatro janelas juntas (D9, FR-12).
-            resize.AddManipulator(new UiResizer(new Vector2(1f, RowHeight),
+            resize?.AddManipulator(new UiResizer(new Vector2(1f, RowHeight),
                 new Vector2Int(1, ShopWindowModel.MinRows), new Vector2Int(1, ShopWindowModel.MaxRows),
                 () => new Vector2Int(1, _model.Rows), size => _model.Resize(size.y)));
 
@@ -192,17 +193,22 @@ namespace Uninarok.World.UI
             }
         }
 
-        // Títulos propostos no plano (a confirmar).
-        static string TitleOf(ShopListRole role)
+        // Títulos do cliente original (T4.6).
+        internal static string TitleOf(ShopListRole role)
         {
             switch (role)
             {
-                case ShopListRole.BuyList: return "Loja";
-                case ShopListRole.BuyDeal: return "Compra";
-                case ShopListRole.SellList: return "Seus itens";
-                default: return "Venda";
+                case ShopListRole.BuyList: return "Comprar Itens";
+                case ShopListRole.BuyDeal: return "Comprando Itens";
+                case ShopListRole.SellList: return "Itens para venda";
+                default: return "Vendendo Itens";
             }
         }
+
+        // O título azul do cliente; sem as três peças, a janela fica com o da UiSkin.
+        static UiTitleStyle TitleStyleOf(ShopSkin skin) =>
+            skin == null || skin.TitleLeft == null || skin.TitleMid == null || skin.TitleRight == null
+                ? null : new UiTitleStyle(skin.TitleLeft, skin.TitleMid, skin.TitleRight, true);
 
         void OnSellAllChanged(ChangeEvent<bool> evt)
         {
@@ -244,7 +250,7 @@ namespace Uninarok.World.UI
 
             if (IsDeal)
             {
-                _total.text = "Total: " + ShopFormat.Zeny(shop.Cart.Total);
+                _total.text = ShopFormat.Total(shop.Cart.Total);
                 _zeny.text = "Zeny: " + ShopFormat.Zeny(session.Status.Zeny);
             }
         }
@@ -317,7 +323,8 @@ namespace Uninarok.World.UI
             row.Name.text = name;
             row.Price.text = ShopFormat.Price(listPrice, finalPrice);
 
-            // Quantidade: venda e carrinhos (FR-4). Subtotal: só nos carrinhos.
+            // Quantidade: venda e carrinhos (FR-4). Nos carrinhos o preço à direita é o subtotal; nas listas, o preço (T4.6).
+            row.Price.style.display = subtotal >= 0 ? DisplayStyle.None : DisplayStyle.Flex;
             row.Qty.style.display = qty >= 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (qty >= 0) row.Qty.text = qty.ToString();
             row.Subtotal.style.display = subtotal >= 0 ? DisplayStyle.Flex : DisplayStyle.None;

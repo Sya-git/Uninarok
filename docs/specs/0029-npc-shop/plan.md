@@ -282,7 +282,7 @@ public sealed class ShopWindowModel
 ```
 
 - `Price` reaproveita `BasicInfoFormat.Thousands` (separador `.`, sem depender da cultura). O `→` é U+2192; se a fonte do painel não o tiver, o rótulo usa `->` (conferir na tarefa da vista; é só a constante de `ShopFormat`).
-- `PlayerPrefsShopPrefs` (`Uninarok.World.UI`): chaves `Uninarok.Shop.Rows` e `Uninarok.Shop.SellWholeStack` (opção `não perguntar a quantidade, vender tudo`, FR-5; padrão desligada; lembrada neste computador). Valor lembrado fora da faixa: padrão, um `LogWarning`. **Uma só altura vale para as quatro listas** (D9). As posições das janelas são as da base (ids abaixo), lembradas por `IWindowPositionStore`.
+- `PlayerPrefsShopPrefs` (`Uninarok.World.UI`): chaves `Uninarok.Shop.Rows` e `Uninarok.Shop.SellWholeStack` (opção `Não pergunte a quantidade`, FR-5; padrão desligada; lembrada neste computador). Valor lembrado fora da faixa: padrão, um `LogWarning`. **Uma só altura vale para as quatro listas** (D9). As posições das janelas são as da base (ids abaixo), lembradas por `IWindowPositionStore`.
 
 ### 4.5 Mensagens de resultado no chat
 
@@ -304,10 +304,12 @@ As constantes 54, 56, 57, 221 e 3568 entram em `ChatMessageIds` (arquivo da 0022
 
 Satisfies FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-11, FR-12. Moldura de cada tela em UXML + USS (CLAUDE.md); em código só as linhas das listas (itens dinâmicos, clonadas de `ShopRow.uxml`) e a moldura `UiWindow` (componente comum, 0018 §2).
 
-- **Escolha** (`ShopChoiceView`): bloco na `HudLayer` com `UiDragMover` (id `Shop.Choice`, não é `UiWindow`, sem título), classe `ui-blocks-world`, três botões `Comprar`, `Vender`, `Cancelar` com as imagens do `ShopSkin` (peça nula: rótulo simples, como o `NpcButton`). `focusable = false` nos botões, como na 0028 §4.5.
-- **Quatro janelas** `UiWindow`, criadas na primeira vez do modo e reaproveitadas: `shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`; `ShowMinimize` falso; arrastáveis; posição lembrada (a de cada id). Títulos propostos (a confirmar): `Loja`, `Compra`, `Seus itens`, `Venda`.
-- **Janela de lista** (`ShopListWindow.uxml`, `ShopListView`): `ScrollView` com as linhas; rodapé com a alça de tamanho (`UiResizer`, FR-12). Na venda, o rodapé tem a caixa de marcar (`Toggle` do UI Toolkit, nome `sell-all`) com o texto `não perguntar a quantidade, vender tudo` (FR-5), ligada a `ShopWindowModel.SellWholeStack` (grava ao mudar; classe `shop--buy` a esconde na compra). Fica na janela da lista de venda (itens do jogador). Cada linha: ícone (`ItemIconCache`), nome, e na venda a quantidade, e o preço (`ShopFormat.Price`).
-- **Janela de lista de compra/venda do carrinho** (`ShopDealWindow.uxml`): mesmas linhas, com a quantidade e o subtotal; rodapé com `Total: …z`, `Zeny: …z`, os botões `OK` e `Cancelar`, e a alça de tamanho. O `OK` chama `Confirm`; `Cancelar`, `Cancel`. O zeny é o de `OwnStatus.Zeny` (FR-7), mesmo com a janela de informações básicas aberta ou fechada.
+- **Escolha** (`ShopChoiceView`): bloco na `HudLayer` com `UiDragMover` (id `Shop.Choice`, não é `UiWindow`), classe `ui-blocks-world`: caixa branca de 280 px com título azul (peças `titlebar_*` do `ShopSkin`, sem texto), a mensagem `Selecione o tipo de negociação.` e um rodapé cinza com `Comprar`, `Vender`, `Cancelar` à direita. `focusable = false` nos botões, como na 0028 §4.5.
+- **Botões** (T4.6): desenhados no `Shop.uss` (cinza em relevo, texto em português). As imagens `btn_buy`, `btn_sell`, `btn_ok` e `btn_cancel` do cliente trazem o texto desenhado ("comp", "OK"), não servem; saíram do `ShopSkin` e do importador.
+- **Quatro janelas** `UiWindow`, criadas na primeira vez do modo e reaproveitadas: `shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`; `ShowMinimize` falso; arrastáveis; posição lembrada. Títulos do cliente original: `Comprar Itens`, `Comprando Itens`, `Itens para venda`, `Vendendo Itens`. Título azul: `UiTitleStyle` com as peças `titlebar_*` (as do grupo, 0031 §4.12); a classe `shop-frame` esconde o X e o rodapé da `UiSkin` e põe a borda fina.
+- **Barra de rolagem** (T4.6): as peças `scroll0*` (as da 0019 §4.9) no `ShopSkin`, postas no `Scroller` por `ShopScrollSkin`; `vertical-scroller-visibility = AlwaysVisible`; tamanho e cores de reserva no `Shop.uss` (`.shop-scroller`).
+- **Janela de lista** (`ShopListWindow.uxml`, `ShopListView`): `ScrollView` branca com as linhas e rodapé cinza com a alça de tamanho (`UiResizer`, FR-12) à direita. Na venda, o rodapé tem a caixa (`Toggle`, nome `sell-all`) com o texto `Não pergunte a quantidade` (FR-5), ligada a `ShopWindowModel.SellWholeStack` (classe `shop--buy` a esconde na compra). Linha de 32 px: ícone com a quantidade pequena no canto inferior esquerdo (venda), nome e o preço à direita (`ShopFormat.Price`, `1,000 Z`).
+- **Janela do carrinho** (`ShopDealWindow.uxml`): mesmas linhas, com o subtotal à direita no lugar do preço; sem alça (acompanha a altura, D9). Rodapé cinza: `Total : N Zeny` à esquerda, com o zeny do jogador em letra pequena e cinza embaixo (FR-7; o cliente original não o mostra), e à direita `Comprar` ou `Vender` (chama `Confirm`) e `Cancelar` (`Cancel`).
 - **Altura** (FR-12): `UiResizer(cell = (1, linha), min = (1, 2), max = (1, 9))`; só o eixo y varia, e mudar uma janela muda as quatro (D9). A altura da `ScrollView` é `Rows * alturaDaLinha`; a barra de rolagem entra quando há mais itens. Altura da linha: a do ícone mais folga (a medir no UI Builder).
 - **Gestos** (FR-4, FR-5, FR-11):
 
@@ -398,7 +400,7 @@ Todos rodam sem servidor e sem dados do cliente, salvo onde indicado (cliente fa
 | `RoShopSkinImporterTests`: imagens sintéticas; peça ausente fica nula | EditMode | FR-2 |
 | `RoShopSkinImporterGrfTests`: as cinco peças existem no GRF do responsável | EditMode, **dados do cliente** | FR-1, FR-2 |
 | `ShopViewPlayTests`: a escolha mostra os três botões; compra abre duas janelas com ícone, nome e preço; duplo clique e arrasto movem; caixa de quantidade na compra (`Initial = 1`) e total somado; `preço → final`; não passa do zeny; `OK` envia; `Cancelar`, X e `Esc` fecham sem enviar; botão direito abre a descrição; alça muda a altura das quatro e é lembrada | PlayMode | FR-1, FR-2, FR-4, FR-6 a FR-9, FR-11, FR-12 |
-| `ShopSellPlayTests`: item vestido e favorito não aparecem; venda de pilha pergunta a quantidade; a caixa `não perguntar a quantidade, vender tudo` ligada move a pilha sem caixa e a escolha é lembrada; `Alt`+direito move tudo com a opção ligada ou não; equipamento de 1 em 1; digitar 30001 na compra vira 30000 | PlayMode | FR-3, FR-4, FR-5 |
+| `ShopSellPlayTests`: item vestido e favorito não aparecem; venda de pilha pergunta a quantidade; a caixa `Não pergunte a quantidade` ligada move a pilha sem caixa e a escolha é lembrada; `Alt`+direito move tudo com a opção ligada ou não; equipamento de 1 em 1; digitar 30001 na compra vira 30000 | PlayMode | FR-3, FR-4, FR-5 |
 | `ShopAllocationPlayTests`: as quatro janelas abertas e paradas, 0 B por frame | PlayMode | spec §5 |
 | Manual, Hercules local, build de release: vendedor de ferramentas (compra de poções e de uma arma), Mercador com Desconto, venda de parte de uma pilha, falha de peso, falha de zeny, troca de mapa e morte com a loja aberta, `callshop` direto, comparação visual com o cliente original | critérios §5 | **sim (servidor)** |
 
@@ -456,7 +458,7 @@ Satisfies FR-1 a FR-12.
 | Q4 | Mensagem de sucesso e de falhas | **Decidido:** msg 54 no chat; falhas pelo §4.5, D11 |
 | Q5 | Resultado 9 e falha de venda | **Decidido:** cliente trava a linha em 30000; texto do 9 = 3568 (a conferir, fallback 57); venda = 57, D16 |
 | Q6 | Altura única para as quatro listas (D9), padrão de 5 linhas | **Decidido:** como no plano |
-| Q7 | Pergunta de quantidade | **Decidido:** compra sempre pergunta (equipamento de 1 em 1); venda com caixa `não perguntar a quantidade, vender tudo` lembrada e `Alt`+direito (FR-5), D6, D12 |
+| Q7 | Pergunta de quantidade | **Decidido:** compra sempre pergunta (equipamento de 1 em 1); venda com caixa `Não pergunte a quantidade` lembrada e `Alt`+direito (FR-5), D6, D12 |
 
 **Riscos técnicos:**
 

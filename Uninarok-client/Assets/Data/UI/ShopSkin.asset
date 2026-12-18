@@ -12,16 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62a39624f948f3e408e4b16903ef776e, type: 3}
   m_Name: ShopSkin
   m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.ShopSkin
-  BuyNormal: {fileID: 21300000, guid: 10c716fd9cc98c64da2cbb0bb72dd4ed, type: 3}
-  BuyOver: {fileID: 21300000, guid: aa27ef3cb7774aa4585d818a1805be72, type: 3}
-  BuyPressed: {fileID: 21300000, guid: f46e0b5be2126bf4c97466424db1c089, type: 3}
-  SellNormal: {fileID: 21300000, guid: b3119405d252b634fa51c1efc97be706, type: 3}
-  SellOver: {fileID: 21300000, guid: b9fe61a0afe1b0642b2845dcca3b501f, type: 3}
-  SellPressed: {fileID: 21300000, guid: e6cfac03a3543f5409483589f8fec5de, type: 3}
-  OkNormal: {fileID: 21300000, guid: 5820bbc7e24798647adb25f38937cf4d, type: 3}
-  OkOver: {fileID: 21300000, guid: 6632502e637491c4ba44a47cf00f574f, type: 3}
-  OkPressed: {fileID: 21300000, guid: 38ea284bbe7a077428765406adb5e600, type: 3}
-  CancelNormal: {fileID: 21300000, guid: 5d622c4a2c2c189469ffac91e1fab804, type: 3}
-  CancelOver: {fileID: 21300000, guid: 46be91eb5b0312d468ad43e2162fa43c, type: 3}
-  CancelPressed: {fileID: 21300000, guid: d07142750c9c7154880134bdad731966, type: 3}
   ResizeHandle: {fileID: 21300000, guid: cab005bfae8554445bd4277ca14ed275, type: 3}
+  TitleLeft: {fileID: 21300000, guid: 1a01fd909d76b8d42a0f77b2c8a56b2a, type: 3}
+  TitleMid: {fileID: 21300000, guid: da0a98e41327aca46b40dd7b6cfd028a, type: 3}
+  TitleRight: {fileID: 21300000, guid: 3f987518c8c3d6748a33d5ed37ed6132, type: 3}
+  ScrollUp: {fileID: 21300000, guid: eca0ce069e708f045a9638c64ec59ec2, type: 3}
+  ScrollTrack: {fileID: 21300000, guid: 0617a6ab44b42344e944534699c15d2b, type: 3}
+  ScrollDown: {fileID: 21300000, guid: bfc31f9543556eb4588e07808be4a712, type: 3}
+  ThumbTop: {fileID: 21300000, guid: 630cb907d0dd3ff49bce7619f5534a06, type: 3}
+  ThumbMid: {fileID: 21300000, guid: b09c5f51619ba4045bd1af19bc5d8bc2, type: 3}
+  ThumbBottom: {fileID: 21300000, guid: 3054263373cbb1c49a9d5ad0e12a793c, type: 3}

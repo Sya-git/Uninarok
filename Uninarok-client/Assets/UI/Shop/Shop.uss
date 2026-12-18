@@ -1,74 +1,212 @@
-/* SPEC-0029 FR-1, FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6): as telas da loja de NPC, claras e desenhadas aqui, sem imagem.
-   As imagens (ShopSkin) entram pelo código. */
+/* SPEC-0029 FR-1, FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6, T4.6): as telas da loja de NPC, como no cliente original: título azul
+   (imagem do ShopSkin, pelo código), lista branca, rodapé cinza e botões cinza em relevo, desenhados aqui. */
 
+/* Moldura das quatro janelas (classe posta no UiWindow): sem o X e sem o rodapé da UiSkin; o rodapé é o da própria loja. */
+.shop-frame {
+    border-width: 1px;
+    border-color: rgb(140, 160, 210);
+}
+
+.shop-frame #window-close,
+.shop-frame #window-icon,
+.shop-frame > .ui-window__footer {
+    display: none;
+}
+
+/* Escolha Comprar/Vender/Cancelar: caixa branca com título azul, mensagem e rodapé cinza com os botões à direita. */
 .shop-choice {
     position: absolute;
     flex-shrink: 0;
-    flex-direction: row;
-    padding: 6px;
+    width: 280px;
     background-color: rgb(255, 255, 255);
     border-width: 1px;
-    border-color: rgb(90, 110, 150);
-    border-radius: 4px;
+    border-color: rgb(140, 160, 210);
+}
+
+.shop-choice__title {
+    flex-shrink: 0;
+    height: 17px;
+    background-color: rgb(150, 172, 224);
+}
+
+.shop-choice__message {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 14px 12px 22px 12px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.shop-choice__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    flex-shrink: 0;
+    height: 26px;
+    padding: 0 4px;
+    background-color: rgb(232, 232, 232);
+    border-top-width: 1px;
+    border-top-color: rgb(210, 210, 210);
 }
 
 .shop-window {
     flex-shrink: 0;
-    padding: 6px;
+    background-color: rgb(255, 255, 255);
 }
 
+/* Faixa cinza abaixo da lista. */
 .shop-window__footer {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
     min-height: 20px;
-    margin-top: 4px;
+    padding: 0 3px 0 6px;
+    background-color: rgb(232, 232, 232);
+    border-top-width: 1px;
+    border-top-color: rgb(210, 210, 210);
+}
+
+.shop-window__footer--deal {
+    min-height: 30px;
 }
 
 .shop-window__totals {
     flex-direction: column;
+    justify-content: center;
+}
+
+.shop-window__total {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+/* O zeny do jogador (FR-7): pequeno e apagado; o cliente original não o mostra. */
+.shop-window__zeny {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(120, 120, 120);
 }
 
 .shop-window__deal-buttons {
     flex-direction: row;
+    align-items: center;
 }
 
 #shop-items {
     flex-grow: 1;
+    background-color: rgb(255, 255, 255);
 }
 
+#sell-all {
+    margin: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+#sell-all Label {
+    margin: 0 0 0 4px;
+    padding: 0;
+    color: rgb(0, 0, 0);
+}
+
+#sell-all .unity-toggle__input {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+#sell-all .unity-toggle__checkbox {
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(120, 120, 120);
+    border-radius: 0;
+}
+
+#sell-all .unity-toggle__checkmark {
+    width: 10px;
+    height: 10px;
+}
+
+/* Botão cinza em relevo, no desenho do cliente original; as imagens dele não trazem o texto em português. */
 .shop-button {
-    min-width: 60px;
-    height: 22px;
-    margin-left: 4px;
-    margin-right: 4px;
+    flex-shrink: 0;
+    min-width: 54px;
+    height: 18px;
+    margin: 0 2px;
+    padding: 0 6px;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(240, 240, 240);
+    border-width: 1px;
+    border-color: rgb(120, 120, 120);
+    border-radius: 4px;
+    -unity-text-align: middle-center;
 }
 
-/* Linha do item: ícone, nome, quantidade (na venda), preço e subtotal. */
+.shop-button:hover {
+    background-color: rgb(255, 255, 255);
+}
+
+.shop-button:active {
+    background-color: rgb(210, 210, 210);
+}
+
+/* Linha do item: ícone (com a quantidade no canto), nome e preço à direita. */
 .shop-row {
     flex-direction: row;
     align-items: center;
-    height: 28px;
-    padding-left: 4px;
+    height: 32px;
+    padding-left: 8px;
     padding-right: 4px;
 }
 
 .shop-row__icon {
+    flex-shrink: 0;
     width: 24px;
     height: 24px;
-    margin-right: 4px;
+    margin-right: 6px;
+}
+
+/* A quantidade, pequena, no canto inferior esquerdo do ícone (venda e carrinhos). */
+.shop-row__qty {
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: lower-left;
 }
 
 .shop-row__name {
     flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
     -unity-text-align: middle-left;
 }
 
-.shop-row__qty,
 .shop-row__price,
 .shop-row__subtotal {
-    min-width: 60px;
+    flex-shrink: 0;
+    min-width: 56px;
+    margin: 0 4px 0 4px;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
     -unity-text-align: middle-right;
 }
 
@@ -77,12 +215,81 @@
     display: none;
 }
 
-/* Alça de tamanho (UiResizer, FR-12). */
+/* Alça de tamanho (UiResizer, FR-12); a imagem vem do ShopSkin. */
 #resize {
+    flex-shrink: 0;
     width: 12px;
     height: 12px;
-    margin-left: 4px;
-    background-color: rgb(90, 110, 150);
+    background-color: rgb(140, 160, 210);
+}
+
+/* Barra de rolagem do cliente original (peças do ShopSkin, pelo ShopScrollSkin): 13 de largura, setas de 13 x 13, trilho e
+   polegar azuis. Sem as imagens, as cores abaixo. */
+.shop-scroller.unity-scroller--vertical {
+    width: 13px;
+    min-width: 0;
+    overflow: hidden;
+    background-color: rgb(214, 222, 236);
+    border-width: 0;
+}
+
+.shop-scroller .unity-scroller__slider,
+.shop-scroller .unity-base-slider__input,
+.shop-scroller .unity-base-slider__drag-container,
+.shop-scroller .unity-base-slider__tracker {
+    width: 13px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.shop-scroller .unity-scroller__low-button,
+.shop-scroller .unity-scroller__high-button {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgb(123, 156, 222);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.shop-scroller .unity-base-slider__tracker {
+    border-width: 0;
+    background-color: rgb(214, 222, 236);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.shop-scroller .unity-base-slider__drag-container .unity-base-slider__dragger {
+    left: 0;
+    width: 13px;
+    min-width: 0;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgb(123, 156, 222);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.shop-scroller .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.shop-scroller__cap {
+    position: absolute;
+    left: 0;
+    width: 13px;
+    height: 4px;
+}
+
+.shop-scroller__cap--top {
+    top: 0;
+}
+
+.shop-scroller__cap--bottom {
+    bottom: 0;
 }
 
 /* Tooltip das linhas (FR-11): o mesmo desenho do da barra e do inventário; o rótulo nasce no ShopBinder. */

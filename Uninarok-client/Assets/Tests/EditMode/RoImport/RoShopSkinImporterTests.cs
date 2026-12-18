@@ -73,8 +73,8 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(fields.Count(), RoShopSkinImporter.SourceFiles().Length);
             CollectionAssert.AreEquivalent(new[]
             {
-                "BuyNormal", "BuyOver", "BuyPressed", "SellNormal", "SellOver", "SellPressed",
-                "OkNormal", "OkOver", "OkPressed", "CancelNormal", "CancelOver", "CancelPressed", "ResizeHandle",
+                "ResizeHandle", "TitleLeft", "TitleMid", "TitleRight",
+                "ScrollUp", "ScrollTrack", "ScrollDown", "ThumbTop", "ThumbMid", "ThumbBottom",
             }, fields);
         }
 
@@ -90,8 +90,8 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(EditorUtility.IsDirty(skin));
             string[] fields =
             {
-                "BuyNormal", "BuyOver", "BuyPressed", "SellNormal", "SellOver", "SellPressed",
-                "OkNormal", "OkOver", "OkPressed", "CancelNormal", "CancelOver", "CancelPressed", "ResizeHandle",
+                "ResizeHandle", "TitleLeft", "TitleMid", "TitleRight",
+                "ScrollUp", "ScrollTrack", "ScrollDown", "ThumbTop", "ThumbMid", "ThumbBottom",
             };
             for (int i = 0; i < fields.Length; i++)
             {
@@ -106,15 +106,15 @@ namespace Uninarok.RoImport.Tests
         public void MissingPiece_LeavesItNull_WithOneWarning_AndTheOthersAreFilled()
         {
             string[] files = RoShopSkinImporter.SourceFiles();
-            string missing = RoShopSkinImporter.UiFolder + "btn_sell_a";
+            string missing = RoShopSkinImporter.UiFolder + "scroll0up";
             Provide(files.Where(f => f != missing).ToArray());
-            LogAssert.Expect(LogType.Warning, new Regex(@"\[ShopSkin\].*btn_sell_a"));
+            LogAssert.Expect(LogType.Warning, new Regex(@"\[ShopSkin\].*scroll0up"));
 
             var skin = RoShopSkinImporter.Run(_options, AssetPath);
 
-            Assert.IsTrue(skin.SellOver == null, "peça ausente fica nula");
-            Assert.IsTrue(skin.SellNormal != null);
-            Assert.IsTrue(skin.SellPressed != null);
+            Assert.IsTrue(skin.ScrollUp == null, "peça ausente fica nula");
+            Assert.IsTrue(skin.ScrollTrack != null);
+            Assert.IsTrue(skin.ThumbMid != null);
             Assert.IsTrue(skin.ResizeHandle != null);
         }
 

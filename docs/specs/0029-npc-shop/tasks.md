@@ -77,6 +77,9 @@
 - [x] **T4.5** [core] Implementar os gestos das linhas (plan §4.6, tabela de gestos): `ShopDragPayload` reaproveitado, `UiRoot.Drag.MakeDraggable` sem `droppedOutside`, janelas como `IUiDropTarget` que aceitam só o payload da outra lista, duplo clique, `Alt`+botão direito na venda, botão direito para a descrição, tooltip pelo `HotbarTooltip`. A vista só repassa o gesto ao binder. (FR-4, FR-5, FR-11)
   *Done when:* o projeto compila e cada gesto da tabela do §4.6 está ligado a um evento da linha, sem regra de quantidade na vista.
 
+- [x] **T4.6** [core] Ajuste visual conforme referências do cliente original (`evidence/ref-1..3.png`; plan §4.6): título azul (`titlebar_*`) e barra de rolagem (`scroll0*`) pelo `ShopSkin`, títulos `Comprar Itens`/`Comprando Itens`/`Itens para venda`/`Vendendo Itens`, linhas com preço `N Z` e quantidade no canto do ícone, rodapés cinza (`Total : N Zeny`, `Comprar`/`Vender` e `Cancelar`, alça, `Não pergunte a quantidade`), escolha com mensagem. (FR-2, FR-5, FR-7)
+  *Done when:* `ShopViewPlayTests`, `ShopSellPlayTests`, `ShopAllocationPlayTests`, `ShopFormatTests` e `ShopWindowModelTests` passam e a comparação com as referências está em `evidence/ours-*.png`.
+
 ## Phase 5: ShopBinder, cena e alocação (F5)
 
 - [x] **T5.1** [core] Implementar `ShopBinder` (plan §4.8, `DefaultExecutionOrder(973)`): cria escolha e as quatro `UiWindow` (`shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`) na primeira vez; assina `Shop.Changed` e abre/fecha por `Stage`; `UiWindowManager.Closed` de janela da loja chama `Shop.Cancel()` com guarda de reentrada; `Esc` com prioridade 9 na escolha, consumido só em `Choosing`; posições padrão em fração da tela; `LateUpdate` atualiza as listas abertas. (FR-1, FR-2, FR-9, FR-12)
