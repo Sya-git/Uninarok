@@ -152,6 +152,7 @@ namespace Uninarok.World
             Names = new UnitNames(this, client);
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
+            Shop = new OwnNpcShop(this, client, _flow);
             Chat = new OwnChat(this, client, _flow);
             Options.Changed += ApplyOptions;
             Attributes = new OwnAttributes(this, client, _flow);
@@ -171,6 +172,9 @@ namespace Uninarok.World
 
         /// <summary>A conversa com NPCs (SPEC-0028 FR-1).</summary>
         public OwnNpcDialog NpcDialog { get; }
+
+        /// <summary>A loja de NPC, comprar e vender (SPEC-0029 FR-1).</summary>
+        public OwnNpcShop Shop { get; }
 
         /// <summary>O chat do personagem próprio (SPEC-0022).</summary>
         public OwnChat Chat { get; }
@@ -462,6 +466,7 @@ namespace Uninarok.World
             if (model == null) return;
             // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
             NpcDialog.Close();
+            Shop.Close(); // SPEC-0029 FR-9: a loja não atravessa a troca de mapa
             Rooms.ClearMap(); // SPEC-0022 D15: vale também no teleporte dentro do mesmo servidor de mapa
             // SPEC-0026 D15: idem a lista de identificação; o servidor a descarta ao tirar o personagem do mapa (H12).
             Inventory.DiscardIdentify();
@@ -500,6 +505,7 @@ namespace Uninarok.World
                 _subscriptions.Clear();
                 EndMap(); // left the map server, or moves to another one
                 NpcDialog.Reset(); // D7: o script e o fechamento adiado ficaram no servidor de mapa deixado
+                Shop.Reset(); // SPEC-0029 FR-9: idem a loja
                 Rooms.Reset(); // SPEC-0022: a sala também, com ou sem mundo montado
                 // Another character or login: nothing of the old one counts. A move to another map server keeps it.
                 if (state != FlowState.ConnectingToMap)
@@ -580,6 +586,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onParameter);
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
+            Shop.Register(_subscriptions);
             Inventory.Register(_subscriptions);
             Attributes.Register(_subscriptions);
             Chat.Register(_subscriptions);
@@ -654,6 +661,7 @@ namespace Uninarok.World
                 Combat.Cancel(); // SPEC-0011 FR-8
                 SkillUse.Cancel();
                 NpcDialog.Close(); // SPEC-0028 H7: o servidor limpa o script sozinho
+                Shop.Close(); // SPEC-0029 FR-9
             }
             // SPEC-0022 D16: o 0x00D8 só chega a quem está perto. Morto e fingindo de morto continuam à vista.
             if (reason != VanishReason.Died && reason != VanishReason.FeignedDeath) Rooms.UnitGone(p.UnitId);
