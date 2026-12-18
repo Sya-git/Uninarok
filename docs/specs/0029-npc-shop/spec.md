@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0022](../0022-chat/spec.md) (mensagens), [SPEC-0028](../0028-npc-dialog/spec.md) (clique no NPC), [SPEC-0026](../0026-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
@@ -32,12 +32,12 @@ A loja é onde o jogador troca zeny por itens com um NPC. Ele escolhe comprar ou
 |---|---|---|---|---|
 | FR-1 | M | Ao falar com um comerciante aparece a escolha `Comprar`, `Vender`, `Cancelar`. Quando o servidor abre a loja direto, a lista dela aparece sem a escolha. | Clicar no vendedor de ferramentas mostra os três botões. | Pendente |
 | FR-2 | M | Comprar mostra duas janelas: os itens da loja, com ícone, nome e preço, e a lista de compra, com quantidade e total. Elas usam as imagens do cliente original. | A loja de ferramentas lista a Poção Vermelha com o preço dela. | Pendente |
-| FR-3 | M | Vender mostra duas janelas: os itens vendáveis do jogador, com quantidade e preço, e a lista de venda com total. Só aparece o que o servidor aceita comprar (favoritos ficam de fora). | Um item favorito não aparece para venda. | Pendente |
-| FR-4 | M | Arrastar ou dar duplo clique move um item entre as duas listas. Se é empilhável e há mais de 1 (ou é uma compra), uma caixa pede a quantidade. Equipamento vai de 1 em 1, sem caixa. | Levar 10 poções para a lista de compra mostra `10` e o total somado. | Pendente |
-| FR-5 | S | Na venda, uma opção dispensa a pergunta de quantidade e move a pilha inteira. `Alt`+botão direito faz o mesmo para um item. A opção é lembrada neste computador. | Com a opção ligada, arrastar 50 itens os move de uma vez. | Pendente |
+| FR-3 | M | Vender mostra duas janelas: os itens vendáveis do jogador, com quantidade e preço, e a lista de venda com total. Só aparecem itens do inventário que o servidor aceita comprar: itens equipados e favoritos ficam de fora. Não há limite de tipos de item por venda. | Um item equipado e um favorito não aparecem para venda. | Pendente |
+| FR-4 | M | Arrastar ou dar duplo clique move um item entre as duas listas. Na compra, uma caixa sempre pergunta a quantidade, de 1 a 30000 (limite do servidor); não aceita mais que isso. Equipamento vai de 1 em 1, sem caixa. Na venda, a caixa aparece conforme o FR-5. | Levar 10 poções para a lista de compra mostra `10` e o total somado; digitar 30001 vira 30000. | Pendente |
+| FR-5 | M | A janela de venda tem a opção `não perguntar a quantidade, vender tudo`. Ligada, mover um item leva a pilha inteira sem caixa. Desligada, pergunta a quantidade (itens empilháveis com mais de 1). `Alt`+botão direito move a pilha inteira de um item, com a opção ligada ou não. A opção é lembrada neste computador. | Com a opção ligada, arrastar 50 itens os move de uma vez; desligada, abre a caixa. Reabrir o jogo mantém a escolha. | Pendente |
 | FR-6 | M | Quando o preço tem desconto ou sobrepreço, mostra `preço → preço final`, e o total usa o final. | Um Mercador com Desconto vê os dois valores. | Pendente |
-| FR-7 | M | Os valores têm separador de milhar. A janela mostra o total e o zeny do jogador. A compra não aceita passar do zeny disponível. | Com 100z, não é possível pôr na lista mais do que 100z. | Pendente |
-| FR-8 | M | Confirmar envia a lista toda de uma vez e encerra a loja. Sucesso atualiza inventário e zeny. Falha (zeny, peso, espaço ou quantidade) mostra o motivo no chat, e nada muda. | Comprar acima do peso mostra a mensagem de peso no chat. | Pendente |
+| FR-7 | M | Os valores têm separador de milhar. A janela mostra o total e o zeny do jogador. A compra não aceita passar do zeny disponível nem de 30000 por linha. | Com 100z, não é possível pôr na lista mais do que 100z. | Pendente |
+| FR-8 | M | Confirmar envia a lista toda de uma vez e encerra a loja. Sucesso atualiza inventário e zeny e mostra no chat a mensagem do cliente original (`The deal has successfully completed.`, msg 54). Falha mostra o motivo no chat e nada muda: zeny insuficiente, excesso de peso, itens demais (sem espaço no inventário), quantidade acima do limite; na venda, falha genérica. | Comprar acima do peso mostra a mensagem de peso no chat; comprar com sucesso mostra a mensagem de sucesso. | Pendente |
 | FR-9 | M | `Cancelar`, o X e o `Esc` encerram a loja, sem negociar. Ela também fecha na troca de mapa e ao morrer. | Após cancelar, o jogador fala de novo com o NPC. | Pendente |
 | FR-10 | M | Com a loja aberta o personagem não anda nem ataca. | Clicar no chão não move o personagem. | Pendente |
 | FR-11 | M | Tooltip e botão direito nos itens funcionam como no inventário (SPEC-0026 FR-8 e FR-9). | Botão direito numa faca da loja abre a descrição. | Pendente |
