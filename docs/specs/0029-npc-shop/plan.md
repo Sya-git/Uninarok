@@ -1,6 +1,6 @@
 # PLAN-0029: Loja de NPC (comprar e vender)
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented (emenda FR-9 aprovada pelo dono em 2026-12-18; código pendente) | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Base: conversa e trava de ação do [PLAN-0028](../0028-npc-dialog/plan.md); inventário, quantidade, tooltip e descrição do [PLAN-0026](../0026-inventory-window/plan.md); janelas, arrasto e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md); divisão de donos em [ONDA-1.md](../ONDA-1.md) (normativo). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md) (normativo, atualizado no mesmo commit do código). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -24,7 +24,7 @@ Base para FR-1 a FR-12.
 | H5 | Pedido de compra: `0x00C8`, variável, cabeçalho de 4 bytes e itens de 6 bytes (`u16 quantidade`, `u32 itemId`). Equipamento com quantidade > 1 é reduzido a 1; para levar vários, o mesmo id vai em várias entradas. O servidor aceita o id de vista ou o do item | Hercules `clif.cpp` 12887-12921, `packets_struct.h` 3106-3119, `npc.cpp` 2282-2410. rAthena `clif.cpp` 12298 |
 | H6 | Pedido de venda: `0x00C9`, variável, cabeçalho de 4 bytes e itens de 4 bytes (`u16 índice`, `u16 quantidade`). Índice repetido ou quantidade acima da posse recusa tudo | Hercules `clif.cpp` 12944-12977, `npc.cpp` 2898-2991. rAthena `clif.cpp` 12346 |
 | H7 | Resultados: `0x00CA` (3 bytes, `u8`: 0 ok, 1 zeny, 2 peso, 3 espaço, 9 quantidade acima do limite, outros) e `0x00CB` (3 bytes, `u8`: 0 ok, 1 falha). Os dois limpam o `npc_shopid`: **a loja acaba com sucesso ou falha**, e nada é cobrado nem entregue na falha. Compra e venda não enviam mais nada além do que o cliente já trata: itens por `0x0B41` e `0x07FA`, zeny por `0x00B1` (`OwnInventory`, `OwnStatus`) | Hercules `clif.cpp` 12871-12939, `npc.cpp` 2371-2378. rAthena `clif.cpp` 12286-12341 |
-| H8 | Não existe pacote de cancelamento: sair da loja não envia nada, e o `npc_shopid` fica até a próxima escolha ou compra. O NPC de loja não prende o personagem no servidor (0028 H8) | `clif.cpp` 12851-12856 |
+| H8 | Não existe pacote de cancelamento. **rAthena:** grava `sd->npc_shopid` ao abrir a lista (`npc_buysellsel`, `npc.cpp` ~2408) e `pc_cant_act2` (`pc.hpp` ~1159) o inclui: andar, atacar e clicar em NPC são recusados (`MSI_BUSY`, `clif_parse_NpcClicked`, `clif.cpp` ~12211; no cliente chega `0x0291`) **até chegar uma lista de compra (`0x00C8`) ou de venda (`0x00C9`), mesmo vazia**, que zera o `npc_shopid` e responde `0x00CA`/`0x00CB` (`clif.cpp` ~12304-12324, ~12353-12359). **Hercules:** `pc_cant_act` (`pc.h` ~734) não inclui o `npc_shopid`; não prende. Lista vazia (lido em `npc.cpp` `npc_buylist` 2282-2410, `npc_selllist` 2898-2991, `clif.cpp` 12887-12977): zera o `npc_shopid` e sempre responde, sem entregar, cobrar nem apagar nada (`payzeny`/`getzeny` de 0); **sucesso (0)** em loja comum. Falhas possíveis: compra 2 se o personagem já está acima do peso, 3 se o NPC não está mais perto, 1 sem `npc_shopid`; venda 1 nesses mesmos casos ou com zeny no máximo. Compra não responde nada se o personagem está morto, negociando ou em venda própria (`clif.cpp` 12889). Em ambos, o resultado do cancelamento é 0 ou falha e **não deve virar mensagem** (D13) | Hercules `clif.cpp` 12851-12856, 12887-12977, `npc.cpp`; rAthena `clif.cpp`, `npc.cpp`, `pc.hpp` (linhas aprox.) |
 | H9 | Hercules e rAthena têm o mesmo formato e os mesmos IDs em 20220406. Não conferido: a lista de itens alugados do rAthena (preço 0 com `rental_item_novalue`) | ver [RATHENA](../RATHENA.md) |
 
 **Fatos do cliente original** (dados extraídos, conferidos nesta redação):
@@ -67,7 +67,7 @@ flowchart LR
 
 - O modelo (`OwnNpcShop`) guarda o estado, as ofertas e o carrinho, envia os pedidos e trava o personagem. É regra pura, testável sem cena. As vistas só desenham e repassam gestos (D1).
 - A loja aberta direto pelo servidor (FR-1, H4) é o mesmo caminho sem a etapa de escolha: a lista abre as janelas.
-- Compra e venda terminam com um resultado do servidor, de sucesso ou falha (H7): as janelas fecham nos dois casos (FR-8). Cancelar, X e `Esc` fecham sem enviar nada (H8, FR-9).
+- Compra e venda terminam com um resultado do servidor, de sucesso ou falha (H7): as janelas fecham nos dois casos (FR-8). Cancelar, X e `Esc` fecham a loja; com a lista aberta, enviam antes uma lista vazia (`0x00C8` ou `0x00C9`) para o servidor soltar o personagem (H8, D13, FR-9), e o resultado dessa resposta é descartado sem mensagem (§4.2); na escolha não enviam nada.
 
 ```mermaid
 stateDiagram-v2
@@ -77,9 +77,9 @@ stateDiagram-v2
     Closed --> Selling: 0x00C7
     Choosing --> Buying: Comprar (0x00C5, tipo 0) e 0x0B77
     Choosing --> Selling: Vender (0x00C5, tipo 1) e 0x00C7
-    Choosing --> Closed: Cancelar, X, Esc
-    Buying --> Closed: Cancelar, X, Esc
-    Selling --> Closed: Cancelar, X, Esc
+    Choosing --> Closed: Cancelar, X, Esc (nada enviado)
+    Buying --> Closed: Cancelar, X, Esc (envia 0x00C8 vazio)
+    Selling --> Closed: Cancelar, X, Esc (envia 0x00C9 vazio)
     Buying --> Waiting: Confirmar (0x00C8)
     Selling --> Waiting: Confirmar (0x00C9)
     Waiting --> Closed: 0x00CA, 0x00CB
@@ -155,6 +155,7 @@ Satisfies FR-1, FR-2, FR-3, FR-6, FR-8. Um struct e um doc por pacote (nome do H
 - Os de lista seguem o molde de `INVENTORY_LIST_NORMAL` (struct aninhado `Item`, `ItemSize` constante, `PacketFormatException` com resto que não fecha o tamanho do item). Os de pedido seguem `NPC_TEXT_ANSWER` (`WireSize` variável, `Serialize`). O pacote de pedido recebe o array já montado (o `OwnNpcShop` o aloca no envio; é raro).
 - Os IDs `0x00C5`, `0x00C7` a `0x00CB` e `0x0B77` já estão na tabela gerada `HerculesPacketTable.g.cs`; conferir os tamanhos lá (var, var, 3, 3, 7) na tarefa de pacotes, sem editar o arquivo gerado.
 - `0x0B77` só vale em 20220406 e acima (S-1).
+- **Lista vazia (emenda FR-9):** `NPC_BUY_REQUEST` e `NPC_SELL_REQUEST` já codificam `Entries.Length == 0` como só o cabeçalho de 4 bytes (`WireSize = 4`, mínimo do formato variável; bytes `C8 00 04 00` e `C9 00 04 00`); **nenhuma mudança de struct**. Os docs `NPC_BUY_REQUEST.md` e `NPC_SELL_REQUEST.md` já dizem "lista vazia é só o cabeçalho" e ganham, no mesmo commit do código, o uso dela (cancelamento, H8) em "Uso no Hercules"/"Descrição" e a conferência da leitura de `npc_buylist`/`npc_selllist` com lista vazia. Para não alocar a cada cancelamento, o `OwnNpcShop` guarda um array vazio estático por tipo.
 
 ### 4.2 `OwnNpcShop`
 
@@ -195,7 +196,7 @@ public sealed class OwnNpcShop
 
     public bool ChooseBuy();                 // 0x00C5 tipo 0; só em Choosing
     public bool ChooseSell();                // 0x00C5 tipo 1
-    public void Cancel();                    // sem envio (H8); fecha. Ignorado em Waiting
+    public void Cancel();                    // Buying/Selling: envia lista vazia (D13) e fecha; Choosing: só fecha. Ignorado em Waiting
     public bool Confirm();                   // 0x00C8 ou 0x00C9; só com carrinho não vazio; vai a Waiting
 
     public ShopMove PlanAdd(int source, bool wholeStack);   // da lista de origem para o carrinho
@@ -204,10 +205,28 @@ public sealed class OwnNpcShop
     public bool Remove(int line, int amount);
 
     internal void Register(Subscriptions subscriptions);
-    internal void Close();                   // fim da loja; não envia; solta a trava
+    internal void Close();                   // fim da loja (mapa, morte, saída); não envia; solta a trava; zera os descartes pendentes
     internal void Reset();                   // = Close
 }
 ```
+
+**Cancelamento (FR-9, H8, D13).** Estado novo: `int _discardBuy, _discardSell` (resultados `0x00CA`/`0x00CB` ainda por vir que respondem a um cancelamento).
+
+```mermaid
+sequenceDiagram
+    participant J as Jogador
+    participant C as OwnNpcShop
+    participant S as Servidor
+    J->>C: Cancelar, X ou Esc (Buying)
+    C->>S: 0x00C8 vazio (4 bytes)
+    Note over C: _discardBuy++ ; fecha e solta a trava
+    S->>C: 0x00CA (0 ou falha)
+    Note over C: _discardBuy-- ; sem Close, sem mensagem
+```
+
+- `Cancel()`: `Closed`/`Waiting` → nada. `Choosing` → só fecha (no rAthena o `npc_shopid` ainda não existe: ele nasce com a lista). `Buying`/`Selling` → se `InGame` e o `Send` do pedido vazio deu verdadeiro, incrementa `_discardBuy`/`_discardSell`; **sempre** fecha (fora de jogo ou com `Send` falso o personagem não fica preso na tela; só não há descarte).
+- **Distinção do resultado (ordem de chegada):** o servidor processa e responde na ordem dos pedidos, e cada pedido gera exatamente um resultado. Em `OnBuyResult`/`OnSellResult`: se o contador do tipo é `> 0`, decrementa e **retorna sem `Close`, sem mensagem** (não fecha uma loja reaberta no meio). Senão, segue o fluxo normal de `Result`. Isto é a exceção da regra "o resultado que chega com a loja fechada ainda escreve" (§5). Contador por tipo basta: o cancelamento de compra só é respondido por `0x00CA`, o de venda só por `0x00CB`, e um resultado real do mesmo tipo só pode vir depois do descarte (o jogador só reabre e confirma depois do cancelamento, e o servidor responde em ordem). Fila de "ids esperados" não acrescenta nada.
+- **Limite:** `Close()` (mapa, morte, saída) zera os dois contadores, porque o servidor pode nunca responder (Hercules não responde à compra de personagem morto, `clif.cpp` 12889) e a resposta de um mapa deixado não vale no seguinte. O `Close()` interno de `Cancel` e de `Result` **não** zera (separar `CloseShop()` privado do `Close()` interno).
 
 **Regras:**
 
@@ -219,7 +238,7 @@ public sealed class OwnNpcShop
 - **Venda (FR-4, FR-5):** a disponível é `Inventory.Amount - já no carrinho` (relida a cada chamada). `<= 0` → `None`. Não empilhável ou disponível 1 → `Direct` de 1. Senão, com `wholeStack` → `Direct` de toda a disponível; sem ele → `Ask` (`Max = Initial =` disponível). O binder passa `wholeStack = opção lembrada || Alt+botão direito` (D6).
 - **Devolver (D7):** `PlanRemove` segue a mesma regra sobre a linha do carrinho: 1 unidade ou não empilhável → `Direct` de 1 (equipamento sai de 1 em 1); senão `wholeStack` na venda → `Direct` de tudo; senão `Ask` (`Max = Initial =` quantidade da linha).
 - **Confirmar (FR-8):** `Confirm` só em `Buying`/`Selling` com `Cart.Count > 0`, em jogo. Compra: uma entrada por linha empilhável e **N entradas de quantidade 1** por linha não empilhável de quantidade N (H5). Venda: uma entrada por índice (H6). Envia e vai a `Waiting`; o carrinho não é revalidado contra o inventário (o servidor valida e responde; D8).
-- **Resultado:** `0x00CA`/`0x00CB` (em qualquer estágio, inclusive `Closed`): `Close()`. Resultado 0 acrescenta a msg 54 ao chat (`ChatKind.Notice`); resultado ≠ 0 acrescenta a linha de erro (`ChatKind.Error`) da tabela do §4.5 (FR-8). O inventário e o zeny mudam pelos pacotes que o servidor manda (H7); o modelo não os altera.
+- **Resultado:** `0x00CA`/`0x00CB` (em qualquer estágio, inclusive `Closed`), **exceto o que responde a um cancelamento (ver "Cancelamento")**: `Close()`. Resultado 0 acrescenta a msg 54 ao chat (`ChatKind.Notice`); resultado ≠ 0 acrescenta a linha de erro (`ChatKind.Error`) da tabela do §4.5 (FR-8). O inventário e o zeny mudam pelos pacotes que o servidor manda (H7); o modelo não os altera.
 - **Fechar:** `Close()` (fim de mapa, morte, saída do servidor de mapa, resultado, cancelar) limpa ofertas e carrinho, desliga a trava e dispara `Changed` se estava aberta.
 - `WorldSession`: criar `Shop`; `Shop.Register(_subscriptions)` no `Subscribe()` depois do `NpcDialog`; `Shop.Close()` em `EndMap()` depois da guarda de modelo nulo, junto de `NpcDialog.Close()` (troca de mapa, FR-9); `Shop.Close()` em `OnVanish` quando o próprio personagem morre (FR-9); `Shop.Reset()` no ramo que sai do servidor de mapa, junto de `NpcDialog.Reset()`. A conversa fechada pela troca de mapa e a loja seguem o mesmo critério.
 
@@ -382,7 +401,7 @@ Satisfies FR-9, FR-10 e o critério de alocação da spec §5.
 - Tudo na thread principal (o dispatcher da sessão e o UI Toolkit).
 - `OwnNpcShop` vive com a `WorldSession` (como o `OwnNpcDialog`); `Reset` só ao sair do servidor de mapa. O carrinho vive com a loja aberta e some no `Close`. Vista, modelo da janela e caches vivem com o `ShopBinder`; `OnDestroy` solta os handles de `ItemDatabase` e `ItemIconCache`.
 - Pacotes de lista e de pedido são frios (alocam arrays na decodificação e no envio). Loja aberta e parada: comparação de versões e de inteiros, 0 B por frame; textos de preço e de total só são refeitos quando o valor muda.
-- Troca de mapa e morte fecham a loja sem enviar nada (H8); o resultado de uma compra em curso (`Waiting`) que chegue depois do fechamento ainda mostra a falha no chat (§4.2).
+- Troca de mapa e morte fecham a loja sem enviar nada (o servidor de mapa deixado ou o personagem morto já não prendem; H8); o resultado de uma compra em curso (`Waiting`) que chegue depois do fechamento ainda mostra a falha no chat (§4.2). A exceção é o resultado de um cancelamento, descartado em silêncio (§4.2, D13). O envio da lista vazia é frio e raro (um array estático, sem alocar).
 
 ## 6. Test plan
 
@@ -390,18 +409,19 @@ Todos rodam sem servidor e sem dados do cliente, salvo onde indicado (cliente fa
 
 | Teste | Tipo | Cobre |
 |---|---|---|
-| `PacketDecodeTests.NpcShop` e `OutgoingTests.NpcShop` (Networking): decodificação de `0x0B77` e `0x00C7` (vazia, uma, várias, resto torto), bytes de `0x00C5`, `0x00C8`, `0x00C9`; `PacketSizeTests` dos sete | EditMode | FR-1, FR-2, FR-3, FR-6, FR-8 |
+| `PacketDecodeTests.NpcShop` e `OutgoingTests.NpcShop` (Networking): decodificação de `0x0B77` e `0x00C7` (vazia, uma, várias, resto torto), bytes de `0x00C5`, `0x00C8`, `0x00C9` (inclusive **lista vazia: 4 bytes, `WireSize = 4`, para os dois**); `PacketSizeTests` dos sete | EditMode | FR-1, FR-2, FR-3, FR-6, FR-8 |
 | `ShopCartTests`: soma por linha e total, preço final, `Room` limitado pelo zeny (100z não passa de 100z), limite 30000, venda limitada pela posse, não empilhável acumula, remover parte e remover tudo, `Clear` | EditMode | FR-4, FR-6, FR-7 |
-| `OwnNpcShopTests`: `0x00C4` abre a escolha e liga a trava; `ChooseBuy`/`ChooseSell` enviam o `0x00C5`; `0x0B77` e `0x00C7` abrem direto, sem `0x00C4`; lista nova substitui; `PlanAdd`/`PlanRemove` (empilhável em compra pergunta, equipamento direto, venda com e sem `wholeStack`, disponível 1, `None` sem zeny); `Confirm` monta os bytes (equipamento ×3 vira 3 entradas) e vai a `Waiting`; carrinho vazio não envia; fora de `InGame` não envia; resultado 0 (compra e venda) fecha e escreve a msg 54; resultados 1, 2, 3, 9 e venda 1 fecham e escrevem a linha certa (`ShopResultMessage`, inclusive 3568 e 57); lista de venda `0x00C7` com item vestido, favorito ou índice ausente do inventário fica fora de `SellOffers`; sem limite de tipos (20 linhas); compra de empilhável com room 1 pergunta; resultado com a loja `Closed` ainda escreve; `Cancel` não envia e solta a trava; `Cancel` em `Waiting` é ignorado; troca de mapa, morte e `Reset` fecham sem enviar; com a loja aberta `Talk` e andar recusados | EditMode | FR-1, FR-3, FR-4, FR-5, FR-7 a FR-10 |
+| `OwnNpcShopTests`: `0x00C4` abre a escolha e liga a trava; `ChooseBuy`/`ChooseSell` enviam o `0x00C5`; `0x0B77` e `0x00C7` abrem direto, sem `0x00C4`; lista nova substitui; `PlanAdd`/`PlanRemove` (empilhável em compra pergunta, equipamento direto, venda com e sem `wholeStack`, disponível 1, `None` sem zeny); `Confirm` monta os bytes (equipamento ×3 vira 3 entradas) e vai a `Waiting`; carrinho vazio não envia; fora de `InGame` não envia; resultado 0 (compra e venda) fecha e escreve a msg 54; resultados 1, 2, 3, 9 e venda 1 fecham e escrevem a linha certa (`ShopResultMessage`, inclusive 3568 e 57); lista de venda `0x00C7` com item vestido, favorito ou índice ausente do inventário fica fora de `SellOffers`; sem limite de tipos (20 linhas); compra de empilhável com room 1 pergunta; resultado com a loja `Closed` ainda escreve; `Cancel` em `Choosing` não envia e solta a trava; **`Cancel` em `Buying` envia `C8 00 04 00` e em `Selling` envia `C9 00 04 00`, e solta a trava (emenda FR-9); `Cancel` sem jogo (`InGame` falso) ou com `Send` falso fecha sem enviar e sem contar descarte; o `0x00CA`/`0x00CB` que responde ao cancelamento (sucesso ou falha) não escreve no chat nem fecha uma loja reaberta; cancelar, reabrir (`0x00C4`, `0x0B77`), receber o resultado do cancelamento e depois confirmar e receber o resultado real: só o real escreve e fecha; comprar depois de cancelar funciona; o descarte de compra não consome o resultado de venda e vice-versa; troca de mapa, morte e `Reset` zeram os descartes (o resultado seguinte escreve);** `Cancel` em `Waiting` é ignorado; troca de mapa, morte e `Reset` fecham sem enviar; com a loja aberta `Talk` e andar recusados | EditMode | FR-1, FR-3, FR-4, FR-5, FR-7 a FR-10 |
 | `ActionLockTests` (ampliado): `Shop` trava andar, atacar, pegar e skill, e destrava ao fechar | EditMode | FR-10 |
 | `ShopFormatTests`: milhar, `preço → final`, igual não mostra a seta | EditMode | FR-6, FR-7 |
 | `ShopWindowModelTests`: altura por janela 2..9, independente entre janelas, fora da faixa volta ao padrão, opção lembrada (persiste entre instâncias com os mesmos prefs) | EditMode | FR-5, FR-12 |
 | `UiDialogsTests` (ampliado): `Amount` com `initial` | EditMode | FR-4 |
 | `RoShopSkinImporterTests`: imagens sintéticas; peça ausente fica nula | EditMode | FR-2 |
 | `RoShopSkinImporterGrfTests`: as cinco peças existem no GRF do responsável | EditMode, **dados do cliente** | FR-1, FR-2 |
-| `ShopViewPlayTests`: a escolha mostra os três botões; compra abre duas janelas com ícone, nome e preço; duplo clique e arrasto movem; caixa de quantidade na compra (`Initial = 1`) e total somado; `preço → final`; não passa do zeny; `OK` envia; `Cancelar`, X e `Esc` fecham sem enviar; botão direito abre a descrição; alça (lista e carrinho) muda só a altura da própria janela e é lembrada por janela; a barra de rolagem só aparece com o que rolar; carrinho vazio mostra slots vazios até a altura; as linhas trazem o fundo de slot do `UiSkin` | PlayMode | FR-1, FR-2, FR-4, FR-6 a FR-9, FR-11, FR-12 |
+| `ShopViewPlayTests`: a escolha mostra os três botões; compra abre duas janelas com ícone, nome e preço; duplo clique e arrasto movem; caixa de quantidade na compra (`Initial = 1`) e total somado; `preço → final`; não passa do zeny; `OK` envia; `Cancelar`, X e `Esc` fecham (com a lista aberta, o pedido vazio sai; sem outro envio); botão direito abre a descrição; alça (lista e carrinho) muda só a altura da própria janela e é lembrada por janela; a barra de rolagem só aparece com o que rolar; carrinho vazio mostra slots vazios até a altura; as linhas trazem o fundo de slot do `UiSkin` | PlayMode | FR-1, FR-2, FR-4, FR-6 a FR-9, FR-11, FR-12 |
 | `ShopSellPlayTests`: item vestido e favorito não aparecem; venda de pilha pergunta a quantidade; a caixa `Não pergunte a quantidade` ligada move a pilha sem caixa e a escolha é lembrada; `Alt`+direito move tudo com a opção ligada ou não; equipamento de 1 em 1; digitar 30001 na compra vira 30000 | PlayMode | FR-3, FR-4, FR-5 |
 | `ShopAllocationPlayTests`: as quatro janelas abertas e paradas, 0 B por frame | PlayMode | spec §5 |
+| Manual, **rAthena local** (emenda FR-9): abrir compra e venda, fechar por Cancelar/X/`Esc`, andar e clicar em NPC logo depois sem aviso de ocupado; reabrir e comprar depois de cancelar. Sem fixtures de captura | critérios §5 | **sim (servidor)** |
 | Manual, Hercules local, build de release: vendedor de ferramentas (compra de poções e de uma arma), Mercador com Desconto, venda de parte de uma pilha, falha de peso, falha de zeny, troca de mapa e morte com a loja aberta, `callshop` direto, comparação visual com o cliente original | critérios §5 | **sim (servidor)** |
 
 ## 7. Migration and compatibility
@@ -419,6 +439,7 @@ Satisfies FR-1 a FR-12.
 | F5 | `ShopBinder`, cena `Bootstrap` (com a `main` integrada), alocação | F2 a F4 |
 | F6 | Verificação manual e visual com o responsável | F5 |
 
+- **Emenda FR-9 (trabalho já entregue que muda):** `Scripts/World/Shop/OwnNpcShop.cs` (`Cancel`, `OnBuyResult`/`OnSellResult`/`Result`, `Close`, contadores); `Tests/EditMode/World/Shop/OwnNpcShopTests.cs` (`Cancel_WithACart_SendsNothing_EmptiesItAndUnlocks` passa a esperar o pedido vazio; `EmptyList_OpensEmpty` e `OpenShop_RefusesWalkAndTalk`, que cancelam com lista aberta, conferir o envio); comentário de classe do `OwnNpcShop` ("Cancelar não envia nada"); `ShopBinder.cs` não muda (só chama `Shop.Cancel()`); `ShopViewPlayTests` (afirmação "fecham sem enviar"). Pacotes `NPC_BUY_REQUEST.cs`/`NPC_SELL_REQUEST.cs` não mudam. **Docs normativos no mesmo commit do código:** `docs/specs/0001-networking-core/Packets/Out/MapServer/NPC_BUY_REQUEST.md` e `NPC_SELL_REQUEST.md` (uso da lista vazia) e, se o texto de uso do `INDEX.md` os citar, ele também. [RATHENA](../RATHENA.md): registrar a diferença de prisão (H8) junto da linha da loja. Nenhum outro assembly, cena ou asset.
 - **0028:** a escolha `0x00C4` deixa de ser só descartada. O `OwnNpcDialog` continua a fechar a conversa (o dispatcher entrega o pacote aos dois). `0x00C5` (ONDA-1 §6, linha do `NPC_CLICK`) passa a existir.
 - **0026:** nenhum contrato muda. A loja só lê `OwnInventory` e chama `InventoryBinder.ShowDescription`/`ShowDescriptionOf`.
 - **Arquivos compartilhados** (ONDA-1 §9): `PacketIds.cs`, `INDEX.md`, `WorldSession.cs`, `ActionLock.cs`, `ChatMessageIds.cs`, `UiDialogs.cs`, cena `Bootstrap`. Só acrescentar, sem renomear.
@@ -444,7 +465,7 @@ Satisfies FR-1 a FR-12.
 | D14 | Itens vestidos e favoritos filtrados no cliente ao receber o `0x00C7` (`WornAt != 0`, `Favorite`) | Mostrar tudo o que o servidor lista: vender vestido o tira sem aviso (decisão do responsável, FR-3) |
 | D15 | Sem limite de tipos por venda (msg 304 não usada) | Impor 15 tipos como o cliente original: decisão do responsável |
 | D16 | Resultado 9 usa a 3568 (a conferir), fallback 57; venda falha usa a 57 | Inventar texto próprio: toda mensagem vem da tabela do cliente |
-| D13 | `Cancel` não envia nada | Enviar `0x0146` ou outro: não existe cancelamento de loja (H8); `0x0146` é do script |
+| D13 | **Emenda FR-9 (2026-12-18, dono; substitui "`Cancel` não envia nada").** `Cancel` em `Buying`/`Selling` envia lista vazia de compra (`0x00C8`) ou de venda (`0x00C9`) e descarta, sem fechar a loja nem escrever no chat, o `0x00CA`/`0x00CB` que a responde (contador por tipo, §4.2); em `Choosing` não envia; `Waiting` segue ignorando. Motivo: o rAthena prende o personagem até receber uma lista (H8); observado no rAthena local | Não enviar (comportamento anterior): rAthena prende. `0x0146`: é do script e não limpa o `npc_shopid`. Enviar só no rAthena: exige detectar o servidor, que o cliente não sabe; o Hercules aceita a lista vazia sem efeito (H8). Distinguir o resultado por fila de ids: sem ganho sobre o contador, pois a resposta é por tipo e em ordem |
 
 ## 9. Risks
 
@@ -471,6 +492,8 @@ Satisfies FR-1 a FR-12.
 | `0x0B77` de loja de cash, troca (barter) ou mercado | Aberto como compra comum | São outros pacotes e outros fluxos, fora de escopo; nenhum é tratado aqui |
 | Resultado da compra perdido (queda de rede) | `Waiting` para sempre | A queda de conexão passa por `Reset` (saída do servidor de mapa); sem tempo limite próprio |
 | Texto da msg 3568 para o resultado 9 não ser o esperado | Mensagem levemente diferente do cliente original em um caso raro (o cliente já trava em 30000) | Trocar a constante para 57 (§4.5) |
+| **Resposta ao cancelamento (emenda FR-9)** chega depois de a loja ser reaberta, ou o servidor responde falha em vez de sucesso (Hercules: 2 acima do peso, 3 longe do NPC, 1 sem `npc_shopid`) | Fechar a loja nova ou escrever "falha" sem o jogador ter pedido nada | Contador de descarte por tipo, ordem do servidor; descarta qualquer valor sem mensagem (§4.2). Se o servidor não responder ao cancelamento (Hercules, personagem negociando ou com venda própria; morto já zera pelo `Close`), o contador fica 1 e engole o próximo resultado real do tipo, deixando aquele pedido em `Waiting` sem fechar. Probabilidade muito baixa (a loja trava as ações); sem tempo limite, como no risco do resultado perdido. Decisão humana: aceitar ou pedir um tempo limite |
+| Cancelar com `Send` falso ou fora de `InGame` | rAthena segue prendendo o personagem | Raro (sem conexão a sessão cai e passa por `Reset`); aceito, sem retentativa |
 | Item da lista de venda cujo índice saiu do inventário | Linha sem nome | A vista pula a linha; o servidor recusa a venda se ela entrar no carrinho |
 
 ## 10. Traceability
@@ -485,7 +508,7 @@ Satisfies FR-1 a FR-12.
 | FR-6 | 1 (H2, H3), 4.1, 4.3, 4.4, 4.6, 6 |
 | FR-7 | 4.3 (`Room`), 4.4, 4.6 (zeny e total), 6 |
 | FR-8 | 1 (H5, H6, H7), 4.1, 4.2 (confirmar, resultado), 4.5, 6, 8 (D8, D10, D11, D16) |
-| FR-9 | 1 (H8), 2, 4.2 (fechar, `WorldSession`), 4.8, 5, 8 (D13) |
+| FR-9 | 1 (H8), 2, 4.1 (lista vazia), 4.2 (cancelamento, fechar, `WorldSession`), 4.8, 5, 6, 7 (emenda), 8 (D13), 9 |
 | FR-10 | 4.2 (trava), 5, 6, 8 (D3) |
 | FR-11 | 4.6 (gestos), 4.8, 6 |
 | FR-12 | 4.4, 4.6 (altura), 6, 8 (D9) |

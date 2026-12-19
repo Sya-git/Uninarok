@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Approved (emenda FR-9 aprovada pelo dono em 2026-12-18: fase 7 a executar; fases 1 a 6 seguem implementadas) |
 
 **How to use this file**
 - Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
-- Fases seguem F1 a F6 do plan §7 (Phase 1 a 6).
+- Fases seguem F1 a F6 do plan §7 (Phase 1 a 6). A Phase 7 é a emenda do FR-9 (plan §7, "Emenda FR-9"), com ids T7.x.
 - Testes test-first: o arquivo de teste é commitado com `[Ignore("pending Tn.m")]` e com stubs mínimos de assinatura para o projeto compilar; a tarefa indicada remove o `Ignore`.
 - `(owner)`: T3.3 depende do GRF do responsável e **não bloqueia** as fases seguintes (peças ausentes ficam nulas, plan §4.6 e §4.9).
 - Testes PlayMode (T5.4 a T5.6) rodam pelo Unity-MCP.
@@ -115,6 +115,17 @@
   - Evidência: EditMode ShopCartTests 13, OwnNpcShopTests 73, ShopFormatTests 5, ShopWindowModelTests 16, ShopResultMessageTests 12, UiDialogsTests 21, RoShopSkinImporterTests 4, PacketSizeTests 95, ActionLockTests 18, PacketDecodeTests 264, OutgoingTests 52, OwnNpcDialogTests 52 (dois testes da SPEC-0028 ajustados: a trava agora é da loja); PlayMode ShopViewPlayTests 14, ShopSellPlayTests 7, ShopAllocationPlayTests 1. Todos verdes.
   *Done when:* todos passam, nenhum `Ignore` de `pending` sobra nos testes desta spec, e o log não ganha warning novo.
 
+## Phase 7: Emenda FR-9, cancelamento envia lista vazia (F7)
+
+- [ ] **T7.1** [core] Escrever os testes da emenda FR-9 (plan §4.2 "Cancelamento", §6, §7 "Emenda FR-9"), sem stub: a API usada já existe. Em `OwnNpcShopTests` (EditMode): cancelar em `Buying` envia `C8 00 04 00` e solta a trava; cancelar em `Selling` envia `C9 00 04 00`; o resultado do cancelamento (`0x00CA` ou `0x00CB`, sucesso ou falha) não escreve no chat e não fecha uma loja reaberta; cancelar, reabrir, confirmar e receber o resultado real: só o real escreve e fecha; comprar depois de cancelar funciona; o descarte de compra não consome o resultado de venda e vice-versa; troca de mapa, morte e `Reset` zeram os descartes (o resultado seguinte escreve). Esses casos ficam com `[Ignore("pending T7.2")]`. Sem `Ignore` (já passam e devem seguir passando): cancelar com `InGame` falso ou `Send` recusado fecha sem enviar e não conta descarte; `Cancel` em `Choosing` não envia. Ajustar os existentes: `Cancel_WithACart_SendsNothing_EmptiesItAndUnlocks` (afirma `C8 00 04 00` com `AssertOnlySent(BuyBytes())`), `EmptyList_OpensEmpty` (o `Cancel` envia `C8 00 04 00`) e `OpenShop_RefusesWalkAndTalk` (confere `C8 00 04 00` logo após o `Cancel`, antes do andar); os três ficam com `[Ignore("pending T7.2")]`. Em `ShopViewPlayTests` (PlayMode, `Tests/PlayMode/World/UI/`), `Cancel_CloseButtonAndEscape_CloseEverythingWithoutSending`: cada cancelamento (botão, X, `Esc`) envia `C8 00 04 00`, o teste entrega em seguida o resultado do servidor (`BuyResult(0)`) e confere que nada entra no chat; `AssertClosedWithoutSending` deixa de afirmar "nada enviado". Esse teste fica com `[Ignore("pending T7.2")]`. (FR-9)
+  *Done when:* o projeto compila (EditMode e PlayMode); os testes listados aparecem como ignorados com `pending T7.2`; os que não têm `Ignore` passam; nenhum falha.
+
+- [ ] **T7.2** [core] Implementar a emenda em `OwnNpcShop` (plan §4.1 "Lista vazia", §4.2 "Cancelamento" e "Regras", §5, §8 D13): `Cancel` em `Buying`/`Selling`, em jogo e com envio aceito, envia o pedido vazio (array estático por tipo, sem alocar), incrementa `_discardBuy`/`_discardSell` e sempre fecha; `Cancel` e `OnBuyResult`/`OnSellResult` fecham pelo `CloseShop()` privado, que não zera os contadores; `Close()` e `Reset()` os zeram; em `OnBuyResult`/`OnSellResult`, com o contador do tipo acima de zero, decrementa e retorna sem fechar nem escrever no chat, senão segue `Result`. Atualizar o resumo de classe (hoje diz "Cancelar não envia nada"). Docs normativos no mesmo commit: `docs/specs/0001-networking-core/Packets/Out/MapServer/NPC_BUY_REQUEST.md` e `NPC_SELL_REQUEST.md` (uso da lista vazia para cancelar, H8, e a conferência da leitura de `npc_buylist`/`npc_selllist` com lista vazia) e `docs/specs/RATHENA.md` (na linha da loja: rAthena prende o personagem até chegar uma lista, Hercules não). `INDEX.md` só muda se o texto de uso dele citar esses dois pacotes. Os structs de pacote e `HerculesPacketTable.g.cs` não mudam. Remover os `Ignore` de T7.1. (FR-9)
+  *Done when:* `OwnNpcShopTests` passa por completo, sem `Ignore`; `ShopViewPlayTests.Cancel_CloseButtonAndEscape_CloseEverythingWithoutSending` passa (PlayMode, só esse teste); os dois docs de pacote mostram o cancelamento com `C8 00 04 00` e `C9 00 04 00`; `RATHENA.md` registra a diferença de prisão; o diff não toca nos structs de pacote nem em `HerculesPacketTable.g.cs`.
+
+- [ ] **T7.3** [quick] Rodar só as classes afetadas pela emenda: EditMode `OwnNpcShopTests` e PlayMode `ShopViewPlayTests` (pelo Unity-MCP); conferir `Logs/Editor.log` sem warning novo. (FR-9)
+  *Done when:* as duas classes passam por completo, nenhum `Ignore` de `pending T7.` sobra nelas, e o log não ganha warning novo.
+
 ---
 
 ## Acceptance by the owner (not tasks)
@@ -124,3 +135,4 @@
 - Texto da falha de quantidade acima do limite (msg 3568, plan §4.5): se não for o esperado, trocar para 57.
 - Itens vestidos e favoritos somem da lista de venda.
 - Comportamento das listas, quantidade e altura conferido no jogo (spec §6).
+- FR-9 (emenda): rAthena local, abrir compra e venda, fechar por Cancelar, X e `Esc`, depois andar e clicar em NPC sem aviso de ocupado, reabrir e comprar. Hercules local: o cancelamento não mostra falha no chat e o NPC volta a falar. Observação conforme a spec (FR-9); sem fixtures de captura.
