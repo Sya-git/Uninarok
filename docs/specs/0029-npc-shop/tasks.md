@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing (emenda FR-9 aprovada pelo dono em 2026-12-18: fase 7 em execução; fases 1 a 6 seguem implementadas) |
+| **Status** | Implemented |
 
 **How to use this file**
 - Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
