@@ -263,7 +263,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _shop.Cart.Count);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void EmptyList_OpensEmpty()
         {
             BuyList();
@@ -742,7 +742,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Cancel_WithACart_SendsNothing_EmptiesItAndUnlocks()
         {
             OpenBuy();
@@ -781,7 +781,7 @@ namespace Uninarok.World.Tests
 
         // ---- emenda FR-9: cancelar envia a lista vazia e descarta o resultado da resposta (PLAN-0029 4.2, D13; T7.1) ----
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Cancel_Buying_SendsTheEmptyBuyList_AndUnlocks()
         {
             OpenBuy();
@@ -790,7 +790,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Cancel_Selling_SendsTheEmptySellList_AndUnlocks()
         {
             OpenSell();
@@ -803,7 +803,6 @@ namespace Uninarok.World.Tests
         [TestCase(false, (byte)2)]
         [TestCase(true, (byte)0)]
         [TestCase(true, (byte)1)]
-        [Ignore("pending T7.2")]
         public void CancelResult_WritesNothing_AndDoesNotCloseAReopenedShop(bool selling, byte result)
         {
             Open(selling);
@@ -815,7 +814,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Own.Locked);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void CancelReopenConfirm_OnlyTheRealResultWritesAndCloses()
         {
             OpenBuy();
@@ -830,7 +829,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void CancelReopenViaTheChoice_ThenSellAndConfirm_OnlyTheRealResultWrites()
         {
             OpenSell();
@@ -847,7 +846,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "Error:m57" }, Lines);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void BuyAfterCancel_Works()
         {
             OpenBuy();
@@ -861,7 +860,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(ShopStage.Waiting, _shop.Stage);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void BuyDiscard_DoesNotConsumeASellResult()
         {
             OpenBuy();
@@ -872,7 +871,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, Lines.Length);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void SellDiscard_DoesNotConsumeABuyResult()
         {
             OpenSell();
@@ -883,7 +882,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, Lines.Length);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void MapChange_ZeroesTheDiscards()
         {
             OpenBuy();
@@ -897,7 +896,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines, "o resultado seguinte escreve");
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void OwnDeath_ZeroesTheDiscards()
         {
             OpenBuy();
@@ -909,7 +908,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Reset_ZeroesTheDiscards()
         {
             OpenBuy();
@@ -1017,7 +1016,7 @@ namespace Uninarok.World.Tests
 
         // ---- trava (FR-10) ----
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void OpenShop_RefusesWalkAndTalk()
         {
             OpenBuy();

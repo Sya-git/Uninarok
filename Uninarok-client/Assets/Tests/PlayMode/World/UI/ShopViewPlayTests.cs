@@ -504,7 +504,7 @@ namespace Uninarok.World.PlayTests
         // ---- FR-9: Cancelar, X e Esc ----
 
         // Emenda FR-9 (T7.1): cada cancelamento envia a lista vazia (C8 00 04 00); o resultado da resposta não escreve no chat.
-        [UnityTest, Ignore("pending T7.2")]
+        [UnityTest]
         public IEnumerator Cancel_CloseButtonAndEscape_CloseEverythingWithoutSending()
         {
             StartBinder();

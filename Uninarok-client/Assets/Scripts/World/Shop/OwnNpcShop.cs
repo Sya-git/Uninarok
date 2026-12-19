@@ -13,8 +13,9 @@ namespace Uninarok.World
     /// <summary>
     /// A loja de NPC (<c>WorldSession.Shop</c>; SPEC-0029; PLAN-0029 4.2): guarda o estágio, as ofertas e o carrinho, envia a
     /// escolha e o pedido e trava o personagem enquanto está aberta. Os pedidos só saem em jogo (antes do <c>MAP_LOADED</c> o
-    /// servidor os ignora, H4). Cancelar não envia nada (H8, D13). O resultado (<c>0x00CA</c>/<c>0x00CB</c>) sempre fecha e
-    /// escreve no chat, mesmo com a loja já fechada (H7, D10, D11). Thread principal.
+    /// servidor os ignora, H4). Cancelar com a lista aberta envia o pedido vazio (<c>0x00C8</c>/<c>0x00C9</c>) para o servidor
+    /// soltar o personagem e descarta o resultado dessa resposta (FR-9, H8, D13). Os demais resultados (<c>0x00CA</c>/<c>0x00CB</c>)
+    /// sempre fecham e escrevem no chat, mesmo com a loja já fechada (H7, D10, D11). Thread principal.
     /// </summary>
     public sealed class OwnNpcShop
     {
@@ -34,6 +35,13 @@ namespace Uninarok.World
         // A lista aberta é de venda (vale também em Waiting).
         bool _sellMode;
         int _version;
+        // Resultados 0x00CA/0x00CB ainda por vir que respondem a um cancelamento (D13).
+        int _discardBuy;
+        int _discardSell;
+
+        // Pedidos vazios do cancelamento: um array estático por tipo, sem alocar a cada envio.
+        static readonly NPC_BUY_REQUEST.Entry[] EmptyBuy = new NPC_BUY_REQUEST.Entry[0];
+        static readonly NPC_SELL_REQUEST.Entry[] EmptySell = new NPC_SELL_REQUEST.Entry[0];
 
         internal OwnNpcShop(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -67,11 +75,23 @@ namespace Uninarok.World
 
         public bool ChooseSell() => Choose(NPC_SHOP_CHOICE.Sell);
 
-        /// <summary>Fecha sem enviar nada (FR-9, H8). Ignorado em <see cref="ShopStage.Waiting"/>: o resultado é que fecha.</summary>
+        /// <summary>
+        /// Fecha a loja (FR-9, H8, D13). Com a lista aberta (compra ou venda) e em jogo, envia antes o pedido vazio para o
+        /// servidor soltar o personagem e passa a descartar o resultado dessa resposta; na escolha só fecha.
+        /// Ignorado em <see cref="ShopStage.Waiting"/>: o resultado é que fecha.
+        /// </summary>
         public void Cancel()
         {
             if (Stage == ShopStage.Closed || Stage == ShopStage.Waiting) return;
-            Close();
+            if (Stage == ShopStage.Buying)
+            {
+                if (InGame && _client.Send(new NPC_BUY_REQUEST(EmptyBuy))) _discardBuy++;
+            }
+            else if (Stage == ShopStage.Selling)
+            {
+                if (InGame && _client.Send(new NPC_SELL_REQUEST(EmptySell))) _discardSell++;
+            }
+            CloseShop();
         }
 
         /// <summary>Envia o carrinho (FR-8). Só com lista aberta, carrinho não vazio e em jogo; não revalida o carrinho (D8).</summary>
@@ -138,8 +158,19 @@ namespace Uninarok.World
             subscriptions.Add(_onSellResult);
         }
 
-        /// <summary>Fim da loja: limpa ofertas e carrinho, solta a trava e não envia nada. <c>Changed</c> só se estava aberta.</summary>
+        /// <summary>
+        /// Fim da loja por fora (mapa, morte, saída do servidor): limpa ofertas e carrinho, solta a trava, zera os descartes
+        /// pendentes (o servidor pode nunca responder) e não envia nada. <c>Changed</c> só se estava aberta.
+        /// </summary>
         internal void Close()
+        {
+            _discardBuy = 0;
+            _discardSell = 0;
+            CloseShop();
+        }
+
+        // Fecha sem mexer nos descartes (Cancel e Result).
+        void CloseShop()
         {
             bool wasOpen = IsOpen;
             Stage = ShopStage.Closed;
@@ -191,14 +222,23 @@ namespace Uninarok.World
             Opened();
         }
 
-        void OnBuyResult(in NPC_BUY_RESULT p) => Result(false, p.Result);
+        void OnBuyResult(in NPC_BUY_RESULT p)
+        {
+            // Resposta de um cancelamento: descarta sem fechar a loja (talvez reaberta) nem escrever (D13).
+            if (_discardBuy > 0) { _discardBuy--; return; }
+            Result(false, p.Result);
+        }
 
-        void OnSellResult(in NPC_SELL_RESULT p) => Result(true, p.Result);
+        void OnSellResult(in NPC_SELL_RESULT p)
+        {
+            if (_discardSell > 0) { _discardSell--; return; }
+            Result(true, p.Result);
+        }
 
         // Em qualquer estágio, inclusive fechada (H7, D10): fecha e escreve o motivo.
         void Result(bool selling, byte result)
         {
-            Close();
+            CloseShop();
             var kind = result == 0 ? Chat.ChatKind.Notice : Chat.ChatKind.Error;
             _session.Chat.AddSystemLine(kind, _session.Chat.TableText(ShopResultMessage.Id(selling, result)));
         }

@@ -13,6 +13,8 @@
 
 **Uso no Hercules:** Tratado por `clif_parse_NpcBuyListSend`; equipamento com quantidade maior que 1 é reduzido a 1 (SPEC-0029 H5).
 
+**Cancelamento (SPEC-0029 FR-9, H8):** o cliente também envia a **lista vazia** (`C8 00 04 00`) ao cancelar, fechar pelo X ou apertar `Esc` com a lista de compra aberta. No Hercules, `npc_buylist` com lista vazia zera o `npc_shopid` e sempre responde com `0x00CA`, sem entregar, cobrar nem apagar nada: resultado 0 em loja comum; falhas: 2 (acima do peso), 3 e 1 (NPC longe) e 1 (sem `npc_shopid`); não responde se o personagem está morto, negociando ou com venda própria (`clif.cpp`, `clif_parse_NpcBuyListSend`). No rAthena o personagem fica preso (`npc_shopid` gravado ao abrir a lista) até chegar uma lista de compra ou venda, mesmo vazia; a lista de compra vazia vira `PURCHASE_FAIL_COUNT`. O cliente descarta essa resposta sem mensagem (PLAN-0029 D13).
+
 **Descrição:** Pedido de compra: itens e quantidades do carrinho.
 
 | Campo | Tipo no fio | Tamanho | Descrição |

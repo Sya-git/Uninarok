@@ -58,7 +58,8 @@ Impacto: **nenhum**, **config** (ajustar o rAthena) ou **cliente** (mudar o clie
 | 0024 | Espera de 10 s para sair após lutar | 10 s | Igual | nenhum |
 | 0025, 0026 | Limite de "pesado" enviado pelo servidor (local 50%) | 50% | **70%** (renewal) | config |
 | 0026 | 100 espaços + 100 de expansão; identificar com um clique `0x0A35` | Assumido | Igual | nenhum |
-| 0027 a 0029 | Equipamento, diálogo, loja | — | Sem diferenças conhecidas (loja conferida só por leitura: mesmos IDs e formatos; pacotes de equipamento e diálogo não conferidos) | nenhum |
+| 0027, 0028 | Equipamento, diálogo | — | Sem diferenças conhecidas (pacotes de equipamento e diálogo não conferidos) | nenhum |
+| 0029 | Loja de NPC: cancelar envia lista vazia (`0x00C8`/`0x00C9`) | Não prende o personagem (`pc_cant_act` não inclui `npc_shopid`); lista vazia só recebe resposta de falha | Mesmos IDs e formatos, mas **prende** o personagem (sem andar, atacar ou clicar em NPC, com aviso de ocupado) desde que a lista abre (`npc_shopid`, `pc_cant_act2`) até chegar uma lista de compra ou venda, mesmo vazia (lista de compra vazia vira `PURCHASE_FAIL_COUNT`) | nenhum: o cliente envia a lista vazia ao cancelar nos dois servidores |
 | 0030 | 600 itens; ordenação do servidor desligada; `@storage` fora do grupo comum | Assumido | Igual. Há também armazéns premium e expansão VIP | nenhum (usar o nome e o limite recebidos) |
 | 0030 | Usar item com o armazém aberto é recusado | Assumido | não conferido | — |
 | 0031 | Grupo 12, amigos 40, divisão igual até 15 níveis | Assumido | Igual | nenhum |
