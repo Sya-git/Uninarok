@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented (FR-9 emendado e aprovado pelo dono em 2026-12-18; código pendente) |
+| **Status** | Implementing (emenda FR-9 aprovada pelo dono em 2026-12-18; código pendente) |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0022](../0022-chat/spec.md) (mensagens), [SPEC-0028](../0028-npc-dialog/spec.md) (clique no NPC), [SPEC-0026](../0026-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |

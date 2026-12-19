@@ -503,7 +503,8 @@ namespace Uninarok.World.PlayTests
 
         // ---- FR-9: Cancelar, X e Esc ----
 
-        [UnityTest]
+        // Emenda FR-9 (T7.1): cada cancelamento envia a lista vazia (C8 00 04 00); o resultado da resposta não escreve no chat.
+        [UnityTest, Ignore("pending T7.2")]
         public IEnumerator Cancel_CloseButtonAndEscape_CloseEverythingWithoutSending()
         {
             StartBinder();
@@ -527,12 +528,18 @@ namespace Uninarok.World.PlayTests
             AssertClosedWithoutSending();
         }
 
+        // Fechada, com só a lista vazia de compra enviada; o resultado do servidor que responde a ela não escreve no chat.
         void AssertClosedWithoutSending()
         {
             Assert.AreEqual(ShopStage.Closed, _session.Shop.Stage);
             Assert.IsFalse(_shopBinder.BuyList.Window.IsOpen, "lista fechada");
             Assert.IsFalse(_shopBinder.BuyDeal.Window.IsOpen, "carrinho fechado");
-            AssertNothingSent();
+            Assert.AreEqual(1, _client.Sent.Count, "só a lista vazia");
+            CollectionAssert.AreEqual(new byte[] { 0xC8, 0x00, 0x04, 0x00 }, _client.Sent[0].Bytes);
+            _client.ClearRecords();
+            BuyResult(0);
+            foreach (var tab in _session.Chat.Log.Tabs) Assert.AreEqual(0, tab.Lines.Count, "o resultado do cancelamento não escreve");
+            Assert.AreEqual(ShopStage.Closed, _session.Shop.Stage);
         }
 
         // ---- FR-11: botão direito abre a descrição ----

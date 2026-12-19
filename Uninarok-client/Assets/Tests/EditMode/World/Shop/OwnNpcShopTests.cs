@@ -263,7 +263,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _shop.Cart.Count);
         }
 
-        [Test]
+        [Test, Ignore("pending T7.2")]
         public void EmptyList_OpensEmpty()
         {
             BuyList();
@@ -271,6 +271,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _shop.Offers.Count);
             Assert.IsFalse(_shop.Confirm());
             _shop.Cancel();
+            AssertOnlySent(BuyBytes()); // FR-9: cancelar com a lista aberta envia a lista vazia (C8 00 04 00)
             AssertClosed();
         }
 
@@ -741,7 +742,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test]
+        [Test, Ignore("pending T7.2")]
         public void Cancel_WithACart_SendsNothing_EmptiesItAndUnlocks()
         {
             OpenBuy();
@@ -749,7 +750,7 @@ namespace Uninarok.World.Tests
             int changes = 0;
             _shop.Changed += () => changes++;
             _shop.Cancel();
-            Assert.AreEqual(0, SentCount);
+            AssertOnlySent(BuyBytes()); // FR-9: só a lista vazia (C8 00 04 00), nunca o carrinho
             AssertClosed();
             Assert.Greater(changes, 0);
             CollectionAssert.IsEmpty(Lines, "cancelar não escreve no chat");
@@ -776,6 +777,184 @@ namespace Uninarok.World.Tests
             _shop.Cancel();
             Assert.AreEqual(0, changes);
             AssertClosed();
+        }
+
+        // ---- emenda FR-9: cancelar envia a lista vazia e descarta o resultado da resposta (PLAN-0029 4.2, D13; T7.1) ----
+
+        [Test, Ignore("pending T7.2")]
+        public void Cancel_Buying_SendsTheEmptyBuyList_AndUnlocks()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            AssertOnlySent("C8000400");
+            AssertClosed();
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void Cancel_Selling_SendsTheEmptySellList_AndUnlocks()
+        {
+            OpenSell();
+            _shop.Cancel();
+            AssertOnlySent("C9000400");
+            AssertClosed();
+        }
+
+        [TestCase(false, (byte)0)]
+        [TestCase(false, (byte)2)]
+        [TestCase(true, (byte)0)]
+        [TestCase(true, (byte)1)]
+        [Ignore("pending T7.2")]
+        public void CancelResult_WritesNothing_AndDoesNotCloseAReopenedShop(bool selling, byte result)
+        {
+            Open(selling);
+            _shop.Cancel();
+            Open(selling); // reaberta antes de a resposta do cancelamento chegar
+            Result(selling, result);
+            CollectionAssert.IsEmpty(Lines, "o resultado do cancelamento não escreve");
+            Assert.AreEqual(selling ? ShopStage.Selling : ShopStage.Buying, _shop.Stage, "nem fecha a loja reaberta");
+            Assert.IsTrue(Own.Locked);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void CancelReopenConfirm_OnlyTheRealResultWritesAndCloses()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            OpenBuy();
+            BuyResult(0); // o do cancelamento
+            Assert.AreEqual(ShopStage.Buying, _shop.Stage);
+            _shop.Add(0, 1);
+            Assert.IsTrue(_shop.Confirm());
+            BuyResult(0); // o da compra
+            AssertClosed();
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void CancelReopenViaTheChoice_ThenSellAndConfirm_OnlyTheRealResultWrites()
+        {
+            OpenSell();
+            _shop.Cancel();
+            Select();
+            Assert.AreEqual(ShopStage.Choosing, _shop.Stage);
+            OpenSell();
+            SellResult(0); // o do cancelamento
+            Assert.AreEqual(ShopStage.Selling, _shop.Stage);
+            _shop.Add(0, 1);
+            Assert.IsTrue(_shop.Confirm());
+            SellResult(5);
+            AssertClosed();
+            CollectionAssert.AreEqual(new[] { "Error:m57" }, Lines);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void BuyAfterCancel_Works()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            BuyResult(0);
+            _rig.Client.ClearRecords();
+            OpenBuy();
+            _shop.Add(0, 2);
+            Assert.IsTrue(_shop.Confirm());
+            AssertOnlySent(BuyBytes((2, Potion)));
+            Assert.AreEqual(ShopStage.Waiting, _shop.Stage);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void BuyDiscard_DoesNotConsumeASellResult()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            SellResult(0); // de outra venda: escreve
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
+            BuyResult(0); // o do cancelamento da compra: descartado
+            Assert.AreEqual(1, Lines.Length);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void SellDiscard_DoesNotConsumeABuyResult()
+        {
+            OpenSell();
+            _shop.Cancel();
+            BuyResult(2);
+            CollectionAssert.AreEqual(new[] { "Error:m56" }, Lines);
+            SellResult(0);
+            Assert.AreEqual(1, Lines.Length);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void MapChange_ZeroesTheDiscards()
+        {
+            OpenBuy();
+            OpenSell();
+            _shop.Cancel();
+            _rig.Client.Deliver(new MAP_CHANGE(new byte[20]));
+            _rig.Session.BeginMap(_rig.Grid);
+            _rig.Flow.MapLoaded();
+            if (!_wired) _shop.Close();
+            SellResult(0);
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines, "o resultado seguinte escreve");
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void OwnDeath_ZeroesTheDiscards()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            OpenBuy();
+            Die(OwnId);
+            if (!_wired) _shop.Close();
+            BuyResult(0);
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
+        }
+
+        [Test, Ignore("pending T7.2")]
+        public void Reset_ZeroesTheDiscards()
+        {
+            OpenBuy();
+            _shop.Cancel();
+            _shop.Reset();
+            BuyResult(0);
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines);
+        }
+
+        // Sem Ignore: já valem hoje (nada é enviado nem descartado) e devem seguir valendo depois da T7.2.
+
+        [Test]
+        public void Cancel_NotInGame_ClosesWithoutSending_AndCountsNoDiscard()
+        {
+            _rig.Client.Deliver(new MAP_CHANGE(new byte[20]));
+            _rig.Client.ClearRecords();
+            OpenBuy();
+            _shop.Cancel();
+            Assert.AreEqual(0, SentCount);
+            AssertClosed();
+            BuyResult(0);
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines, "sem descarte, o resultado seguinte escreve");
+        }
+
+        [Test]
+        public void Cancel_SendRefused_ClosesWithoutSending_AndCountsNoDiscard()
+        {
+            OpenBuy();
+            _rig.Client.AcceptSends = false;
+            _shop.Cancel();
+            AssertClosed();
+            _rig.Client.AcceptSends = true;
+            Assert.AreEqual(0, SentCount);
+            BuyResult(0);
+            CollectionAssert.AreEqual(new[] { "Notice:m54" }, Lines, "sem descarte, o resultado seguinte escreve");
+        }
+
+        void Open(bool selling)
+        {
+            if (selling) OpenSell(); else OpenBuy();
+        }
+
+        void Result(bool selling, byte result)
+        {
+            if (selling) SellResult(result); else BuyResult(result);
         }
 
         [Test]
@@ -838,7 +1017,7 @@ namespace Uninarok.World.Tests
 
         // ---- trava (FR-10) ----
 
-        [Test]
+        [Test, Ignore("pending T7.2")]
         public void OpenShop_RefusesWalkAndTalk()
         {
             OpenBuy();
@@ -847,6 +1026,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
 
             _shop.Cancel();
+            AssertOnlySent(BuyBytes()); // FR-9: o cancelamento envia a lista vazia, antes do andar
             Assert.AreEqual(WalkRequestResult.Sent, Own.RequestWalk(155, 200));
         }
 
