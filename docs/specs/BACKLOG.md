@@ -200,7 +200,6 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0009 FR-12, Exibição de Unidades e Câmera; FR emendado, sem código) Panning da câmera com `Shift` + roda do mouse.
 - (SPEC-0006 FR-15, Cena do mapa RSW) Falta cobrir a unidade dentro da água (parte de baixo sob a linha da água); precisa de confirmação no cliente original.
 - (SPEC-0006 FR-14) Água guardada no GND (RSW 2.6 e 2.7, 45 mapas com zonas, até 10×9 planos) ainda não é desenhada; `evidence/water-survey.md`.
-- (SPEC-0006 FR-31) Medir no Profiler a água parada (zero alocação) e o custo de GPU em iz_dun02 e izlude; `izlude.gnd` da pasta do projeto difere do GRF (13.839 contra 13.775 quads).
 - (SPEC-0010 World Session e SPEC-0009 FR-2) NPCs invisíveis no centro de Prontera: verificar se são NPCs de job id oculto (deveriam sumir) ou NPCs com sprite não resolvido.
 - (SPEC-0015 Skills, SPEC-0012 Effects) Revisão visual de skills, por exemplo as lanças de gelo (Cold Bolt / Frost Diver / Storm Gust conforme o caso): comparar GIFs de referência com o render.
 - (SPEC-0011 FR-4, Combate) A animação de ataque básico parece rápida demais: conferir o esticamento ao tempo de movimento do atacante (`amotion`/ASPD).
@@ -218,3 +217,4 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0031, T18.10) `UiWindowPlayTests` (3 a 5 de 9) e `UiSkinPlayTests` (2 de 2) falham quando o clique do mouse virtual não chega (Editor sem foco; o número de falhas varia entre rodadas); passaram 9/9 e 2/2 na T18.8. Confirmar com o Editor em primeiro plano antes do merge.
 - (SPEC-0028 FR-13) `Uninarok-client/Assets/Scripts/World/OwnCharacter.cs:167`: a contagem de NPCs ignora só `FakeNpc` e `HiddenWarp`, não os camuflados; não conferido se alguma regra depende dessa contagem.
 - (SPEC-0028 FR-13) Ao criar o minimapa (SPEC-0033) ou a seleção por tab, esses caminhos também devem usar `EntityLookMapping.IsHidden`; hoje só picker, cursor e nome o usam.
+- (SPEC-0006 FR-31) Medir a água parada em iz_dun02 (31.044 cubos) quando o mapa for convertido; `izlude.gnd` da pasta do projeto difere do GRF (13.839 contra 13.775 quads).
