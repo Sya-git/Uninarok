@@ -21,4 +21,4 @@ A água parada não adiciona alocação por quadro: a mediana é idêntica com e
 ## Limitações
 - GPU: o "GPU Frame Time" do editor devolve poucas amostras válidas (6 a 13 de 120 quadros), então os ms são indicativos, não comparáveis com rigor; em prt_fild08 a diferença (8,6 contra 1,0 ms) vem de poucas amostras. Sem orçamento na spec; só registro.
 - "Main Thread" ficou preso a ~16,6 ms (o editor limita o quadro), então não diz nada sobre custo de CPU.
-- Os quads acima são os da malha de água (não os 13.839/477/2.504 do GND). Mapa maior que izlude, iz_dun02 (31.044 cubos), não foi medido: não está convertido.
+- Os quads acima são os da malha de água, os mesmos 13.839, 477 e 2.504 da conversão (índices ÷ 6). Mapa maior que izlude, iz_dun02 (31.044 cubos), não foi medido: não está convertido.
