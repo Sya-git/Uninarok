@@ -155,8 +155,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(mesh.Triangles.All(i => i >= 0 && i < mesh.Positions.Length));
         }
 
-        // TASKS-0006 T12.2 (FR-33, FR-14, PLAN-0006 4.11, D27): a malha por plano. Ignorados até a T12.6.
-        const string Pending = "pending T12.6";
+        // TASKS-0006 T12.2 (FR-33, FR-14, PLAN-0006 4.11, D27): a malha por plano.
 
         static MapWaterZone Zone(float level, int type = 10, float waveHeight = 0.1f) =>
             new MapWaterZone { Level = level, Type = type, WaveHeight = waveHeight, WaveSpeed = 1f, WavePitch = 50f, AnimPeriod = 3 };
@@ -178,7 +177,7 @@ namespace Uninarok.RoImport.Tests.Water
             return (gnd, Grid(gnd, 2, 1, Zone(-2f), Zone(-0.7f, typeOfSecond)));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TwoPlanes_EveryCubeIsInOnePlane_WithNoDuplicateQuad()
         {
             var (gnd, settings) = TwoPlanes();
@@ -197,7 +196,7 @@ namespace Uninarok.RoImport.Tests.Water
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TwoPlanes_EveryQuadIsAtTheHeightOfItsOwnPlane_AndNothingCrossesTheBorder()
         {
             var (gnd, settings) = TwoPlanes();
@@ -218,7 +217,7 @@ namespace Uninarok.RoImport.Tests.Water
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TwoPlanes_ShareVerticesOnlyInsideTheirOwnPlane()
         {
             var (gnd, settings) = TwoPlanes();
@@ -231,7 +230,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(mesh.Triangles.All(i => i >= 0 && i < mesh.Positions.Length));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheCubeRule_UsesTheLevelOfTheCubesOwnPlane()
         {
             // Terreno na altura 10 (y = -1): abaixo do plano de nível -0,7, mas acima do de nível -2 (menos a onda 0,1).
@@ -244,7 +243,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(mesh.Positions.All(p => Mathf.Abs(p.y + 0.7f) < Eps));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PlanesWithDifferentMaterialKeys_GetOneGroupEach_WithTheirKey()
         {
             var (gnd, settings) = TwoPlanes(typeOfSecond: 11);
@@ -258,7 +257,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(4, set.Groups[1].Mesh.QuadCount);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ASinglePlane_GivesOneGroupEqualToBuild()
         {
             var gnd = GndTestMaps.Build(3, 3, (c, r, dx, dz) => c == 1 ? -10f : 5f);
@@ -275,7 +274,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(expected.QuadCount, mesh.QuadCount);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void NoQualifyingCube_GivesAnEmptySet()
         {
             var gnd = GndTestMaps.Build(4, 2, (c, r, dx, dz) => -50f);
