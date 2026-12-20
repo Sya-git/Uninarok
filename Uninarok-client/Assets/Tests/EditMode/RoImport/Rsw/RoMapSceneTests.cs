@@ -95,6 +95,74 @@ namespace Uninarok.RoImport.Tests.Rsw
             Assert.IsFalse(AssetDatabase.LoadAssetAtPath<GameObject>(RoOutputPaths.WaterPrefab(_bed.Roots, "sample")));
         }
 
+        // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11, D27): a água por plano. Ignorados até a T12.8. O terreno de teste fica em 0
+        // (y = 0); os níveis negativos do Ragnarok ficam acima dele, então todo cubo está sob a água.
+        const string PendingWater = "pending T12.8";
+
+        static RoRsw Rsw26()
+        {
+            var rsw = RoMapTestBed.Sample();
+            rsw.VersionMajor = 2;
+            rsw.VersionMinor = 6;
+            rsw.Water = new RoRswWater(0f, 0, 0f, 0f, 0f, 0);   // o RSW 2.6 não tem água
+            return rsw;
+        }
+
+        static string[] ChildNames(Transform t) => Enumerable.Range(0, t.childCount).Select(i => t.GetChild(i).name).ToArray();
+
+        [Test, Ignore(PendingWater)]
+        public void AGridMap_HasWater_WithOneChildPerMaterialGroup_FR33()
+        {
+            _bed.WriteSources(Rsw26(), RswTestFiles.GndWithWater(RoMapTestBed.Width, RoMapTestBed.Height, 2, 1, new[]
+            {
+                new RoGndWaterZone(-20f, 0, 1f, 2f, 50f, 3),
+                new RoGndWaterZone(-30f, 1, 1f, 2f, 50f, 3),
+            }));
+            _bed.WriteWaterFrames(0);
+            _bed.WriteWaterFrames(1);
+
+            var root = ConvertAndOpen();
+
+            var water = root.transform.Find(RoMapNames.Water);
+            Assert.IsNotNull(water);
+            Assert.AreEqual(water.GetSiblingIndex(), root.transform.Find("Sun").GetSiblingIndex() - 1);
+            CollectionAssert.AreEqual(new[] { "Water_0", "Water_1" }, ChildNames(water));
+            Assert.IsNull(water.GetComponent<Renderer>(), "the root of the water prefab is empty");
+            foreach (Transform child in water) Assert.IsNotNull(child.GetComponent<MeshRenderer>(), child.name);
+        }
+
+        [Test, Ignore(PendingWater)]
+        public void ASinglePlaneGndMap_HasWater_WithOneChild_FR33()
+        {
+            _bed.WriteSources(Rsw26(), RswTestFiles.GndWithWater(RoMapTestBed.Width, RoMapTestBed.Height, 1, 1,
+                new[] { new RoGndWaterZone(-20f, 0, 1f, 2f, 50f, 3) }));
+            _bed.WriteWaterFrames(0);
+
+            var root = ConvertAndOpen();
+
+            CollectionAssert.AreEqual(new[] { "Water_0" }, ChildNames(root.transform.Find(RoMapNames.Water)));
+        }
+
+        [Test, Ignore(PendingWater)]
+        public void ARsw26MapWithoutZones_HasNoWater_AndWarnsOnce_FR33()
+        {
+            _bed.WriteSources(Rsw26());   // o GND de teste é 1.7, sem bloco de água
+
+            var root = ConvertAndOpen();
+
+            Assert.IsNull(root.transform.Find(RoMapNames.Water));
+            Assert.AreEqual(1, _bed.LastReport.Issues.Count(i => i.Code == RoIssueCode.WaterSourceMissing));
+        }
+
+        // TASKS-0006 T12.2 (FR-34, PLAN-0006 4.12): a cena do mapa não tem céu, o fundo vem da câmera. Ignorado até a T12.9.
+        [Test, Ignore("pending T12.9")]
+        public void TheScene_HasNoSkybox_FR34()
+        {
+            ConvertAndOpen();
+
+            Assert.IsNull(RenderSettings.skybox);
+        }
+
         [Test]
         public void TheMapRoot_LinksTheMapData()
         {

@@ -1,6 +1,9 @@
 using NUnit.Framework;
+using Uninarok.RoImport.Core.Gnd;
+using Uninarok.RoImport.Core.Results;
 using Uninarok.RoImport.Core.Rsw;
 using Uninarok.RoImport.Core.Water;
+using Uninarok.RoImport.Tests.Gnd;
 
 namespace Uninarok.RoImport.Tests.Water
 {
@@ -87,6 +90,78 @@ namespace Uninarok.RoImport.Tests.Water
 
             Assert.IsFalse(has);
             Assert.IsTrue(unsupported);
+        }
+
+        // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11, D26): a fonte da água por plano. Ignorados até a T12.5.
+        const string Pending = "pending T12.5";
+
+        static RoGnd GndWithZones(params RoGndWaterZone[] zones)
+        {
+            var gnd = GndTestMaps.Flat(4, 2);
+            gnd.Water = new RoGndWater { SplitWidth = zones.Length, SplitHeight = 1, Zones = zones };
+            return gnd;
+        }
+
+        static RoGndWaterZone GndZone(float level, int type = 10) => new RoGndWaterZone(level, type, 1f, 1f, 50f, 3);
+
+        [TestCase(2, 6)]
+        [TestCase(2, 7)]
+        [Ignore(Pending)]
+        public void Rsw26OrLater_WithGndZones_UsesTheZones_AndIgnoresTheRswLevel(int major, int minor)
+        {
+            var plan = RoWaterRules.Resolve(Rsw(major, minor, level: 99f), GndWithZones(GndZone(20f), GndZone(7f, 11)), out var issue);
+
+            Assert.IsNull(issue);
+            Assert.AreEqual((2, 1, 2), (plan.SplitWidth, plan.SplitHeight, plan.Zones.Length));
+            Assert.AreEqual(-2f, plan.Zones[0].Level, 1e-5f, "level in Unity units, as the terrain heights");
+            Assert.AreEqual(-0.7f, plan.Zones[1].Level, 1e-5f);
+            Assert.AreEqual((10, 11), (plan.Zones[0].Type, plan.Zones[1].Type));
+            Assert.AreEqual((0.1f, 1f, 50f, 3), (plan.Zones[0].WaveHeight, plan.Zones[0].WaveSpeed, plan.Zones[0].WavePitch, plan.Zones[0].AnimPeriod));
+        }
+
+        [Test, Ignore(Pending)]
+        public void Rsw26_WithoutAGnd_ReportsWaterSourceMissing_AndHasNoWater()
+        {
+            var plan = RoWaterRules.Resolve(Rsw(2, 6), null, out var issue);
+
+            Assert.AreEqual(RoIssueCode.WaterSourceMissing, issue);
+            Assert.IsTrue(plan.IsEmpty);
+        }
+
+        [Test, Ignore(Pending)]
+        public void Rsw26_WithAGndWithoutTheBlockOrWithoutZones_ReportsWaterSourceMissing()
+        {
+            var noBlock = GndTestMaps.Flat(4, 2);
+            var noZones = GndTestMaps.Flat(4, 2);
+            noZones.Water = new RoGndWater { SplitWidth = 1, SplitHeight = 1 };
+
+            var a = RoWaterRules.Resolve(Rsw(2, 6), noBlock, out var issueA);
+            var b = RoWaterRules.Resolve(Rsw(2, 7), noZones, out var issueB);
+
+            Assert.AreEqual(RoIssueCode.WaterSourceMissing, issueA);
+            Assert.AreEqual(RoIssueCode.WaterSourceMissing, issueB);
+            Assert.IsTrue(a.IsEmpty);
+            Assert.IsTrue(b.IsEmpty);
+        }
+
+        [Test, Ignore(Pending)]
+        public void RswBefore26_WithGndZones_UsesTheRsw_AsOneUnitPlane()
+        {
+            var plan = RoWaterRules.Resolve(Rsw(2, 1, level: 12f), GndWithZones(GndZone(20f), GndZone(7f)), out var issue);
+
+            Assert.IsNull(issue);
+            Assert.AreEqual((1, 1, 1), (plan.SplitWidth, plan.SplitHeight, plan.Zones.Length));
+            Assert.AreEqual(-1.2f, plan.Zones[0].Level, 1e-5f);
+            Assert.AreEqual((4, 5f, 80f, 9), (plan.Zones[0].Type, plan.Zones[0].WaveSpeed, plan.Zones[0].WavePitch, plan.Zones[0].AnimPeriod));
+        }
+
+        [Test, Ignore(Pending)]
+        public void RswBefore13_HasNoWater_AndNoIssue()
+        {
+            var plan = RoWaterRules.Resolve(Rsw(1, 2), GndWithZones(GndZone(20f)), out var issue);
+
+            Assert.IsNull(issue);
+            Assert.IsTrue(plan.IsEmpty);
         }
     }
 }

@@ -101,13 +101,13 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
         }
 
-        public void WriteSources(RoRsw rsw) => WriteMap(MapName, rsw);
+        public void WriteSources(RoRsw rsw, byte[] gnd = null) => WriteMap(MapName, rsw, gnd);
 
         /// <summary>Writes the ground, walkability and RSW of a map called <paramref name="name"/> into the data folder.</summary>
-        public void WriteMap(string name, RoRsw rsw)
+        public void WriteMap(string name, RoRsw rsw, byte[] gnd = null)
         {
             Directory.CreateDirectory(Data);
-            File.WriteAllBytes(Path.Combine(Data, name + ".gnd"), RswTestFiles.Gnd(Width, Height));
+            File.WriteAllBytes(Path.Combine(Data, name + ".gnd"), gnd ?? RswTestFiles.Gnd(Width, Height));
             File.WriteAllBytes(Path.Combine(Data, name + ".gat"), GatTestFiles.Gat(GatTestMaps.Asymmetric(2 * Width, 2 * Height)));
             rsw.GndFile = name + ".gnd";
             rsw.GatFile = name + ".gat";

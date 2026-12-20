@@ -74,6 +74,8 @@ namespace Uninarok.RoImport.Core.Results
         WaterSourceUnsupported,
         /// <summary>Um dos 32 quadros de textura de um tipo de água não está na fonte; o tipo não vira array e o mapa converte sem água, um aviso por tipo (PLAN-0006 4.10, SPEC-0006 FR-32).</summary>
         WaterTextureMissing,
+        /// <summary>Mapa de RSW 2.6 ou posterior sem GND nos dados, ou com GND sem zonas de água: converte sem água, um aviso (PLAN-0006 4.11, D26). Substitui <see cref="WaterSourceUnsupported"/> na T12.5.</summary>
+        WaterSourceMissing,
         Unexpected
     }
 }

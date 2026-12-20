@@ -106,5 +106,32 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(RoStatus.Skipped, result.Status);
             Assert.IsNotNull(result.Value);
         }
+
+        // TASKS-0006 T12.2 (FR-32, FR-33, PLAN-0006 4.11): os tipos 10 e 11 dos planos do GND; o tipo 12 não existe. Ignorados até a T12.7.
+        [Test, Category(Category), Ignore("pending T12.7")]
+        public void TypesTenAndEleven_GiveAnArrayOf32Frames([NUnit.Framework.Range(10, 11)] int type)
+        {
+            var ctx = Context(DataRoot());
+
+            var result = ctx.WaterTexture(type, "test");
+
+            Assert.AreEqual(RoStatus.Created, result.Status, result.Failure?.Message);
+            Assert.AreEqual(RoWaterTextureConverter.FrameCount, result.Value.depth);
+            Assert.AreEqual(RoOutputPaths.WaterTexture(_roots, type), UnityEditor.AssetDatabase.GetAssetPath(result.Value));
+            Assert.AreEqual(0, ctx.Report.Issues.Count());
+        }
+
+        [Test, Category(Category), Ignore("pending T12.7")]
+        public void TypeTwelve_IsRefused()
+        {
+            var ctx = Context(DataRoot());
+
+            var result = ctx.WaterTexture(12, "test");
+
+            Assert.AreEqual(RoStatus.Failed, result.Status);
+            Assert.IsNull(result.Value);
+            Assert.AreEqual(12, RoWaterTextureConverter.TypeCount, "types 0 to 11");
+            Assert.AreEqual(1, ctx.Report.Issues.Count(i => i.Code == RoIssueCode.WaterTextureMissing));
+        }
     }
 }

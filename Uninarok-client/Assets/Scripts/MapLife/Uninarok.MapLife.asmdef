@@ -1,0 +1,16 @@
+{
+    "name": "Uninarok.MapLife",
+    "rootNamespace": "Uninarok.MapLife",
+    "references": [
+        "Uninarok.Map"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

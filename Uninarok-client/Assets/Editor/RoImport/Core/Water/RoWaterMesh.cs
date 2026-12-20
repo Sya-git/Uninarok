@@ -88,6 +88,13 @@ namespace Uninarok.RoImport.Core.Water
             return mesh;
         }
 
+        /// <summary>
+        /// A malha por plano (PLAN-0006 4.11, D27): cada cubo no plano da célula da grade onde cai, planos de mesma chave de
+        /// material dividem a malha, vértices compartilhados só dentro do mesmo plano, sem quad nem parede na divisa.
+        /// </summary>
+        public static RoWaterMeshSet BuildSet(RoGnd gnd, MapSettings settings)
+            => throw new NotImplementedException("pending T12.6");
+
         // Altura Ragnarok h (Y para baixo) em Unity: y = -h * escala; qualifica se y < limite.
         static bool Under(float roHeight, float unityLimit) => -roHeight * Core.Space.RoUnits.Scale < unityLimit;
     }

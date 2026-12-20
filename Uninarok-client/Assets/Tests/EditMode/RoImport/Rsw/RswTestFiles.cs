@@ -1,4 +1,5 @@
 using System;
+using Uninarok.RoImport.Core.Gnd;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -135,6 +136,14 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
             return b.ToArray();
         }
+
+        /// <summary>
+        /// Um GND 1.8 como <see cref="Gnd"/>, mais o bloco de água por zonas (grade <paramref name="splitWidth"/> por
+        /// <paramref name="splitHeight"/>, zonas na ordem do arquivo; níveis e alturas em unidades Ragnarok). Esqueleto da
+        /// T12.2: o layout do bloco é escrito na T12.8, com os testes de cena que o usam.
+        /// </summary>
+        public static byte[] GndWithWater(int width, int height, int splitWidth, int splitHeight, RoGndWaterZone[] zones, float zoom = 10f)
+            => throw new NotImplementedException("pending T12.8");
 
         /// <summary>Writes <c>&lt;name&gt;.rsw</c> into the data folder.</summary>
         public static void Write(string dataFolder, string name, RoRsw rsw)

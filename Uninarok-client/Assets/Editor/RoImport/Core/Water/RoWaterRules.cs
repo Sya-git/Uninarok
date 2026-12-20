@@ -40,6 +40,14 @@ namespace Uninarok.RoImport.Core.Water
             return true;
         }
 
+        /// <summary>
+        /// A fonte da água do mapa (PLAN-0006 4.11, D26): RSW anterior à 2.6 usa o RSW pelas regras de versão; a partir da 2.6
+        /// os planos são as zonas do GND e o nível do RSW é ignorado; sem GND, sem bloco ou sem zonas: plano vazio e
+        /// <paramref name="issue"/> = <see cref="Results.RoIssueCode.WaterSourceMissing"/>.
+        /// </summary>
+        public static RoWaterPlan Resolve(RoRsw rsw, Gnd.RoGnd gnd, out Results.RoIssueCode? issue)
+            => throw new NotImplementedException("pending T12.5");
+
         /// <summary>Taxa em que o cliente original avança o tempo da água (quadros por segundo).</summary>
         public const float TickRate = 60f;
 
