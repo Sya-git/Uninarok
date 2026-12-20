@@ -72,6 +72,8 @@ namespace Uninarok.RoImport.Core.Results
         EffectBlendUnknown,
         /// <summary>A map whose water is not in the RSW (RSW 2.6 or later) or in the GND zones; converted without water, reported once (PLAN-0006 4.10, D22).</summary>
         WaterSourceUnsupported,
+        /// <summary>Um dos 32 quadros de textura de um tipo de água não está na fonte; o tipo não vira array e o mapa converte sem água, um aviso por tipo (PLAN-0006 4.10, SPEC-0006 FR-32).</summary>
+        WaterTextureMissing,
         Unexpected
     }
 }
