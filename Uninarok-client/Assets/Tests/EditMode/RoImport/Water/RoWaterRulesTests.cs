@@ -5,7 +5,6 @@ using Uninarok.RoImport.Core.Water;
 namespace Uninarok.RoImport.Tests.Water
 {
     // TASKS-0006 T11.2 (FR-14, FR-31, D22, D25): a água por versão do RSW. Sem bytes: RoRsw em memória.
-    [Ignore("pending T11.3")]
     public class RoWaterRulesTests
     {
         static RoRsw Rsw(int major, int minor, float level = 12f) => new RoRsw

@@ -80,7 +80,6 @@ namespace Uninarok.RoImport.Tests.Rsw
         }
 
         [Test]
-        [Ignore("pending T11.3")]
         public void Build_StoresTheWaterAnimationPeriod_FR31()
         {
             var rsw = RswTestMaps.Full().Rsw;

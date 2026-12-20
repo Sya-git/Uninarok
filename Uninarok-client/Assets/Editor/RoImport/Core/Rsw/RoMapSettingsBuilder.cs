@@ -1,6 +1,7 @@
 using UnityEngine;
 using Uninarok.Map;
 using Uninarok.RoImport.Core.Space;
+using Uninarok.RoImport.Core.Water;
 
 namespace Uninarok.RoImport.Core.Rsw
 {
@@ -14,7 +15,8 @@ namespace Uninarok.RoImport.Core.Rsw
         public static MapSettings Build(RoRsw rsw, int widthCubes, int heightCubes, float zoom, string gndVersion, string gatVersion)
         {
             var settings = new MapSettings();
-            var water = rsw.Water;
+            // A água por versão do RSW (D22); sem água, tudo zerado e período 0.
+            RoWaterRules.TryResolve(rsw, false, out var water, out _);
             var light = rsw.Light;
             settings.Assign(widthCubes, heightCubes, zoom,
                 RoSpace.Point(new Vector3(0f, water.Level, 0f)).y,
@@ -22,6 +24,7 @@ namespace Uninarok.RoImport.Core.Rsw
                 water.WaveHeight * RoUnits.Scale,
                 water.WaveSpeed,
                 water.WavePitch,
+                water.TextureCycling,
                 light.Ambient,
                 light.Diffuse,
                 light.Longitude,

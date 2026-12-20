@@ -70,6 +70,8 @@ namespace Uninarok.RoImport.Core.Results
         EffectKeyPathMismatch,
         /// <summary>An STR key whose blend factor pair has no known mapping; reported by the effect data check (PLAN-0012 4.5, 7).</summary>
         EffectBlendUnknown,
+        /// <summary>A map whose water is not in the RSW (RSW 2.6 or later) or in the GND zones; converted without water, reported once (PLAN-0006 4.10, D22).</summary>
+        WaterSourceUnsupported,
         Unexpected
     }
 }
