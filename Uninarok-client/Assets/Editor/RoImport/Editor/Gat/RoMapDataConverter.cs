@@ -9,6 +9,7 @@ using Uninarok.RoImport.Core.Gnd;
 using Uninarok.RoImport.Core.Paths;
 using Uninarok.RoImport.Core.Results;
 using Uninarok.RoImport.Core.Rsw;
+using Uninarok.RoImport.Core.Water;
 using Uninarok.RoImport.Editor.Ledger;
 using Uninarok.RoImport.Editor.Pipeline;
 using Object = UnityEngine.Object;
@@ -28,9 +29,9 @@ namespace Uninarok.RoImport.Editor.Gat
 
         /// <summary>
         /// Converter rules; the cell table has its own <see cref="RoGatRules.RulesVersion"/>, folded in below. 2: the
-        /// settings from the RSW (PLAN-0006 4.5).
+        /// settings from the RSW (PLAN-0006 4.5). 3: water by RSW version and its animation period (D22).
         /// </summary>
-        public const int RulesVersion = 2;
+        public const int RulesVersion = 3;
 
         /// <summary>The version recorded in the ledger: a change of the converter or of the cell table converts again.</summary>
         static int LedgerRules => RulesVersion * 1000 + RoGatRules.RulesVersion;
@@ -90,8 +91,14 @@ namespace Uninarok.RoImport.Editor.Gat
             {
                 rswHash = rswFile.ContentHash();
                 if (RoRswReader.TryRead(rswPath, rswFile.ReadAllBytes(), out var rsw, out reason))
+                {
+                    RoWaterRules.TryResolve(rsw, false, out _, out bool waterUnsupported);
+                    if (waterUnsupported)
+                        ctx.Report.Warn(RoIssueCode.WaterSourceUnsupported, rswPath.Canonical, path.Canonical,
+                            $"RSW {rsw.VersionMajor}.{rsw.VersionMinor} keeps its water outside the RSW; the map converts without water");
                     settings = RoMapSettingsBuilder.Build(rsw, gnd.Width, gnd.Height, gnd.Zoom,
                         $"{gnd.VersionMajor}.{gnd.VersionMinor}", $"{gat.VersionMajor}.{gat.VersionMinor}");
+                }
                 else
                     ctx.Report.Warn(RoIssueCode.CorruptFile, rswPath.Canonical, path.Canonical,
                         $"the map file cannot be read, the map data has no settings: {reason}");

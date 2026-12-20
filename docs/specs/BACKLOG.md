@@ -198,7 +198,9 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0009 FR-12 e FR-2, Exibição de Unidades e Câmera) Ao mover o personagem, todos os NPCs mostram o sprite tremendo; o FR-12 prevê pixels inteiros só para a unidade seguida, os outros precisam do mesmo tratamento ou outra causa.
 - (SPEC-0009 FR-6, Exibição de Unidades e Câmera) Alguns monstros e NPCs na tela ficam com o sprite na orientação errada ao andar pelo mapa (facing relativo à câmera).
 - (SPEC-0009 FR-12, Exibição de Unidades e Câmera; FR emendado, sem código) Panning da câmera com `Shift` + roda do mouse.
-- (SPEC-0006 FR-14 e FR-15, Cena do mapa RSW) Falta água nos mapas: já Pendente na spec; depende das texturas de água extraídas à mão (§7).
+- (SPEC-0006 FR-15, Cena do mapa RSW) Falta cobrir a unidade dentro da água (parte de baixo sob a linha da água); precisa de confirmação no cliente original.
+- (SPEC-0006 FR-14) Água guardada no GND (RSW 2.6 e 2.7, 45 mapas com zonas, até 10×9 planos) ainda não é desenhada; `evidence/water-survey.md`.
+- (SPEC-0006 FR-31) Medir no Profiler a água parada (zero alocação) e o custo de GPU em iz_dun02 e izlude; `izlude.gnd` da pasta do projeto difere do GRF (13.839 contra 13.775 quads).
 - (SPEC-0010 World Session e SPEC-0009 FR-2) NPCs invisíveis no centro de Prontera: verificar se são NPCs de job id oculto (deveriam sumir) ou NPCs com sprite não resolvido.
 - (SPEC-0015 Skills, SPEC-0012 Effects) Revisão visual de skills, por exemplo as lanças de gelo (Cold Bolt / Frost Diver / Storm Gust conforme o caso): comparar GIFs de referência com o render.
 - (SPEC-0011 FR-4, Combate) A animação de ataque básico parece rápida demais: conferir o esticamento ao tempo de movimento do atacante (`amotion`/ASPD).

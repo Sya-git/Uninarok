@@ -20,7 +20,8 @@
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
         "Uninarok.UI",
-        "Uninarok.World.UI"
+        "Uninarok.World.UI",
+        "Unity.RenderPipelines.Universal.Editor"
     ],
     "includePlatforms": [
         "Editor"
@@ -30,7 +31,10 @@
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Utilities.dll"
+        "Utilities.dll",
+        "GRF.dll",
+        "Encryption.dll",
+        "ErrorManager.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

@@ -179,6 +179,30 @@ namespace Uninarok.RoImport.Editor.Pipeline
             return memo.Result.Status == RoStatus.Failed ? memo.Result : RoResult<Texture2D>.Skipped(memo.Result.Value);
         }
 
+        /// <summary>
+        /// O <c>Texture2DArray</c> de 32 quadros de um tipo de água (PLAN-0006 4.10, FR-32), convertido uma vez por lote. Um quadro
+        /// ausente é <see cref="RoStatus.Failed"/> com valor nulo e um aviso <c>WaterTextureMissing</c> (uma vez por tipo); o
+        /// chamador converte o mapa sem água. Os 32 arquivos entram no quadro de dependências aberto.
+        /// </summary>
+        public RoResult<Texture2DArray> WaterTexture(int type, string referrer = null)
+        {
+            string key = "watertexture:" + type;
+            RoResult<Texture2DArray> result;
+            if (!TryGetMemo(key, out result))
+            {
+                result = Water.RoWaterTextureConverter.ConvertType(this, type, referrer);
+                Memo(key, result);
+            }
+            else if (result.Status != RoStatus.Failed)
+            {
+                result = RoResult<Texture2DArray>.Skipped(result.Value);
+            }
+
+            foreach (var frame in Water.RoWaterTextureConverter.Frames(type))
+                AddDependency(frame, Source.TryGetFile(frame, out var file) ? file.ContentHash() : string.Empty);
+            return result;
+        }
+
         /// <summary>Starts collecting the inputs a converter asks for (its ledger dependencies, plan 4.8). Frames nest.</summary>
         public void BeginDependencies() => _dependencyFrames.Push(new List<RoLedgerDependency>());
 

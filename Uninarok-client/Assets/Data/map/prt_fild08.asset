@@ -640033,6 +640033,7 @@ MonoBehaviour:
     waveHeight: 0.030000001
     waveSpeed: 3
     wavePitch: 100
+    waterAnimPeriod: 3
     ambient: {r: 0.3, g: 0.3, b: 0.3, a: 1}
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     longitude: 45

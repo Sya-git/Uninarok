@@ -489249,6 +489249,7 @@ MonoBehaviour:
     waveHeight: 0.1
     waveSpeed: 2
     wavePitch: 50
+    waterAnimPeriod: 3
     ambient: {r: 0.55, g: 0.5, b: 0.5, a: 1}
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     longitude: 45

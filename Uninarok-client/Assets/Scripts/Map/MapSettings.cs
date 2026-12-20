@@ -16,6 +16,7 @@ namespace Uninarok.Map
         [SerializeField] float waterLevel;
         [SerializeField] int waterType;
         [SerializeField] float waveHeight, waveSpeed, wavePitch;
+        [SerializeField] int waterAnimPeriod;
         [SerializeField] Color ambient, sunColor;
         [SerializeField] int longitude, latitude;
         [SerializeField] float shadowOpacity;
@@ -33,6 +34,8 @@ namespace Uninarok.Map
         public float WaveHeight => waveHeight;
         public float WaveSpeed => waveSpeed;
         public float WavePitch => wavePitch;
+        /// <summary>Período da troca de quadro da textura da água, em quadros de 60 Hz (PLAN-0006 4.10); 0 quando o mapa não tem água.</summary>
+        public int WaterAnimPeriod => waterAnimPeriod;
         public Color Ambient => ambient;
         public Color SunColor => sunColor;
         /// <summary>Sun angles in degrees; latitude is measured from the zenith.</summary>
@@ -45,7 +48,7 @@ namespace Uninarok.Map
         public string RswVersion => rswVersion;
 
         /// <summary>Fills the settings (the importer and tests).</summary>
-        internal void Assign(int width, int height, float cubeZoom, float level, int type, float wave, float speed, float pitch,
+        internal void Assign(int width, int height, float cubeZoom, float level, int type, float wave, float speed, float pitch, int waterPeriod,
             Color ambientColor, Color sun, int lon, int lat, float opacity, string gnd, string gat, string rsw)
         {
             widthCubes = width;
@@ -56,6 +59,7 @@ namespace Uninarok.Map
             waveHeight = wave;
             waveSpeed = speed;
             wavePitch = pitch;
+            waterAnimPeriod = waterPeriod;
             ambient = ambientColor;
             sunColor = sun;
             longitude = lon;

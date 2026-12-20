@@ -11,9 +11,12 @@ namespace Uninarok.RoImport.Core.Rsw
         public readonly float Level;
         public readonly int Type;
         public readonly float WaveHeight, WaveSpeed, WavePitch;
+        /// <summary>Período da troca de quadro da textura, em quadros de 60 Hz (RSW 1.9 em diante; PLAN-0006 4.10).</summary>
+        public readonly int TextureCycling;
 
-        public RoRswWater(float level, int type, float waveHeight, float waveSpeed, float wavePitch)
+        public RoRswWater(float level, int type, float waveHeight, float waveSpeed, float wavePitch, int textureCycling = 3)
         {
+            TextureCycling = textureCycling;
             Level = level;
             Type = type;
             WaveHeight = waveHeight;

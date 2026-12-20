@@ -10,8 +10,10 @@ using Uninarok.RoImport.Core.Gnd;
 using Uninarok.RoImport.Core.Paths;
 using Uninarok.RoImport.Core.Results;
 using Uninarok.RoImport.Core.Rsw;
+using Uninarok.RoImport.Core.Water;
 using Uninarok.RoImport.Editor.Ledger;
 using Uninarok.RoImport.Editor.Pipeline;
+using Uninarok.RoImport.Editor.Water;
 using Object = UnityEngine.Object;
 
 namespace Uninarok.RoImport.Editor.Map
@@ -26,7 +28,7 @@ namespace Uninarok.RoImport.Editor.Map
     public sealed class RoMapConverter : IRoConverter
     {
         public const string Category = "map";
-        public const int RulesVersion = 1;
+        public const int RulesVersion = 2;
 
         public RoJobKind Kind => RoJobKind.Map;
 
@@ -101,6 +103,19 @@ namespace Uninarok.RoImport.Editor.Map
                 modelDependencies = ctx.EndDependencies();
             }
 
+            // 2b. A água: malha, material e prefab do mapa, quando algum cubo fica sob o nível e o array do tipo existe (FR-14).
+            RoLedgerDependency[] waterDependencies = System.Array.Empty<RoLedgerDependency>();
+            RoWaterOutputs water = null;
+            ctx.BeginDependencies();
+            try
+            {
+                water = BuildWater(ctx, path, gndPath, paths.MapName, settings);
+            }
+            finally
+            {
+                waterDependencies = ctx.EndDependencies();
+            }
+
             // 3. Build in a temporary scene and save it in place.
             var notes = new RoMapSceneBuilder.Notes();
             RoStatus status;
@@ -114,6 +129,7 @@ namespace Uninarok.RoImport.Editor.Map
                     Rules = rules,
                     MapData = mapData.Value,
                     GroundPrefab = ground.Value,
+                    WaterPrefab = water?.Prefab,
                     Models = models
                 }, notes);
             }
@@ -137,16 +153,37 @@ namespace Uninarok.RoImport.Editor.Map
                 Dependency(ctx, gatPath)
             };
             dependencies.AddRange(modelDependencies);
+            dependencies.AddRange(waterDependencies.Where(w => dependencies.All(d => d.Source != w.Source)));
             ledger.Record(new RoLedgerEntry
             {
                 Source = path.Canonical,
                 SourceHash = hash,
                 Rules = RulesVersion,
-                Outputs = new[] { paths.Scene },
+                Outputs = water == null
+                    ? new[] { paths.Scene }
+                    : new[] { paths.Scene, water.MeshPath, water.MaterialPath, water.PrefabPath },
                 Dependencies = dependencies.OrderBy(d => d.Source, StringComparer.Ordinal).ToArray()
             }, ctx.Report);
 
             return new RoResult<SceneAsset>(status, ctx.Writer.Load<SceneAsset>(paths.Scene));
+        }
+
+        /// <summary>
+        /// A água do mapa (PLAN-0006 4.10). Sem água (período 0), sem cubo sob o nível ou sem o array do tipo (o aviso
+        /// <c>WaterTextureMissing</c> já saiu) devolve <c>null</c> e o mapa converte sem ela.
+        /// </summary>
+        static RoWaterOutputs BuildWater(RoImportContext ctx, RoPath map, RoPath gndPath, string mapName, Uninarok.Map.MapSettings settings)
+        {
+            if (settings.WaterAnimPeriod == 0) return null;
+            if (!ctx.Source.TryGetFile(gndPath, out var gndFile)) return null;
+            if (!RoGndReader.TryRead(gndPath, gndFile.ReadAllBytes(), new RoReport(), out var gnd, out _)) return null;
+
+            var mesh = RoWaterMesh.Build(gnd, settings);
+            if (mesh.QuadCount == 0) return null;
+
+            var frames = ctx.WaterTexture(settings.WaterType, map.Canonical);
+            if (frames.Status == RoStatus.Failed || frames.Value == null) return null;
+            return RoWaterPrefabBuilder.Build(ctx, mapName, mesh, settings, frames.Value);
         }
 
         static RoStatus BuildAndSave(RoImportContext ctx, RoMapOutputPaths paths, RoMapSceneBuilder.Input input, RoMapSceneBuilder.Notes notes)

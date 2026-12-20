@@ -80,6 +80,17 @@ namespace Uninarok.RoImport.Tests.Rsw
         }
 
         [Test]
+        public void Build_StoresTheWaterAnimationPeriod_FR31()
+        {
+            var rsw = RswTestMaps.Full().Rsw;
+            rsw.Water = new RoRswWater(47f, 1, 0.3f, 3f, 100f, 7);
+
+            var settings = RoMapSettingsBuilder.Build(rsw, 10, 12, 5f, "1.7", "1.2");
+
+            Assert.AreEqual(7, settings.WaterAnimPeriod);
+        }
+
+        [Test]
         public void AMapWithAnRsw_HasSettingsEqualToTheRsw()
         {
             var rsw = RswTestMaps.Full().Rsw;

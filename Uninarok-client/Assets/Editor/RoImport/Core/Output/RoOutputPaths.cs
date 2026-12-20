@@ -37,6 +37,22 @@ namespace Uninarok.RoImport.Core.Output
         /// <summary>The shared material of a key (plan 4.6): <c>Art/_materials/&lt;texture without extension&gt;__&lt;suffix&gt;.mat</c>.</summary>
         public static string Material(RoOutputRoots r, RoMaterialKey key) => Material(r, key.Texture, key.Suffix);
 
+        /// <summary>O <c>Texture2DArray</c> de 32 quadros de um tipo de água (PLAN-0006 4.10): <c>Art/Water/_textures/water&lt;tipo&gt;.asset</c>.</summary>
+        public static string WaterTexture(RoOutputRoots r, int type) =>
+            Join(r.Art, "Water/_textures/water" + type.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".asset");
+
+        /// <summary>A malha da água de um mapa (PLAN-0006 4.10): <c>Art/Water/&lt;mapa&gt;.mesh.asset</c>.</summary>
+        public static string WaterMesh(RoOutputRoots r, string mapName) =>
+            Join(r.Art, "Water/" + Name(mapName, nameof(mapName)) + ".mesh.asset");
+
+        /// <summary>O material da água de um mapa: <c>Art/Water/water_&lt;mapa&gt;.mat</c>.</summary>
+        public static string WaterMaterial(RoOutputRoots r, string mapName) =>
+            Join(r.Art, "Water/water_" + Name(mapName, nameof(mapName)) + ".mat");
+
+        /// <summary>O prefab da água de um mapa: <c>Art/Water/&lt;mapa&gt;.prefab</c>.</summary>
+        public static string WaterPrefab(RoOutputRoots r, string mapName) =>
+            Join(r.Art, "Water/" + Name(mapName, nameof(mapName)) + ".prefab");
+
         /// <summary><c>Art/_placeholders/&lt;name&gt;</c>.</summary>
         public static string Placeholder(RoOutputRoots r, string name) =>
             Join(r.Art, PlaceholdersFolder + "/" + Name(name, nameof(name)));

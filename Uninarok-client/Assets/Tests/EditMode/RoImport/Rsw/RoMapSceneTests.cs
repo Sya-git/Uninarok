@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using Uninarok.Map;
 using Uninarok.RoImport.Core.Gnd;
+using Uninarok.RoImport.Core.Output;
 using Uninarok.RoImport.Core.Results;
 using Uninarok.RoImport.Core.Rsw;
 using Uninarok.RoImport.Editor.Map;
@@ -54,6 +55,44 @@ namespace Uninarok.RoImport.Tests.Rsw
             Assert.AreEqual("Map_sample", root.name);
             var children = Enumerable.Range(0, root.transform.childCount).Select(i => root.transform.GetChild(i).name).ToArray();
             CollectionAssert.AreEqual(new[] { "Ground", "Models (7)", "Lights (1)", "Sounds (1)", "Effects (1)", "Sun" }, children);
+        }
+
+        // TASKS-0006 T11.2, T11.7 (FR-14, plan 4.10): a água é uma instância de prefab chamada RoMapNames.Water sob a raiz,
+        // entre Effects e Sun, sem flags estáticas; sem cubo sob o nível não há Water. O nível de teste (-10, o terreno de
+        // teste fica em 0) põe todos os cubos sob a água; o tipo 0 precisa dos 32 quadros, que o teste grava.
+        [Test]
+        public void TheWater_IsAPrefabInstance_BetweenEffectsAndSun_WithNoStaticFlags_FR14()
+        {
+            var rsw = RoMapTestBed.Sample();
+            rsw.Water = new RoRswWater(-10f, 0, 0.3f, 2f, 50f, 3);
+            _bed.WriteSources(rsw);
+            _bed.WriteWaterFrames(0);
+
+            var root = ConvertAndOpen();
+
+            var children = Enumerable.Range(0, root.transform.childCount).Select(i => root.transform.GetChild(i).name).ToArray();
+            CollectionAssert.AreEqual(new[] { "Ground", "Models (7)", "Lights (1)", "Sounds (1)", "Effects (1)", RoMapNames.Water, "Sun" }, children);
+            var water = root.transform.Find(RoMapNames.Water).gameObject;
+            Assert.IsTrue(PrefabUtility.IsOutermostPrefabInstanceRoot(water));
+            Assert.AreEqual(RoOutputPaths.WaterPrefab(_bed.Roots, "sample"),
+                AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromSource(water)));
+            Assert.AreEqual((StaticEditorFlags)0, GameObjectUtility.GetStaticEditorFlags(water), "the shader moves the vertices");
+            Assert.IsFalse(PrefabUtility.GetObjectOverrides(water).Any(o => o.instanceObject is Renderer || o.instanceObject is MeshFilter),
+                "the mesh and material come from the prefab");
+        }
+
+        [Test]
+        public void AMapWithNoCubeUnderTheLevel_HasNoWater_FR14()
+        {
+            var rsw = RoMapTestBed.Sample();
+            rsw.Water = new RoRswWater(100f, 0, 0.3f, 2f, 50f, 3);   // o nível fica abaixo do terreno de teste (Y para baixo)
+            _bed.WriteSources(rsw);
+            _bed.WriteWaterFrames(0);
+
+            var root = ConvertAndOpen();
+
+            Assert.IsNull(root.transform.Find(RoMapNames.Water), "no cube qualifies, so there is no prefab");
+            Assert.IsFalse(AssetDatabase.LoadAssetAtPath<GameObject>(RoOutputPaths.WaterPrefab(_bed.Roots, "sample")));
         }
 
         [Test]

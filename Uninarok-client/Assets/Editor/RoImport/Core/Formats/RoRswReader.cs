@@ -96,7 +96,7 @@ namespace Uninarok.RoImport.Core.Formats
                 Build = header.BuildNumber,
                 GndFile = header.GroundFile ?? string.Empty,
                 GatFile = header.AltitudeFile ?? string.Empty,
-                Water = new RoRswWater(water.Level, water.Type, water.WaveHeight, water.WaveSpeed, water.WavePitch),
+                Water = new RoRswWater(water.Level, water.Type, water.WaveHeight, water.WaveSpeed, water.WavePitch, water.TextureCycling),
                 Light = new RoRswLight(light.Longitude, light.Latitude,
                     new Color(light.DiffuseRed, light.DiffuseGreen, light.DiffuseBlue),
                     new Color(light.AmbientRed, light.AmbientGreen, light.AmbientBlue),
