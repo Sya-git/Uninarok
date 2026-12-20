@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
@@ -171,8 +171,9 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T11.1** [core] Verificar antes de construir: as regras por versão da D22, o URP e as contagens. (FR-14)
   *Done when:* o resultado está no `plan.md` §4.10 e o owner confirmou o nível 0.
   *Resultado (2026-12-18):* (a) as regras por versão (< 1.3, 1.3 a 1.7, ≥ 2.6) são aplicadas pelo reader sobre `VersionMajor`/`VersionMinor` e **substituem** os valores do GRF; nenhum RSW anterior à 1.9 existe nos GRFs (994 mapas), então não há arquivo real para essas versões e `RoWaterRulesTests` usa `RoRsw` em memória, sem bytes sintéticos. Os dois RSW 1.9 (alb_ship, moc_pryd03) trazem todos os valores, inclusive o período. (b) O URP 17.7 (Unity 6000.7) não tem água (nenhum arquivo de água no pacote); `com.unity.shadergraph` está instalado, então a D23 se mantém. (c) O owner conferiu no cliente original (2026-12-18) que os 22 mapas com nível 0 e cubos sob ele têm água visível (D25). As contagens de cubos do relatório para izlude, iz_int, prontera e prt_fild08 são as alvo da T11.4.
-- [ ] **T11.2** [core] Testes primeiro, todos com `[Ignore("pending Tn")]`: `RoWaterMeshTests`, `RoWaterRulesTests`, `RoWaterAnimationTests` (plan §6); `RoMapSettingsTests` passa a esperar `WaterAnimPeriod`; `RoMapSceneTests` ganha os dois casos de `Water`. (FR-14, FR-31)
+- [x] **T11.2** [core] Testes primeiro, todos com `[Ignore("pending Tn")]`: `RoWaterMeshTests`, `RoWaterRulesTests`, `RoWaterAnimationTests` (plan §6); `RoMapSettingsTests` passa a esperar `WaterAnimPeriod`; `RoMapSceneTests` ganha os dois casos de `Water`. (FR-14, FR-31)
   *Done when:* os testes compilam e aparecem como ignorados.
+  *Resultado (2026-12-20):* compilam sem erros nem avisos novos (Editor.log); `RoWaterMeshTests` e `RoWaterAnimationTests` com `[Ignore("pending T11.4")]`, `RoWaterRulesTests` e o teste de período em `RoMapSettingsTests` com `pending T11.3`, os dois casos de `Water` em `RoMapSceneTests` com `pending T11.7`.
 - [ ] **T11.3** [core] Dados: `RoRswWater.TextureCycling`, `RoRswReader` (membro `Water.TextureCycling`, sem parsing próprio), as regras por versão da D22 e `WaterSourceUnsupported` em `RoIssueCode`, `MapSettings.waterAnimPeriod` com `Assign` e `RoMapSettingsBuilder`; `RoMapDataConverter.RulesVersion` sobe. Tira o `Ignore` de `RoWaterRulesTests` e do teste de settings. (FR-14, FR-31)
   *Done when:* os testes da água de dados e os de `RoMapSettingsTests`, `RoMapDataWriterTests` e `RoRswReaderTests` passam.
 - [ ] **T11.4** [core] `Core/Water/RoWaterMesh` (malha indexada, regra de cubo, UV `cubo / 5`), `RoWaterAnimation` e `RoWaterRules` (constantes de fase, opacidade e limiar). Tira o `Ignore` de `RoWaterMeshTests` e `RoWaterAnimationTests`. (FR-14, FR-31)

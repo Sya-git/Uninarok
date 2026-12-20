@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Criado em** | 2026-11-16 |
 | **Owner** | _(preencher)_ |
 | **Plano** | [plan.md](plan.md) |
