@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [spec.md](spec.md) (SPEC-0006) |
-| **Status** | Implementing |
+| **Status** | Implementing (revisão de 2026-12-20 aprovada: FR-15 a FR-30, FR-33 e FR-34; FR-1 a FR-14, FR-31 e FR-32 seguem Implementados) |
 | **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
 > Este arquivo define o **como**. Os IDs de requisito (`FR-n`) remetem a `spec.md`. As regras compartilhadas (caminhos, unidades e eixos, texturas, materiais, writer, ledger, resultados, lote, a camada aditiva) vêm do [PLAN-0002](../0002-ro-import-foundation/plan.md). Os prefabs de modelo vêm do [PLAN-0003](../0003-rsm-models/plan.md), o terreno e `RoMapSpace` do [PLAN-0004](../0004-gnd-ground/plan.md), o asset de dados do mapa, `MapRoot` e o assembly de runtime `Uninarok.Map` do [PLAN-0005](../0005-gat-map-data/plan.md). Mapas e modelos de referência: [`../0003-rsm-models/reference-models.md`](../0003-rsm-models/reference-models.md).
@@ -16,6 +16,9 @@
 - Os valores do mapa inteiro do FR-7 (tamanho, nível da água, valores de iluminação) vão para o campo `settings` do asset `MapData` do PLAN-0005, que este plano preenche (§4.5); há um único converter dono desse asset.
 - OQ-1 (flags de sombra por modelo) e OQ-2 (localização da cena) da spec são **decididas neste plano** (§8, D4 e D5) e listadas para o owner na aprovação.
 - A reconversão nunca toca a cena aditiva (PLAN-0002 §4.13).
+- **Revisão de 2026-12-20 (§4.11 a §4.18).** A iluminação é 100% dinâmica: nenhuma sombra, luz ou cor cozida do RSW, do RSM ou do GND é usada (decisão do owner; reforça D19). Os arquivos Lua `.lub` (`effecttool`, `mapskydata`) são lidos só pelo adaptador GRF que já existe, `RoLubReader` (`Core/Formats`, PLAN-0008), que devolve texto Lua; o texto passa pelo `RoLuaReader` (`Core/Catalog/Lua`, PLAN-0008 §4.1), puro, que **já existe** e é reaproveitado, não reescrito. Nenhum byte de arquivo RO é lido à mão e nenhum tipo GRF sai de `Core/Formats` (`RoArchitectureTests`).
+- `Uninarok.Map` não referencia nenhum assembly. O código de runtime que precisa de efeitos, de unidades ou do mundo vai para o assembly novo `Uninarok.MapLife` (§3) e para `Uninarok.World.View`, que já referencia `Uninarok.Map`, `Uninarok.Effects` e `Uninarok.Units`.
+- O que a revisão reaproveita de outras specs: o player de efeitos por caminho (SPEC-0012: `EffectSystem`, `EffectBlend`), a tabela de efeitos por id e `SkillMoments.StartEffect` (SPEC-0014, SPEC-0015), `MapSceneLoader` e `WorldBootstrap.CompleteMap`/`LeaveMap` (SPEC-0010) e o shader `Uninarok/RoSprite` (SPEC-0007, SPEC-0009). O que **não existe** nelas (pacote de clima e de noite do servidor, ids de efeito de clima na tabela, ponto com altura em `SkillPlace`) está em §8 (D34, D36) e §9, e vai ao owner antes da fase correspondente.
 
 ## 2. Arquitetura
 
@@ -50,6 +53,30 @@ Fluxo de dados para `RoImport.Map("prontera")` (origem `map/prontera.rsw`):
 4. Calcular a transformação de cada instância (§4.3) e os valores de iluminação (§4.4) em memória.
 5. Construir a cena em memória, gravá-la em seu caminho (§4.6), registrar saídas e dependências.
 
+**Vida do mapa (revisão de 2026-12-20; satisfaz FR-15 a FR-30, FR-33, FR-34).** O importador põe tudo o que o runtime precisa em dados do mapa e na cena; o runtime não lê Lua nem GRF.
+
+```mermaid
+flowchart LR
+  subgraph Editor["Importador (RoMapConverter, RoMapDataConverter)"]
+    GND["RoGndReader: zonas de água"] --> WP["RoWaterPlan + RoWaterMesh por plano"]
+    LUB["RoLubReader + RoLuaReader"] --> ET["RoEffectToolTable"]
+    LUB --> SK["RoSkyTable"]
+    RSW["RoRsw: luzes, efeitos"] --> LM["Light por lâmpada"]
+  end
+  WP --> Cena[("cena + MapData")]
+  ET --> Cena
+  SK --> Cena
+  LM --> Cena
+  subgraph Run["Runtime"]
+    Cena --> BD["MapBackdrop (fundo)"]
+    Cena --> EM["MapEmitters (efeitos do RSW e effecttool)"]
+    Cena --> SY["MapSky (nuvens, estrelas)"]
+    Cena --> LA["RoLit e RoSprite (lâmpadas, água na unidade)"]
+    SV["WorldSession: portais, clima, noite"] --> PO["MapPortals"]
+    SV --> AT["MapAtmosphere, MapWeatherVolume, MapNight"]
+  end
+```
+
 ## 3. Assemblies e layout de arquivos
 
 Satisfaz FR-1, FR-5, FR-11.
@@ -65,7 +92,16 @@ Satisfaz FR-1, FR-5, FR-11.
 | `Assets/Shaders/Map/RoLit.shader` | `Uninarok/RoLit`, o shader dos materiais do terreno e dos modelos (§4.4, D21) | (shader) |
 | `Assets/Shaders/Map/RoWater.shadergraph` | `Uninarok/RoWater`, o shader da água (§4.10, D23) | (shader) |
 | `Assets/Editor/RoImport/Core/Water/` | `RoWaterMesh` (malha da água a partir do terreno e dos settings), `RoWaterAnimation` (troca de quadro e fase da onda, referência pura dos testes), `RoWaterRules` | `Uninarok.RoImport.Core` |
-| `Assets/Editor/RoImport/Editor/Water/` | `RoWaterTextureConverter` (32 quadros → `Texture2DArray` por tipo), `RoWaterPrefabBuilder` (malha, material e prefab por mapa) | `Uninarok.RoImport.Editor` |
+| `Assets/Editor/RoImport/Editor/Water/` | `RoWaterTextureConverter` (32 quadros → `Texture2DArray` por tipo), `RoWaterPrefabBuilder` (malha, material e prefab por mapa; por grupo de plano, §4.11) | `Uninarok.RoImport.Editor` |
+| `Assets/Editor/RoImport/Core/Gnd/Data/RoGndWater.cs`, `Core/Formats/RoGndReader.cs` | (revisão) blocos de água do GND (§4.11); o reader passa a copiá-los | `Uninarok.RoImport.Core` |
+| `Assets/Editor/RoImport/Core/Water/RoWaterPlan.cs`, `RoWaterZones.cs` | (revisão) fonte da água (RSW ou GND), planos e cubo → plano | Core |
+| `Assets/Editor/RoImport/Core/MapLife/` | (revisão) `RoEmitterInfo`, `RoEffectToolTable`, `RoSkyEntry`, `RoSkyTable`, `RoLampRules`: interpretam o chunk Lua e entregam dados puros (§4.15) | Core |
+| `Assets/Editor/RoImport/Editor/Map/RoMapLifeSurvey.cs`, `Core/Formats/RoGrfMapSurveyReader.cs` | (revisão) relatório `Tools/Ragnarok/Reports/Map Life Survey…` (lâmpadas, emissores, céu e zonas por mapa; evidência de planejamento e de FR-28) | Editor / Core |
+| `Assets/Scripts/Map/MapWaterZone.cs`, `MapEmitter.cs`, `MapSkyData.cs` | (revisão) dados serializados (§4.11, §4.12, §4.15); `MapSettings` e `MapData` os guardam | `Uninarok.Map` |
+| `Assets/Scripts/MapLife/` (novo `Uninarok.MapLife.asmdef`; referencia `Uninarok.Map`, `Uninarok.Effects`) | `MapBackdrop`, `MapEmitters`, `MapSky`, `MapCloudField`, `MapAtmosphere`, `MapWeatherVolume`, `MapWeatherSettings`, `MapNight`, `MapLampSwitch` (só dev) | `Uninarok.MapLife` |
+| `Assets/Scripts/World/View/Map/MapPortals.cs`, `UnitWaterTint.cs`, `MapLifeBinder.cs` | (revisão) ligação ao presenter e ao `WorldBootstrap` | `Uninarok.World.View` |
+| `Assets/Scripts/World/Dev/MapDevCommands.cs` | `/lamps` (só editor e build de desenvolvimento) | `Uninarok.World.Dev` |
+| `Assets/Shaders/Sprites/RoSprite.shader`, `Assets/Shaders/Map/RoLit.shader` | (revisão) água na unidade (§4.13), lâmpadas (§4.14), neblina | (shader) |
 
 Saídas (por `RoOutputPaths.Scene`, PLAN-0002 §4.5), para uma origem `<name>.rsw` na raiz de dados (T0.1, D16):
 
@@ -205,7 +241,8 @@ Satisfaz FR-7.
 
 - O `MapData` do PLAN-0005 já tem o campo `settings` (`MapSettings`: largura e altura em cubos, zoom, nível da água em unidades Unity, tipo de água e valores de onda, cor ambiente, cor do sol, longitude, latitude, opacidade da sombra, versões de origem do GND, GAT e RSW). Este plano estende `RoMapDataConverter` de modo que, quando o RSW existir, ele também o leia (por `RoRswReader`) e preencha `settings`, defina `hasSettings` e registre o hash do RSW entre suas dependências. Se o RSW estiver ausente, o asset é convertido sem settings (a SPEC-0005 se sustenta sozinha).
 - **Nome da música.** Não lido e não armazenado: a música de fundo está fora de escopo (spec §6, D12). O RSW não o guarda, e a tabela de música do cliente não é usada.
-- Água: o nível do plano e os valores de onda são armazenados em unidades Unity, mais o período de troca da textura (`TextureCycling`, quadros de 60 Hz, novo campo `waterAnimPeriod`; §4.10). A água é desenhada pelo §4.10 (FR-14, FR-31). A fonte (RSW, ou GND com zonas) é escolhida pelo reader, regras no §4.10.
+- Água: o nível do plano e os valores de onda são armazenados em unidades Unity, mais o período de troca da textura (`TextureCycling`, quadros de 60 Hz, novo campo `waterAnimPeriod`; §4.10). A água é desenhada pelo §4.10 (FR-14, FR-31). A fonte (RSW, ou GND com zonas) é escolhida pelas regras do §4.11 (revisão de 2026-12-20: o GND passa a ser lido).
+- **Revisão de 2026-12-20.** `MapSettings` ganha: a divisão e a lista de planos de água do GND (`waterSplitWidth`, `waterSplitHeight`, `MapWaterZone[] waterZones`, §4.11) e `backgroundColor` (§4.12). `MapData` ganha `MapEmitter[] emitters` (effecttool, §4.15) e `MapSkyData sky` (mapskydata, §4.12). `RoMapDataConverter` continua o único dono do asset (D6): lê também o GND (água), o `effecttool/<mapa>.lub` e o `mapskydata.lub`, e registra o hash de cada um como dependência; `RulesVersion` sobe. Os valores do GND e dos `.lub` são lidos só pelos adaptadores GRF (`RoGndReader`, `RoLubReader`).
 
 ### 4.6 A cena: `RoMapConverter`, `RoMapSceneBuilder`
 
@@ -262,16 +299,16 @@ Satisfaz FR-14, FR-31, FR-32. O RSM não participa: os modelos só ficam sobre a
 | 1.9 | 2 (alb_ship, moc_pryd03) | 1.7 | sem cubo sob o nível |
 | 2.1 | 856 | 1.7 | no RSW; tipos 0 a 9 |
 | 2.2 a 2.5 | 71 | 1.7 | no RSW |
-| 2.6 e 2.7 | 65 | 1.8 e 1.9 (45 com zonas) ou sem GND no GRF (20) | **nível 0 no RSW; a água está no GND** |
+| 2.6 e 2.7 | 65 | 1.8 e 1.9 (45 com zonas) ou sem GND no GRF (20) | **nível 0 no RSW; a água está no GND** (§4.11, FR-33) |
 
 Consequências para o plano:
 - **Nenhum RSW anterior à 1.9**; as regras abaixo de 1.8 do D22 são só defensivas. O período de troca (1.9 em diante) existe em todos os mapas: 934 usam 3, os outros de 1 a 15, então o campo `waterAnimPeriod` é necessário.
-- **RSW 2.6 e 2.7 (65 mapas, 6,5%) não têm nível de água no RSW** (todos 0): o reader **não pode** usar a água do RSW nessas versões, ou criaria água fantasma onde o terreno passa de 0 (D22). A água deles é do GND 1.8 e 1.9 (45 mapas com zonas; as divisões vistas são 1×1, 3×3, 4×4, 7×8, 8×8, 3×9 e 10×9): fora desta entrega, issue `WaterSourceUnsupported`.
+- **RSW 2.6 e 2.7 (65 mapas, 6,5%) não têm nível de água no RSW** (todos 0): o reader **não pode** usar a água do RSW nessas versões, ou criaria água fantasma onde o terreno passa de 0 (D22). A água deles é do GND 1.8 e 1.9 (45 mapas com zonas; as divisões vistas são 1×1, 3×3, 4×4, 7×8, 8×8, 3×9 e 10×9): desenhada por plano a partir da revisão de 2026-12-20 (§4.11, FR-33). Os 20 mapas sem GND nos GRFs seguem sem água, com o aviso `WaterSourceMissing`.
 - **453 mapas com RSW anterior à 2.6 têm cubo sob o nível**; o maior é iz_dun02 (31.044 cubos). Tipos usados: 0 (275 mapas), 1 (34), 2 (40), 3 (60), 4 (7), 5 (23), 6 (3), 7 (1), 8 (6), 9 (4). **Os 10 tipos precisam de 32 quadros** (320 arquivos), e os opacos (4 e 6) são 10 mapas.
 - **22 mapas RSW anteriores à 2.6 (21 em 2.1 e `1@herbs` em 2.2) têm nível 0 e cubos sob ele** (por exemplo bra_fild01, gon_fild01, dic_in01, payg_cas01). O owner conferiu no cliente original (2026-12-18, dez mapas de campo, interior e castelo): **todos mostram água visível**. Logo o nível 0 é um nível válido e a regra de cubo vale para ele; nenhuma exceção para nível 0 (D25).
 - 22 mapas (variantes `_a`/`_b`/`_c`, `vr_*`, `itemmall`) não têm o GND com o nome do RSW dentro dos GRFs; o relatório os lista sem contagem de cubos.
 
-Regras (D22): RSW < 1.3 sem água; de 1.3 a 1.7 só o nível, com os demais valores padrão (tipo 0, altura 0,2, velocidade 2, pitch 50, período 3); de 1.8 em diante, tudo do arquivo; a 1.9 acrescenta o período; **RSW a partir da 2.6, ou GND com zonas, sem água por enquanto** (`WaterSourceUnsupported` uma vez e o mapa converte).
+Regras (D22, revisada na D26): RSW < 1.3 sem água; de 1.3 a 1.7 só o nível, com os demais valores padrão (tipo 0, altura 0,2, velocidade 2, pitch 50, período 3); de 1.8 em diante, tudo do arquivo; a 1.9 acrescenta o período; **RSW a partir da 2.6: a água vem das zonas do GND** (§4.11); o nível do RSW é ignorado. Um RSW anterior à 2.6 usa sempre o RSW, mesmo que o GND tenha zonas (nenhum caso real; teste sintético). O issue `WaterSourceUnsupported` deixa de existir: `WaterSourceMissing` (aviso, uma vez) cobre RSW ≥ 2.6 sem GND nos dados ou com GND sem zonas, e o mapa converte sem água.
 
 **Dados.** `RoRswWater` ganha `TextureCycling`; `MapSettings` ganha `waterAnimPeriod` (`Assign` e `RoMapSettingsBuilder` o preenchem; `RoMapDataConverter.RulesVersion` sobe). `WaveHeight` já fica em unidades Unity; velocidade e pitch ficam como armazenados.
 
@@ -288,14 +325,116 @@ O sinal de `cz` (linhas para o norte) e a constante de fase são ajustados pela 
 
 **Cena e saídas.** O builder cria, depois de `Effects` e antes de `Sun`, uma instância de prefab chamada `Water` diretamente sob a raiz do mapa (sem grupo e sem contagem), sem flags estáticas (o shader move os vértices). O prefab é por mapa, `Assets/Art/Imported/Water/<mapa>.prefab`, com malha (`<mapa>.mesh.asset`) e material próprios; a instância não tem overrides além do nome. `RoMapNames` ganha `Water` (contrato estável com a cena aditiva, §4.7) e `RoMapConverter.RulesVersion` sobe. A entrada do ledger lista malha, material e prefab como saídas, e o hash do array de texturas como dependência.
 
-**Fora desta revisão.** FR-15 (unidade coberta pela água) continua pendente: precisa de confirmação no cliente original (spec §6).
+**Revisão de 2026-12-20.** O FR-15 foi confirmado no cliente original e é o §4.13; a água do GND é o §4.11. A fila do material (`renderQueue`) da água passa a 2900 para que as unidades (fila 3000) sejam desenhadas depois dela (§4.13).
+
+### 4.11 Água por plano do GND: `RoGndWater`, `RoWaterPlan`, `RoWaterMesh.BuildSet` (fase 12)
+
+Satisfaz FR-33 (e FR-14, FR-31, FR-32 para cada plano).
+
+- **Leitura.** `RoGndReader` passa a copiar os blocos de água do GRF (`Gnd.Water`: `WaterSplitWidth`, `WaterSplitHeight`, `Zones`) para o novo `RoGnd.Water`; a nota do reader de que a água do GRF "nunca é usada" é revogada. Os membros de valor de cada zona (nível, tipo, altura, velocidade, pitch, período) são mapeados na T12.1, como a T0.2 fez para o RSW; valores tomados como o GRF os dá (D11).
+
+```csharp
+public sealed class RoGndWater { public int SplitWidth, SplitHeight; public RoGndWaterZone[] Zones; }   // ordem do arquivo
+public readonly struct RoGndWaterZone { public float Level; public int Type; public float WaveHeight, WaveSpeed, WavePitch; public int TextureCycling; }   // brutos, espaço Ragnarok
+// RoGnd.Water: nulo quando o GND (1.7 ou menos) não tem o bloco; Zones vazio quando o bloco não tem zonas
+```
+
+- **Fonte (D26).** `RoWaterRules.TryResolve` vira `RoWaterPlan RoWaterRules.Resolve(RoRsw rsw, RoGnd gnd, out RoIssueCode? issue)`. RSW < 2.6: um plano do RSW, pelas regras de versão do §4.10 (divisão 1×1). RSW ≥ 2.6: os planos são as zonas do GND e o nível do RSW é ignorado; sem GND nos dados, sem bloco ou sem zonas: plano vazio e `issue = WaterSourceMissing`. Cada plano vira um `MapWaterZone` (nível em unidades Unity, pela mesma conversão das alturas do terreno).
+- **Dados do mapa (FR-7).** `MapSettings` ganha `waterSplitWidth`, `waterSplitHeight` e `MapWaterZone[] waterZones` (`Level`, `Type`, `WaveHeight`, `WaveSpeed`, `WavePitch`, `AnimPeriod`, todos em unidades Unity). Para o RSW os campos escalares atuais continuam sendo o plano único e `waterZones` fica vazio. `bool TryGetWater(int col, int row, out MapWaterZone zone)` devolve o plano do cubo (o do GND, ou o escalar sintetizado). `MapWaterZones.IndexOf(col, row, width, height, splitW, splitH)` é estático e puro em `Uninarok.Map`: o importador, a malha e o runtime (§4.13) usam a mesma função.
+- **Cubo → plano (decisão do owner, 2026-12-20).** O cubo pertence ao plano da célula da grade onde cai: `zx = min(splitW−1, col·splitW / width)`, `zy = min(splitH−1, row·splitH / height)` (divisão inteira), `índice = zy·splitW + zx`. Sem parede e sem quad na divisa. A origem das linhas (sul ou norte) e o arredondamento do tamanho da célula são constantes nomeadas de `RoWaterZones`, ajustadas pela comparação lado a lado em icecastle (planos de nível 20 e 7).
+- **Malha.** `RoWaterMesh.BuildSet(RoGnd gnd, MapSettings s)` devolve `RoWaterMeshSet`: uma lista de `RoWaterGroup { RoWaterMaterialKey Key (tipo, altura, velocidade, pitch, período); RoWaterMeshData Mesh }`. Planos com a mesma chave dividem a malha (cada quad na altura do próprio plano); vértices só são compartilhados dentro do mesmo plano. A regra de cubo é a do §4.10, com o nível e a onda do plano do cubo. `RoWaterMesh.Build` atual passa a ser o caso de um plano do `BuildSet` (mesma saída para os mapas de RSW).
+- **Prefab e material.** `RoWaterPrefabBuilder` grava, por grupo `n`, `<mapa>.<n>.mesh.asset` e `water_<mapa>_<n>.mat`; o prefab `<mapa>.prefab` tem a raiz vazia e um filho `Water_<n>` por grupo (um só filho nos mapas de plano único; as saídas de FR-14 mudam de nome e `RoMapConverter.RulesVersion` sobe, D27). O material de cada grupo usa o array do tipo (`ctx.WaterTexture(tipo)`); `RoWaterTextureConverter.TypeCount` passa de 10 para 12, porque os planos de icecastle, jor_back3 e 1@iwp usam os tipos 10 e 11 (texturas já extraídas). Um tipo sem quadros dá `WaterTextureMissing` e omite só aquele grupo.
+- **Verificar antes (T12.1):** mapear os membros GRF das zonas; ler 1@iwp e bl_grass (plano único), icecastle e jor_back3 (grade) e registrar divisão, ordem das zonas, níveis e tipos em `evidence/life-survey.md`; conferir que nenhum plano usa tipo fora de 0 a 11.
+
+### 4.12 Fundo e céu: `MapBackdrop`, `MapSky` (fases 12 e 18)
+
+Satisfaz FR-34 (fundo preto) e FR-30 (céu do `mapskydata`).
+
+- **Fundo (FR-34).** O que o cliente original mostra entre as casas é a cor de limpeza da tela onde não há geometria. `MapSettings.backgroundColor` (preto por padrão; a `BG_Color` do `mapskydata` quando houver entrada, §4.15) é aplicada à câmera do jogo ao carregar o mapa: `MapBackdrop.Apply(Camera cam, MapSettings s)` guarda o estado anterior da câmera e define `clearFlags = SolidColor` e `backgroundColor`; `Reset(Camera)` restaura. `WorldBootstrap.CompleteMap` chama `Apply` com a câmera das unidades (`UnitSystem.Camera`) e `LeaveMap` chama `Reset`. A cena do mapa fixa `RenderSettings.skybox = null` (o ambiente já é plano, §4.4) para o céu padrão não aparecer. A câmera fica na cena Bootstrap, por isso a aplicação é do runtime e não da cena do mapa. A fase 12 entrega só o preto; a `BG_Color` chega com a fase 18.
+- **Céu (FR-30), fase 18.** Dados de `MapData.sky`:
+
+```csharp
+[Serializable] public struct MapSkyData { public bool HasEntry; public Color Background; public bool Stars; public bool BackgroundFog; public MapCloudLayer[] Clouds; }
+[Serializable] public struct MapCloudLayer { public int Count; public float CullDist; public Color Color; public float Size, SizeExtra, ExpandRate;
+    public float AlphaIncTime, AlphaIncTimeExtra, AlphaIncSpeed, AlphaDecTime, AlphaDecTimeExtra, AlphaDecSpeed; public float Height, HeightExtra; }
+```
+
+  `MapSky` (runtime, `Uninarok.MapLife`) cria, por camada, um `ParticleSystem` de nuvens (D31): `Count` partículas escalonadas; tamanho sorteado em `[Size, Size + SizeExtra]`; crescimento `ExpandRate`; vida = tempo de subida + permanência + tempo de descida, com `Alpha_Inc_*`/`Alpha_Dec_*` como curva de alfa; altura `Height + sorteio(HeightExtra)` acima do terreno; sumida além de `CullDist`. Estrelas (`Stars`): um sistema de pontos numa esfera longe, que segue a câmera e só existe com `Stars`. Mapa sem entrada: nada muda. `BG_Fog`: semântica no cliente a ser confirmada na T18.1 (provável neblina com a `BG_Color`); sem confirmação, não é desenhada e vai ao owner. A textura das nuvens e a das estrelas são texturas de efeito do cliente, nomes achados na T18.1; ausente: um aviso por arquivo e a camada usa um disco macio gerado.
+- **Verificar antes (T18.1):** decompilar `mapskydata.lub`, listar as 80 entradas (16 com estrelas, 16 com neblina de fundo, 26 camadas de nuvens), conferir que o `RoLuaReader` as lê (§4.15) e achar as texturas no cliente.
+
+### 4.13 Unidade na água: `UnitWaterTint`, `RoSprite` (fase 13)
+
+Satisfaz FR-15 (confirmado no cliente original em 2026-12-20: sprite inteiro, parte submersa tingida, sem corte).
+
+- **Como.** O sprite não é cortado nem recebe a água por cima: ele mesmo tinge os pixels abaixo da linha da água. `RoSprite.shader` ganha as propriedades `_WaterLevel` (altura mundial do plano, padrão −1e6 = sem água), `_WaterTint` (cor azulada) e `_WaterStrength`, e a posição mundial no fragmento; abaixo de `_WaterLevel` o fragmento faz `rgb = lerp(rgb, rgb · _WaterTint.rgb, _WaterStrength)`. Os quads do sprite são verticais (SPEC-0009 FR-16), então a altura mundial do fragmento é linear no quad.
+- **Constantes.** `RoWaterRules.UnitTint` e `UnitTintStrength` (padrões a ajustar na comparação em izlude, T13.3), como as demais constantes de água.
+- **Plano da unidade.** `UnitWaterTint` (`Uninarok.World.View`) atualiza, quando a unidade muda de célula, o `_WaterLevel` do seu `SpriteActor` por um `MaterialPropertyBlock` reutilizado (sem alocação), com `MapSettings.TryGetWater(col, row)` do §4.11; a linha da água é o nível do plano, sem a onda (a onda tem até 0,3 unidade; D28). Célula sem plano: `_WaterLevel` volta ao padrão.
+- **Ordem de desenho.** O material da água passa a `renderQueue` 2900, de modo que o sprite (fila 3000, `ZWrite Off`) é desenhado depois e fica inteiro à vista, em vez de a água o cobrir por inteiro. O terreno e os modelos continuam a esconder o que está atrás deles pelo teste de profundidade.
+- **Verificar antes (T13.1):** confirmar que `SpriteActor` expõe os renderers para o property block e que `_Surface`/fila da água não afetam os efeitos (SPEC-0012) desenhados sobre a água.
+
+### 4.14 Lâmpadas: `Light` pontual, `RoLit`, `RoSprite`, `MapLampSwitch` (fase 14)
+
+Satisfaz FR-25, FR-26, FR-27, FR-28.
+
+- **Luzes reais da engine (D29).** O `RoMapSceneBuilder` acrescenta a cada objeto do grupo `Lights` um `Light` do URP: `type = Point`, `color` e `range` do `MapLightMarker`, `intensity = RoLampRules.Intensity`, `shadows = None`, `lightmapBakeType = Realtime`, `renderMode = ForcePixel`. O marcador continua guardando os parâmetros (FR-9). Nada é baked. Para que todas as lâmpadas à vista valham ao mesmo tempo, sem o limite por objeto de 4 do asset atual (`m_AdditionalLightsPerObjectLimit`), o renderer do jogo passa ao caminho **Forward+** do URP (mudança de asset do projeto, T14.1; a regra do spec §6 proíbe um limite pequeno por objeto).
+- **`RoLit` (soma separada, FR-25, FR-27).** O passe de frente continua dando `albedo · min(1, ambiente + sol)` (D21), mas a luz adicional deixa de entrar na soma limitada: o passe chama o cálculo do URP só com ambiente e sol e soma as luzes adicionais à parte, com o laço do URP compatível com Forward+ (`LIGHT_LOOP_BEGIN`): `cor = albedo · (min(1, ambiente + sol) + lâmpadas)`, com `lâmpadas = Σ cor · distanceAttenuation · lerp(1, saturate(N·L), RoLampRules.NormalWeight)`. A sombra do sol só reduz o sol, como no FR-8. Vale para terreno e modelos (ambos usam `RoLit`).
+- **`RoSprite` (FR-26).** A soma das lâmpadas `L` na posição do pivô da unidade (uma amostra por unidade, contínua no espaço, sem salto entre células) vira `k = saturate(max(L.r, L.g, L.b))` e `tom = lerp(1, L / max(L.r, L.g, L.b, ε), k)`; o sprite sai `rgb · tom`, nunca mais claro que a textura. A função é a hipótese do plano (o spec dá só o comportamento) e as constantes de `RoLampRules` (`Intensity`, `NormalWeight`, `LampTintStrength`) são ajustadas pela comparação em iz_int e izlude (T14.5).
+- **Chave de dev (FR-28).** `MapLampSwitch` (`Uninarok.MapLife`, só sob `#if UNITY_EDITOR || DEVELOPMENT_BUILD`) liga e desliga os `Light` do grupo (lista em cache, sem alocação) e o global `_RoLampsOn`; `MapDevCommands` (`Uninarok.World.Dev`) registra `/lamps [on|off]` (sem argumento alterna). A linha vai para `docs/devtools-commands.md` na mesma tarefa; em release nem o comando nem `MapLampSwitch` existem.
+- **Orçamento (FR-28).** Medido no mapa com mais lâmpadas do cliente completo, na pior vista, a 1920×1080, lâmpadas ligadas e desligadas (a diferença é o custo), no PC de referência do owner (D35); lixo de memória medido pelo `ProfilerRecorder` de `GC.Alloc`.
+- **Verificar antes (T14.1):** (a) o relatório `Map Life Survey` dá as lâmpadas por mapa e o pior caso; (b) Forward+ no asset do jogo, sem regressão em unidades, efeitos, água e interface; (c) o `RoLit` separa a soma do sol da das lâmpadas com o URP 17.7; (d) o limite de luzes visíveis do Forward+ na plataforma alvo. Se (b) ou (c) falharem, o desvio é registrado em D e a alternativa é um arranjo global de lâmpadas com seleção por CPU (rejeitado na D29 por reescrever o culling que o URP já tem).
+
+### 4.15 Leitores de `effecttool` e `mapskydata`: `RoEffectToolTable`, `RoSkyTable` (fase 15)
+
+Satisfaz FR-17, FR-29, FR-30 (leitura) e FR-34 (`BG_Color`).
+
+- **Cadeia (sem parser novo).** `ctx.Source` entrega os bytes de `luafiles514/lua files/effecttool/<mapa>.lub` e `luafiles514/lua files/mapskydata/mapskydata.lub`; `RoLubReader.TryRead(path, bytes, RoLubEncoding.Cp949, out lua, out reason)` (GRF, `Core/Formats`) devolve o texto Lua decompilado; `RoLuaReader.TryRead(lua, options, imports, out chunk, out reason)` (puro) devolve o `RoLuaChunk`. Os intérpretes novos recebem o chunk e entregam dados puros:
+
+```csharp
+public readonly struct RoEmitterInfo { public Vector3 Dir1, Dir2, Gravity, Pos; public float Radius, Rate, Size, Life, Speed;
+    public Color Color; public string Texture; public int SrcMode, DestMode, MaxCount; public bool ZEnable; }   // brutos (espaço Ragnarok)
+public static class RoEffectToolTable { public static bool TryParse(RoLuaChunk chunk, string map, out RoEmitterInfo[] emitters, out string reason); }   // tabela _<mapa>_emitterInfo
+public static class RoSkyTable { public static bool TryParse(RoLuaChunk chunk, string map, out RoSkyEntry entry, out string reason); }   // MapSkyData["<mapa>.rsw"]; entry nulo: mapa sem entrada
+```
+
+- **Se o `RoLuaReader` recusar o arquivo.** Se `MapSkyData["x.rsw"] = { ... }` (atribuição com chave de índice no topo), expressões ou outro trecho dos `.lub` forem recusados, o `RoLuaReader` é estendido (com teste em `RoLuaReaderTests`), sem criar um segundo parser (D30). O que o GRF decompilar de forma ilegível vira um aviso por arquivo (`CorruptFile`) e o mapa converte sem aquele dado.
+- **Ausência não é erro.** Um mapa sem `effecttool/<mapa>.lub` na pasta de dados, ou sem entrada no `mapskydata`, não tem emissor nem céu e não gera aviso (o cliente tem 189 e 80; a pasta de trabalho do owner tem 179 `effecttool`, SPEC-0012 §6).
+- **Dados do mapa.** `RoMapDataConverter` converte `RoEmitterInfo` em `MapEmitter` (posição e vetores no espaço Unity por `RoSpace`; `SrcMode`/`DestMode` mantidos como códigos de mistura do D3D, os mesmos que o `EffectBlend` da SPEC-0012 lê) e grava `MapData.emitters`; `RoSkyEntry` vira `MapData.sky`, e a `BG_Color` vai a `MapSettings.backgroundColor` (§4.12). Os hashes dos dois `.lub` entram como dependências do ledger.
+- **Verificar antes (T15.1):** decompilar `prontera.lub`, `bl_grass.lub`, `sec_in03.lub` e o `mapskydata.lub` pelo `RoLubReader`, passar o texto ao `RoLuaReader` e registrar em `evidence/life-survey.md` a forma exata das tabelas, as unidades e se as entradas do `effecttool` têm nome ou id que as ligue aos efeitos do RSW (insumo da deduplicação do §4.16).
+
+### 4.16 Emissores: `MapEmitters` (fase 15)
+
+Satisfaz FR-17 (efeitos do RSW) e FR-29 (`effecttool`).
+
+- **Efeitos do RSW (FR-17).** Para cada `MapEffectMarker`, `MapEmitters` pede à tabela da SPEC-0014 o efeito do `Preset` e o toca em laço na posição do marcador por `SkillMoments.StartEffect(presetId, SkillPlace.Point(posição), agora, grupo, loop: true)`. O efeito do RSW fica no ponto do marcador, com a altura dele (a fumaça da chaminé sai no topo, não no chão); como `SkillPlace` só tem tipos de célula e de unidade, ele ganha o tipo `Point` com um `Vector3` (mudança pequena e testada em `Uninarok.World`, D36). O intervalo de repetição é `max(Delay do marcador, duração do efeito)` quando as partes não estão em laço; `A` a `D` são repassados como os parâmetros de lançamento do marcador (significado confirmado na T16.1). Um preset ausente da tabela dá **um** aviso por id nomeando o mapa (agregado por `MapEmitters`), e o mapa segue.
+- **Emissores do `effecttool` (FR-29).** Cada `MapEmitter` vira um `ParticleSystem` do Unity (D31), criado uma vez ao carregar o mapa e destruído ao sair: forma esfera de raio `Radius`; `emission.rateOverTime = Rate`; vida `Life`; tamanho `Size`; cor `Color`; `maxParticles = MaxCount`; velocidade `Speed` sorteada entre as direções `Dir1` e `Dir2` (`velocityOverLifetime` em modo de duas constantes); `Gravity` por `forceOverLifetime`; simulação em espaço mundial; mistura pelo par `SrcMode`/`DestMode` (tabela do `EffectBlend`); `ZEnable` define o teste de profundidade do material; textura de efeito pelo catálogo da SPEC-0012. `cullingMode = Pause` fora da vista e emissores a mais de `MapEmitters.ActiveCells` (25 células, a pista do spec §6) do foco da câmera ficam parados. Textura ausente: um aviso por arquivo e um disco macio.
+- **Sem duplicar (FR-29).** Um emissor do `effecttool` é descartado quando um marcador do RSW toca, a menos de 1 célula dele, um efeito cujas partes usam a mesma textura do emissor; a regra e o raio são `RoEmitterDedupe` (puro, testado) e ajustados pela comparação em prontera (3 emissores de fumaça `effect\smoke1.bmp`); a regra é a hipótese do plano, confirmada na T16.1 com o que o `effecttool` e o RSW trazem (ver §9).
+- **Verificar antes (T16.1):** abrir o RSW e o `effecttool` de prontera, listar os ids de preset dos 152 efeitos e quais existem na tabela da SPEC-0014, e fixar o significado de `Delay`, `A` a `D`.
+
+### 4.17 Portais: `MapPortals` (fase 16)
+
+Satisfaz FR-16.
+
+- `MapPortals` (`Uninarok.World.View`, ligado ao `WorldPresenter.Sync` pelo `MapLifeBinder`): para cada entidade de job 45 que aparece, `SkillMoments.StartEffect(321, SkillPlace(Cell, x, y), agora, grupo, loop: true, unit: true)` uma vez por id de entidade; quando a entidade some ou o mapa muda (`LeaveMap`), `EndGroup`. O job 139 (portal oculto) não gera nada. A unidade é "à vista" enquanto o servidor a mantém na lista de entidades; o custo é o do FR-9 da SPEC-0012. O sprite do job 45 continua sem desenho (SPEC-0009 FR-2): só o efeito aparece.
+- O efeito 321 já está na tabela (SPEC-0014 FR-4: partes `ring_blue` e `pok1`, SPEC-0012 FR-7); a T16.1 confirma isso no banco antes de ligar.
+
+### 4.18 Clima e noite: `MapAtmosphere`, `MapWeatherVolume`, `MapNight` (fase 17)
+
+Satisfaz FR-18 a FR-24.
+
+- **Entrada.** O servidor pede o clima com o pacote de efeito sobre o personagem (`@snow`, `@fog`, `@sakura`, `@leaves`, `@clouds`) e a noite pelo estado do personagem. Nenhuma spec decodifica esses pacotes hoje (`ZC_NOTIFY_EFFECT` e o estado de noite não estão no `WorldSession`; D34): a T17.1 confere no código do Hercules (`PACKETVER` 20220406) quais pacotes são e o plano trata a decodificação mínima, para o `WorldSession` levantar `MapEffectRequested(unitId, effectId)` e `NightChanged(bool)`, como parte do FR-18. Fica como pendência do owner (§9).
+- **Estado (puro, testado).** `MapAtmosphere` guarda o conjunto de climas ativos (`Snow` 162, `Rain` 161, `Sakura` 163, `Leaves` 333, `Fog` 515, `Clouds` 233 e 516) e `Night`. `Request(int effectId)` devolve `Started`, `AlreadyActive` (pedido repetido não duplica), `OneShot` (fogos 297, 299 e 301) ou `Ignored`; climas diferentes se somam; `Reset()` (chamado em `LeaveMap`) apaga tudo. O clima dura até sair do mapa (FR-18).
+- **Neve, chuva, folhas (FR-19 a FR-21).** `MapWeatherVolume` (`Uninarok.MapLife`) tem um `ParticleSystem` por clima (D31) num suporte que segue o foco da câmera, com forma de caixa sobre a área visível (`AreaFor(Camera)` calcula a caixa a partir do frustum no chão), de modo que a área visível fica coberta enquanto o personagem anda. Valores (textura de efeito do cliente, taxa, velocidade, vento, tamanho, cor, mistura) ficam em `MapWeatherSettings` (ScriptableObject), ajustáveis sem código. Os ids 161, 162, 163 e 333 identificam o pedido e não precisam existir na tabela da SPEC-0014 (§9).
+- **Neblina (FR-22).** Neblina do `RenderSettings` (linear) com cor e distâncias de `MapWeatherSettings`; o `RoLit` e a água já recebem a neblina do URP, e o `RoSprite` ganha `MixFog` para as unidades se enevoarem junto. A interface (UI Toolkit, desenhada à parte) não é afetada. Reset restaura a neblina do mapa. A intensidade é incerta (spec §6) e é ajustada na comparação.
+- **Noite (FR-23).** `MapNight` cria um `Volume` global com um `VolumeProfile` (`Assets/Data/Map/NightProfile.asset`: `Color Adjustments` com filtro de cor e exposição) e leva o peso de 0 a 1 em `NightFadeSeconds` ao receber `NightChanged(true)`, e de volta a 0 com `false`. Escurece o que a câmera do mundo desenha (terreno, modelos, sprites, efeitos, água) e não a interface. A câmera do jogo precisa de pós-processamento ligado; a T17.1 verifica e mede o custo.
+- **Nuvens e fogos (FR-24).** As nuvens dos efeitos 233 e 516 são o componente `MapCloudField` (§4.12) com a configuração padrão de `MapWeatherSettings`; os fogos tocam pelo efeito do id (`SkillMoments.StartEffect(id, SkillPlace(Unit, personagem))`) e, se o id não estiver na tabela, dão um aviso uma vez.
+- **Verificar antes (T17.1):** pacotes e estado de noite no Hercules; quais assets do cliente desenham cada clima (o `rustnarok` cita sprites de efeito em `weather.rs`, SPEC-0014 `rustnarok-paths.md`); pós-processamento na câmera.
 
 ## 5. Threading e ciclo de vida
 
 Satisfaz FR-12.
 
 - Thread principal, síncrono, dentro do lote do PLAN-0002 §4.10. A cena é construída em memória por job e fechada ao fim do job (`finally`); `EditorUtility.UnloadUnusedAssetsImmediate` roda a cada 200 jobs. Um mapa de 1400 instâncias são alguns MB de objetos de cena; nenhum estado sobrevive a um job.
-- Em runtime nada deste plano roda: o player tem apenas a cena, os prefabs, o terreno, os dados do mapa e os componentes marcadores.
+- Até a revisão de 2026-12-20 nada deste plano rodava em runtime: o player tinha só a cena, os prefabs, o terreno, os dados do mapa e os marcadores. Da revisão em diante, rodam na thread principal (API do Unity): `MapBackdrop`, `MapEmitters`, `MapSky`, `MapWeatherVolume` e `MapNight` (criados ao carregar o mapa e destruídos em `LeaveMap`), `MapPortals` e `UnitWaterTint` (no `Sync` do presenter) e `MapLampSwitch` (só dev). A leitura de `.lub` (GRF e `RoLuaReader`) é só do importador; o runtime lê dados serializados. Sem alocação por quadro: `MaterialPropertyBlock` reutilizado, listas em cache, `ParticleSystem` criados uma vez por mapa; a decodificação dos pacotes de clima e de noite roda onde o `WorldSession` já decodifica (SPEC-0010).
 
 ## 6. Plano de testes
 
@@ -313,7 +452,7 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | `RoMapAdditiveTests` | 11 | uma cena aditiva com um objeto personalizado é idêntica byte a byte após a reconversão e seu objeto ainda resolve sob os nomes estáveis |
 | `RoMapBatchTests` | 12 | um lote de três mapas sintéticos com um modelo compartilhado converte o modelo uma vez, termina com uma lista de resultados completa, um mapa com falha não impede os outros, um segundo lote não muda nada |
 | `RoWaterMeshTests` | 14 | um quad por cubo com topo texturizado e algum canto abaixo de `nível − altura`; cubo sem topo ou todo acima fica de fora; vértices compartilhados e todos na altura do nível; UV `cubo / 5`; nenhum cubo qualificado → malha vazia |
-| `RoWaterRulesTests` | 14, 31 | por versão do RSW: < 1.3 sem água, 1.3 a 1.7 com os padrões, ≥ 1.8 com os valores do arquivo (arquivos sintéticos de `RswTestFiles`); água no GND com zonas reporta `WaterSourceUnsupported` uma vez e converte sem água; `waterAnimPeriod` chega ao `MapSettings` |
+| `RoWaterRulesTests` | 14, 31 | por versão do RSW: < 1.3 sem água, 1.3 a 1.7 com os padrões, ≥ 1.8 com os valores do arquivo (arquivos sintéticos de `RswTestFiles`); RSW ≥ 2.6 com zonas no GND usa as zonas e ignora o nível 0 do RSW; RSW ≥ 2.6 sem GND ou sem zonas reporta `WaterSourceMissing` uma vez e converte sem água; RSW < 2.6 com zonas no GND usa o RSW; `waterAnimPeriod` chega ao `MapSettings` |
 | `RoWaterAnimationTests` | 31 | quadro 0 a 31 e volta (período 3: 96 quadros por ciclo); fase e deslocamento para uma tabela de tempos, velocidades, pitches e posições; altura 0 não desloca |
 | `RoWaterTextureTests` (`NeedsData`) | 32 | cada um dos tipos 0 a 9 gera um `Texture2DArray` de 32 quadros; um quadro ausente gera `WaterTextureMissing` uma vez e o mapa converte sem água; a segunda conversão é `Skipped` |
 | `RoWaterShaderTests` | 31 | `Uninarok/RoWater` compila sem mensagens; um quad com altura de onda 0 mostra o quadro do tempo dado; os tipos 4 e 6 saem opacos e os outros com opacidade 0,6; a malha não recebe luz do sol |
@@ -321,6 +460,33 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | `RoRswReaderTests` (`NeedsData`) | 1, 3 | os três mapas de referência são lidos pelo GRF com as contagens de `reference-models.md` §4 (1303, 552 e 570 referências de modelo, 62, 90 e 23 modelos distintos); uma cópia truncada retorna false com um motivo e nunca lança exceção |
 | `RoMapGroundContactTests` (`NeedsData`) | 4 | os 20 ou mais modelos de amostra de `ground-contact.json` ficam à distância vertical registrada do terreno dentro da tolerância registrada |
 | `RoMapReferenceTests` (`NeedsData`) | 1 a 12 | cada mapa de referência converte sem falha; o número de instâncias por grupo é igual às contagens do arquivo; todo modelo distinto convertido; um segundo lote pula tudo |
+
+Testes da revisão de 2026-12-20 (`[Ignore("pending Tn")]` até a tarefa de implementação, como na fase 11; **test-first**: os puros e os de shader; os de PlayMode e de dados vêm com a implementação):
+
+| Classe de teste | FR | Verificações |
+|---|---|---|
+| `RoGndWaterReaderTests` (`NeedsData`) | 33 | 1@iwp e bl_grass têm um plano; icecastle e jor_back3 têm a grade do levantamento (divisão e número de zonas); valores de cada zona iguais aos do GRF; GND 1.7 não tem bloco |
+| `RoWaterZonesTests` | 33 | `IndexOf` nas bordas e nos cantos, mapa não quadrado, divisão não exata (200 por 7); todo cubo em um só plano; `MapSettings.TryGetWater` devolve o plano certo e o sintetizado no RSW |
+| `RoWaterMeshTests` (ampliado) | 33, 14 | dois planos de níveis 20 e 7: cada cubo em um só plano, sem quad duplicado, sem quad ou parede na divisa, quad na altura do próprio plano; grupos por chave de material; plano único igual ao `Build` anterior |
+| `RoWaterTextureTests` (ampliado, `NeedsData`) | 32, 33 | os tipos 10 e 11 geram `Texture2DArray` de 32 quadros; tipo 12 é recusado |
+| `RoMapSceneTests` (ampliado) | 33 | mapa de grade tem `Water` com um filho por grupo e nenhum `Water` num RSW 2.6 sem zonas; mapa de plano único com um filho |
+| `MapBackdropTests` | 34 | `Apply` põe cor sólida preta, ou a `BG_Color`; `Reset` devolve o estado anterior da câmera; cena do mapa sem skybox |
+| `RoSpriteWaterShaderTests` | 15 | compila sem mensagens; fragmento acima de `_WaterLevel` fica igual; abaixo, tingido pela cor e pela força; sem corte (alfa igual); `_WaterLevel` padrão não muda nada; a fila da água é menor que a do sprite |
+| `UnitWaterTintTests` | 15 | mudar de célula entre planos muda o nível; célula sem plano volta ao padrão; sem alocação |
+| `RoLuaReaderTests` (ampliado, se a T15.1 exigir) | 17, 29, 30 | atribuição `Nome["chave"] = {...}` no topo e os trechos que os `.lub` reais usam |
+| `RoEffectToolTableTests`, `RoSkyTableTests` | 29, 30, 34 | texto Lua de amostra (os campos `emitterInfo` e `MapSkyData` do spec §6) vira os dados esperados; entrada ausente; campo faltando usa o padrão e avisa; `BG_Color` |
+| `RoEffectToolTableDataTests`, `RoSkyTableDataTests` (`NeedsData`) | 29, 30 | prontera tem 3 emissores com `effect\smoke1.bmp`; `mapskydata` tem 80 entradas, 16 com estrelas, 16 com neblina de fundo, 26 camadas de nuvens; 189 `effecttool` legíveis |
+| `RoMapLifeSurveyTests` (`NeedsData`) | 25 a 30, 33 | o relatório lista lâmpadas, emissores, céu e zonas por mapa e dá o mesmo texto em duas execuções |
+| `RoLitLampShaderTests` | 25, 27 | lâmpada soma depois do limite do sol (chão ao sol continua a mudar de cor); a sombra do sol não reduz a lâmpada; alcance e posição; modelo e terreno recebem; desligada, o resultado é o de antes |
+| `RoSpriteLampShaderTests` | 26 | tom muda dentro do alcance e volta fora; nunca mais claro que a textura; contínuo ao andar (sem degrau entre duas posições vizinhas) |
+| `MapLampsTests` | 25, 28 | o builder cria um `Light` por lâmpada, com cor e alcance do marcador, sombras desligadas, tempo real; `MapLampSwitch` liga e desliga todos; `/lamps` registrado só em dev |
+| `MapLampsPlayTests` (PlayMode, `NeedsData`) | 28 | no mapa com mais lâmpadas, nenhuma some ao mover a câmera; GPU ligado menos desligado ≤ 1 ms; `GC.Alloc` por quadro 0 |
+| `MapEmitterTests` | 17, 29 | o `ParticleSystem` criado reflete taxa, vida, tamanho, cor, máximo, gravidade e mistura do `MapEmitter`; `RoEmitterDedupe`: descarta o do `effecttool` junto de um do RSW com a mesma textura e mantém os demais; preset ausente dá um aviso por id |
+| `MapEmitterPlayTests` (PlayMode) | 17, 29 | parado em prontera com os emissores: 0 B por quadro; a fumaça repete |
+| `MapPortalsTests` | 16 | job 45 começa o efeito 321 em laço na célula; job 139 nada; entidade que some ou troca de mapa termina o grupo; um por entidade |
+| `MapAtmosphereTests` | 18 a 24 | pedido repetido não duplica; climas diferentes se somam; `Reset` apaga; fogos são `OneShot`; id desconhecido é `Ignored`; noite liga e desliga |
+| `MapWeatherVolumeTests` | 19 a 22 | a caixa de `AreaFor(Camera)` cobre o frustum no chão e acompanha o foco; taxa proporcional à área; neblina liga e restaura; a interface não é afetada (o `Volume` só age sobre a câmera do mundo) |
+| `MapSkyTests` | 30 | camada de nuvens cria um sistema com a quantidade e a vida esperadas; mapa sem entrada não cria nada; estrelas só com `Stars` |
 
 **Verificações manuais** (registradas no PR com capturas de tela):
 
@@ -331,6 +497,7 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 - FR-11: adicionar um objeto personalizado na cena aditiva, reconverter, abrir com `Tools/Ragnarok/Open Map`.
 - FR-13: selecionar o objeto do mapa e ver o retângulo, a origem e os eixos.
 - FR-14, FR-31: prt_fild08 (tipo 1, onda lenta), prontera (fontes e canais) e izlude (mar) lado a lado com o cliente original: margem, ritmo da troca de textura, amplitude e ritmo das ondas, opacidade; iz_int sem água. Zero alocação por quadro parado no mapa com água (Profiler).
+- Revisão de 2026-12-20, sempre com a imagem do cliente original ao lado (memória do owner: mostrar a comparação): FR-33 em 1@iwp ou bl_grass (plano único) e em icecastle e jor_back3 (grade; margem e ritmo de cada plano, sem fresta nem sobreposição); FR-34 no mapa inicial (preto entre as casas); FR-15 numa parte rasa de izlude; FR-25 a FR-27 em izlude e iz_int, lâmpadas ligadas e desligadas; FR-16 em prontera (warp sul); FR-17 e FR-29 em prontera (fumaça das chaminés, cada efeito uma vez); FR-18 a FR-24 num Hercules local com `@snow`, `@fog`, `@sakura`, `@leaves`, `@clouds` e `@night`/`@day` (clima repetido, soma, warp para mapa sem clima, interface nítida); FR-30 num mapa com entrada em `mapskydata`. Medições: FR-28 (GPU e `GC.Alloc`) e zero alocação parado com emissores, portais e clima.
 
 ## 7. Migração e compatibilidade
 
@@ -340,6 +507,9 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 - O FR-3 do PLAN-0003 (recentralização do modelo / contato com o terreno) é encerrado pela tarefa de contato com o terreno daqui.
 - As regras de `.gitattributes` do PLAN-0002 §7 não cobrem as cenas geradas `*.unity` em `Assets/Scenes/Maps/`; as cenas permanecem em texto e não vão para LFS a menos que a T7.2 mostre um problema de tamanho (uma cena com 1400 instâncias de prefab tem algumas centenas de KB).
 - Contrato com o PLAN-0007: nenhum (sprites não são objetos de mapa aqui). Uma spec posterior posiciona NPCs e monstros em células do mapa usando `MapData`.
+- **Revisão de 2026-12-20.** Reconverter regenera cenas e assets de água (nomes de saída da água mudam, D27); a cena aditiva não é tocada. `RoMapDataConverter` e `RoMapConverter` sobem `RulesVersion`. O issue `WaterSourceUnsupported` é removido de `RoIssueCode` e `WaterSourceMissing` entra no lugar; nenhum teste commitado deve depender do antigo. `RoRswLighting`, `RoLit` e `RoSprite` mudam de contrato só pelo que o §4.13 e o §4.14 descrevem; os materiais existentes continuam válidos.
+- **Código de outras specs que a revisão altera:** `SkillPlace` ganha o tipo `Point` (SPEC-0015, D36); `WorldSession` ganha dois eventos e o decodificador dos pacotes de clima e de noite (SPEC-0010, D34); `RoSprite.shader` (SPEC-0007, SPEC-0009); o asset do renderer URP passa a Forward+ (D29). Cada uma é uma tarefa pequena, testada e listada nos commits.
+- **Documentação (mesmo commit do código).** `docs/devtools-commands.md`: `/lamps` (seção de mapa, SPEC-0006). `docs/editor-tools.md`: `Tools/Ragnarok/Reports/Map Life Survey…`. A aceitação de SPEC-0012 FR-7 ("unidades de job 45 continuam sem desenhar nada") passa a valer só para o sprite: o portal do FR-16 desenha o efeito, não o sprite.
 
 ## 8. Decisões
 
@@ -367,12 +537,28 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | D20 | (revisão 2026-12-10, espaço de cor) Com o projeto em Gamma (`docs/color-space.md`), ambiente e sol continuam as cores do RSW como armazenadas: o Unity as soma em gama, como o cliente. Ajuste só se a comparação de antes e depois afastar o mapa do original, e ele vai em `RoRswLighting`, com reconversão das cenas | Compensar no código a mudança de Linear para Gamma (as cores do RSW já são valores de gama) |
 
 | D21 | Decisão do owner (2026-12-10): a luz do terreno e dos modelos é limitada a 1 por canal, como no cliente, por um shader próprio pequeno (`Uninarok/RoLit`) que reaproveita o URP Simple Lit e a função de luz do URP; os materiais existentes são refeitos pelo importador (regras do material 2, reconversão forçada de modelos e terrenos). Substitui o ajuste em `RoRswLighting` previsto na D20 | Manter o URP Lit (chão claro demais em prontera e izlude); calibrar o sol por mapa (só acerta o chão plano); cópia do URP Lit inteiro (centenas de linhas para mudar uma); Shader Graph (não limita, §4.4) |
-| D22 | (owner aprovou 2026-12-18) Regras por versão: RSW < 1.3 sem água; 1.3 a 1.7 só o nível, com os padrões; RSW a partir da 2.6 ou GND com zonas (65 e 45 mapas do cliente completo) sem água por enquanto, com issue; água do GND é uma spec ou revisão futura. Os mapas abaixo da 1.9 não existem nos GRFs; os testes dessas versões usam arquivos sintéticos | Aplicar nível 0 a RSW antigos (água fantasma onde o terreno passa de 0); suportar vários planos do GND já (nenhum dado para verificar) |
+| D22 | (owner aprovou 2026-12-18; a parte do GND foi substituída pela D26 em 2026-12-20) Regras por versão: RSW < 1.3 sem água; 1.3 a 1.7 só o nível, com os padrões; RSW a partir da 2.6 ou GND com zonas: sem água por enquanto (agora: D26). Os mapas abaixo da 1.9 não existem nos GRFs; os testes dessas versões usam arquivos sintéticos | Aplicar nível 0 a RSW antigos (água fantasma onde o terreno passa de 0) |
 | D23 | (owner aprovou 2026-12-18) A água é um Shader Graph URP Unlit com `Texture2DArray` e deslocamento de vértice, animado só por `_Time`; um material por mapa | Script que troca textura e fase por quadro (alocação e custo por mapa, contra FR-31); shader escrito à mão (o Shader Graph já cobre vértice, array, opacidade e neblina; regra de ecossistema do CLAUDE.md, conferir na T11.1 que o URP do projeto não traz água pronta que sirva); uma textura por quadro com material por quadro |
 | D24 | (owner aprovou 2026-12-18) Um prefab de água por mapa (malha e material do mapa), instanciado como `Water` sob a raiz, sem grupo | Um prefab único com malha trocada por instância (override por instância, contra D3); a água dentro do prefab do terreno (o terreno é independente do RSW, PLAN-0004) |
 | D25 | Decisão do owner (2026-12-18): nível de água 0 no RSW (< 2.6) é água de verdade; a regra de cubo do §4.10 vale sem exceção. Conferido no cliente original em dez mapas de campo, interior e castelo (bra_fild01, gon_fild01, cmd_fild03, dic_in01, payg_cas01, yuno_in03, pvp_2vs2, alde_dun04, arug_cas02, lhz_dun04) | Tratar nível 0 como "sem água" (esconderia a água de 22 mapas) |
 
-Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime.
+Revisão de 2026-12-20 (spec aprovada pelo owner nesse dia; FR-15 a FR-30, FR-33, FR-34). Cada decisão abaixo é nova e vai ao owner na aprovação do plano; as que dependem de uma tarefa de verificação dizem qual.
+
+| # | Decisão | Alternativas rejeitadas |
+|---|---|---|
+| D26 | Água do GND por plano: com RSW ≥ 2.6 as zonas do GND são os planos e o nível do RSW é ignorado; o cubo pertence ao plano da célula da grade onde cai (divisão inteira, constantes ajustadas em icecastle), sem parede nem quad na divisa (decisão do owner); `WaterSourceMissing` no lugar de `WaterSourceUnsupported` | Parede ou quad de transição entre planos de níveis diferentes (o owner decidiu que não há); um plano só com o primeiro nível (errado em icecastle); manter a água do GND fora (FR-33 é Must) |
+| D27 | Um filho `Water_<n>` por grupo de material (tipo, altura, velocidade, pitch, período) sob a raiz do prefab de água; planos com o mesmo grupo dividem uma malha, cada quad na altura do seu plano. Os nomes das saídas de água mudam e `RulesVersion` sobe | Um prefab por plano (até 90 renderers e materiais por mapa); manter a raiz com o renderer e filhos só nos mapas de grade (dois formatos para testar) |
+| D28 | Unidade na água: o próprio `RoSprite` tinge os pixels abaixo do nível do plano (`_WaterLevel` por unidade, constante, sem a onda), e a água é desenhada antes dos sprites (fila 2900) | Deixar o sprite atrás da água translúcida (a água cobre o sprite inteiro, tingindo também a parte de cima); recorte por plano ou stencil (o spec proíbe corte); desenhar o sprite duas vezes (custo e ordem); seguir a onda (0,3 unidade de diferença, sem ganho visível) |
+| D29 | Lâmpadas como `Light` pontuais do URP em Forward+ (culling e aglomeração da engine), somadas em separado no `RoLit` e no `RoSprite`, fora do limite do FR-8; `/lamps` desliga os `Light`. Forward+ é mudança de asset do projeto, medida na T14.1 | Arranjo global de lâmpadas com seleção por CPU e laço no shader (reescreve o culling da engine e tem teto; fica como plano B, registrado como desvio se a T14.1 falhar); mapa de luz 2D gerado na carga (perde a altura e parece lightmap, o que a regra do owner evita); subir o limite por objeto do URP (o spec §6 diz que um limite pequeno não atende ao FR-28) |
+| D30 | Lua só pela cadeia existente `RoLubReader` (GRF) → `RoLuaReader` (puro) → intérpretes novos de tabela; se o `RoLuaReader` recusar um trecho dos `.lub`, ele é estendido, sem parser novo | Um parser de tabelas novo (duplica o de PLAN-0008); ler os bytes do `.lub` à mão (proibido: arquivos RO só via GRF) |
+| D31 | Partículas do mapa (emissores do `effecttool`, clima, nuvens e estrelas) são `ParticleSystem` do Unity criados uma vez por mapa. Avaliados: VFX Graph (a SPEC-0012 o recusou por usar compute shader, risco em mobile; o projeto tem o asset URP Mobile); o player de efeitos da SPEC-0012 (quads com keyframes, sem modelo de emissão, custo por partícula); sistema próprio com instancing (reescreve o que o Shuriken já faz, com pool e culling) | Os três acima |
+| D32 | Noite por `Volume` global do URP (`Color Adjustments`): escurece só o que a câmera do mundo desenha, sem tocar a interface, e cobre sprites, efeitos e água sem mexer em shader; neblina pelo `RenderSettings` com `MixFog` no `RoSprite` | Reduzir luzes e ambiente (sprites e efeitos não são lit e não escurecem); quad preto translúcido na frente da câmera (não é iluminação e some no ângulo); um multiplicador global em cada shader (4 shaders a manter) |
+| D33 | Fundo preto como cor de limpeza da câmera do jogo (`MapBackdrop`), definida ao carregar o mapa com `MapSettings.backgroundColor` (preto, ou `BG_Color`) | Um quad preto grande sob o mapa (aparece sobre o céu e custa fill rate); skybox preto (um asset a mais e o ambiente é plano) |
+| D34 | Clima e noite: o plano inclui a decodificação mínima dos pacotes (eventos no `WorldSession`) porque o FR-18 diz "ao chegar o pedido" e nenhuma spec a faz; os ids 161, 162, 163, 333, 515 e outros identificam o pedido, e o visual do clima é do `MapWeatherSettings`, não da tabela de efeitos da SPEC-0014 | Esperar uma spec de pacotes de efeito do servidor (o FR-18 a FR-24 ficaria sem como acontecer); desenhar o clima como efeitos da tabela (os ids não estão nela e a área visível não é âncora de efeito) |
+| D35 | O "PC de referência" do FR-28 é o PC do owner (a SPEC-0012 FR-9 mede no PC do owner); o pior mapa em lâmpadas sai do relatório `Map Life Survey` | Escolher um mapa sem medir |
+| D36 | Efeitos do RSW tocam por `SkillMoments.StartEffect` com um novo tipo `SkillPlace.Point(Vector3)`, para guardar a altura do marcador | Usar a célula (a fumaça sairia no chão); chamar `EffectSystem.Play` por parte e refazer atrasos, cópias e "uma vez" (duplica o `SkillMoments`) |
+
+Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime. **Revisão de 2026-12-20:** aprovar D26 a D36, em especial D29 (Forward+), D32 (pós-processamento na câmera), D34 (decodificação dos pacotes dentro desta spec) e D36 (mudança em `SkillPlace`); as respostas vão para §8, sem tabela à parte.
 
 ## 9. Riscos
 
@@ -388,6 +574,18 @@ Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de 
 | A fórmula de fase, o sinal de `cz` ou a opacidade vindos do roBrowser diferem do cliente original | São constantes nomeadas em `RoWaterRules` ajustadas na comparação lado a lado (T11.8); a spec já registra os números como pista |
 | Texturas de água não extraídas (tipos 0 a 9, 320 arquivos) | A T11.5 só começa com `texture/워터` povoada; sem ela o mapa converte sem água, com `WaterTextureMissing` |
 | Muitos modelos ausentes ou com falha | Um aviso por modelo, os placeholders mantêm a estrutura, o lote os lista uma vez |
+| (2026-12-20) Cubo → plano da água do GND (origem das linhas, arredondamento da célula) difere do cliente | Constantes nomeadas de `RoWaterZones`, ajustadas na comparação em icecastle (T12.5) e conferidas em jor_back3 |
+| (2026-12-20) Os membros GRF das zonas do GND não batem com o esperado | A T12.1 os mapeia e registra antes de qualquer código; nenhum parsing próprio |
+| (2026-12-20) Forward+ regride unidades, efeitos ou água, ou o `RoLit` não separa lâmpadas do sol | T14.1 mede antes; plano B (arranjo global + seleção por CPU) registrado como desvio na D29 |
+| (2026-12-20) Mapa não convertido com muitas lâmpadas passa o limite de luzes visíveis do Forward+ | `Map Life Survey` dá o pior caso; se passar, as mais fracas e distantes caem e o owner decide (FR-28 pede todas) |
+| (2026-12-20) A função do tom da unidade (FR-26) e a curva de queda (FR-25) não coincidem com o original | Constantes em `RoLampRules` ajustadas na comparação (T14.5); o spec já assume "parecido, não idêntico" |
+| (2026-12-20) O `RoLuaReader` recusa algum `.lub` decompilado | T15.1 testa os 189 e os 80; extensão do leitor com teste, sem parser novo |
+| (2026-12-20) 10 mapas têm `effecttool` no cliente mas não na pasta de dados do owner (189 contra 179) | Mapa sem arquivo não tem emissor e não avisa; o owner extrai os que faltam antes da comparação de FR-29 |
+| (2026-12-20) A regra de "sem duplicar" do FR-29 (mesma textura a menos de 1 célula) é só uma hipótese | T16.1 olha o RSW e o `effecttool` de prontera; sem uma ligação clara entre os dois, o owner decide a regra |
+| (2026-12-20) Ids de preset dos efeitos do RSW (152 em prontera) ausentes da tabela da SPEC-0014 | Um aviso por id; a lista vai ao owner (autorar o efeito é trabalho da SPEC-0014, não desta) |
+| (2026-12-20) Os pacotes de clima e de noite do Hercules e os assets que desenham cada clima não estão confirmados | T17.1 antes de qualquer código; sem confirmação, o FR-18 a FR-24 param e vão ao owner (D34) |
+| (2026-12-20) Pós-processamento ligado na câmera do jogo custa em mobile | T17.1 mede com o `Volume` em peso 0 e em 1; o `Volume` só é criado quando há noite |
+| (2026-12-20) Texturas de nuvem e estrela, e a semântica de `BG_Fog`, não estão nos dados conhecidos | T18.1 as acha no cliente; sem elas, disco macio gerado e `BG_Fog` fica fora, com pedido ao owner |
 
 ## 10. Rastreabilidade
 
@@ -407,5 +605,39 @@ Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de 
 | FR-12 | 4.8, 6 | `RoMapBatchTests`, `RoMapReferenceTests`; T7.2 (todos os mapas, a segunda execução pula tudo) |
 | FR-13 | 4.9, 6 | T6.1 (gizmos no prt_fild08, 0 µs sem nada selecionado); owner T8.4 |
 | FR-14 | 4.5, 4.6, 4.10, 6, D22, D24 | `RoWaterMeshTests`, `RoWaterRulesTests`, `RoMapSceneTests` (ampliado); comparação do owner T11.8 |
+| FR-15 | 4.13, 6, D28 | `RoSpriteWaterShaderTests`, `UnitWaterTintTests`; comparação do owner em izlude (fase 13) |
+| FR-16 | 4.17, 6 | `MapPortalsTests`; comparação do owner em prontera (fase 16) |
+| FR-17 | 4.15, 4.16, 6, D30, D31, D36 | `RoEffectToolTableTests` (preset e parâmetros), `MapEmitterTests`, `MapEmitterPlayTests`; comparação em prontera (fase 16) |
+| FR-18 | 4.18, 6, D34 | `MapAtmosphereTests`, decodificação dos pacotes; Hercules local (fase 17) |
+| FR-19 | 4.18, 6, D31 | `MapWeatherVolumeTests`, `MapAtmosphereTests`; `@snow` (fase 17) |
+| FR-20 | 4.18, 6, D31 | `MapWeatherVolumeTests`, `MapAtmosphereTests`; efeito 161 (fase 17) |
+| FR-21 | 4.18, 6, D31 | `MapWeatherVolumeTests`, `MapAtmosphereTests`; `@sakura` e `@leaves` (fase 17) |
+| FR-22 | 4.18, 6, D32 | `MapWeatherVolumeTests` (neblina e interface nítida); `@fog` (fase 17) |
+| FR-23 | 4.18, 6, D32 | `MapAtmosphereTests` (noite), teste do `Volume` que não toca a interface; `@night` e `@day` (fase 17) |
+| FR-24 | 4.12, 4.18, 6, D31 | `MapAtmosphereTests` (nuvens e fogos), `MapSkyTests` (camada de nuvens padrão); `@clouds` (fase 17) |
+| FR-25 | 4.14, 6, D29 | `RoLitLampShaderTests`, `MapLampsTests`; comparação em izlude e iz_int (fase 14) |
+| FR-26 | 4.14, 6, D29 | `RoSpriteLampShaderTests`; comparação em iz_int (fase 14) |
+| FR-27 | 4.14, 6, D29 | `RoLitLampShaderTests` (modelos); liga e desliga em iz_int (fase 14) |
+| FR-28 | 4.14, 6, D29, D35 | `MapLampsTests` (`/lamps` só em dev), `MapLampsPlayTests` (GPU e `GC.Alloc`); `RoMapLifeSurveyTests` (pior mapa) |
+| FR-29 | 4.15, 4.16, 6, D30, D31 | `RoEffectToolTableTests`, `RoEffectToolTableDataTests`, `MapEmitterTests` (`RoEmitterDedupe`); comparação em prontera (fase 16) |
+| FR-30 | 4.12, 4.15, 6, D31 | `RoSkyTableTests`, `RoSkyTableDataTests`, `MapSkyTests`; comparação num mapa com entrada (fase 18) |
 | FR-31 | 4.10, 6, D23 | `RoWaterAnimationTests`, `RoWaterShaderTests`; comparação do owner e Profiler T11.8 |
-| FR-32 | 4.10, 6 | `RoWaterTextureTests`; T11.8 |
+| FR-32 | 4.10, 4.11, 6 | `RoWaterTextureTests` (tipos 0 a 11); T11.8 |
+| FR-33 | 4.5, 4.10, 4.11, 6, D26, D27 | `RoGndWaterReaderTests`, `RoWaterZonesTests`, `RoWaterMeshTests` (ampliado), `RoWaterRulesTests`, `RoMapSceneTests`; comparação em 1@iwp, icecastle e jor_back3 (fase 12) |
+| FR-34 | 4.12, 4.15, 6, D33 | `MapBackdropTests`, `RoSkyTableTests` (`BG_Color`); mapa inicial (fases 12 e 18) |
+
+### Fases da revisão de 2026-12-20
+
+Cada fase é fechada com seus testes, a comparação do owner e a atualização do FR (coluna Status) no mesmo ciclo; o `tasks.md` as detalha em tarefas atômicas. Em cada fase a tarefa de verificação (T*.1) vem primeiro e os testes puros ou de shader vêm antes da implementação.
+
+Nomes fechados na aprovação (2026-12-20): o componente de nuvens de runtime é `MapCloudField` (o struct de dados continua `MapCloudLayer`); a força do tom da unidade pela água é `RoWaterRules.UnitTintStrength` e a das lâmpadas é `RoLampRules.LampTintStrength`; `MapWeatherSettings` fica em `Assets/Data/Map/`; testes sem nome antes: `RoSkillPlacePointTests` (T15.2), `MapLifeBinderTests` (T17.10 e T18.4) e `RoMapLifeSurveyTests` ampliado com emissores e céu (T15.11).
+
+| Fase | Conteúdo | FR | Seção | Depende de |
+|---|---|---|---|---|
+| 12 | Água do GND por plano e fundo preto | FR-33, FR-34 | 4.11, 4.12 | nada novo |
+| 13 | Unidade na água | FR-15 | 4.13 | fase 12 só para o plano por célula |
+| 14 | Lâmpadas | FR-25 a FR-28 | 4.14 | `Map Life Survey` (T12.1 ou T14.1) |
+| 15 | Leitor Lua e emissores | FR-17, FR-29 (e dados de FR-30, FR-34) | 4.15, 4.16 | leitores existentes (PLAN-0008) |
+| 16 | Portais e comparação dos emissores | FR-16, FR-17, FR-29 | 4.16, 4.17 | fase 15; efeito 321 (SPEC-0014) |
+| 17 | Clima e noite; cria o componente `MapCloudField` (as nuvens do FR-24 e a base do FR-30) | FR-18 a FR-24 | 4.18, 4.12 | D34 aprovada |
+| 18 | `mapskydata`: fundo, estrelas e nuvens (alimenta o `MapCloudField` com os dados do mapa) | FR-30 (e `BG_Color` do FR-34) | 4.12 | fases 15 e 17 |

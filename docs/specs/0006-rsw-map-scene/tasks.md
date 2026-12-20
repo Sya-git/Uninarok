@@ -15,6 +15,7 @@
 - Scripts de spike são código descartável: exclua-os quando a tarefa terminar. O código de produção nunca faz parsing de bytes de RSW (PLAN-0002 §1).
 - Passos que precisam do editor em execução (cenas descartáveis, capturas de tela, baking, Profiler) são feitos com o Unity MCP quando está conectado, caso contrário pelo owner.
 - Problemas não relacionados vão para `docs/specs/BACKLOG.md`, uma linha cada.
+- Revisão de 2026-12-20 (fases 12 a 18): as verificações T*.1 do plano são pendências de planejamento e não são tarefas. Cada fase só começa depois que a sua pendência estiver fechada no plano. Os testes `NeedsData` rodam nos dados de trabalho do owner e são ignorados quando eles faltam.
 
 ---
 
@@ -194,6 +195,169 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
   *Done when:* as capturas lado a lado e as medições estão na nota da tarefa e o owner aprovou as constantes finais.
   *Resultado (2026-12-20):* o owner comparou prt_fild08, prontera e izlude com o cliente original e aprovou margem, troca de textura, ondas e opacidade com as constantes atuais de `RoWaterRules` (nenhum ajuste). Medição (2026-12-20), `WaterIdleAllocationPlayTests` (detalhes em `evidence/water-profile.md`): GC Allocated In Frame, mediana por quadro, igual com e sem `Water` nos três mapas (24.677 B de fundo do editor nas duas condições), ou seja, a água parada não aloca; GPU registrado a 1920x1080 só como informação (amostras esparsas no editor); iz_dun02 não medido (mapa não convertido). o teste de alocação de mapa parado não cobre a água. Izlude: a malha da pasta de dados do projeto dá 13.839 quads e a do GRF 13.775 (arquivos `izlude.gnd` diferentes); prontera (477) e prt_fild08 (2.504) coincidem.
 
+## Fase 12: Água do GND por plano e fundo preto (FR-33, FR-34; plano §4.11, §4.12, D26, D27, D33)
+
+*Pendência de planejamento (não é tarefa):* a verificação T12.1 do plano (membros do GRF das zonas da água do GND e levantamento de 1@iwp, bl_grass, icecastle e jor_back3 em `evidence/life-survey.md`) fecha antes desta fase. O relatório da T12.11 é insumo da fase 14.
+
+- [ ] **T12.2** [core] Testes primeiro, ignorados até as tarefas correspondentes: `RoGndWaterReaderTests` (`NeedsData`: 1@iwp e bl_grass com um plano; icecastle e jor_back3 com a grade do levantamento; valores iguais ao GRF; GND 1.7 sem bloco), `RoWaterZonesTests` (`IndexOf` nas bordas e nos cantos, mapa não quadrado, divisão não exata; todo cubo em um só plano; `TryGetWater` devolve o plano certo e o sintetizado no RSW), `RoWaterMeshTests` ampliado (dois planos de níveis 20 e 7: cada cubo em um só plano, sem quad duplicado, sem quad ou parede na divisa, quad na altura do próprio plano; grupos por chave de material; plano único igual ao `Build`), `RoWaterRulesTests` ampliado (`Resolve`: RSW ≥ 2.6 com zonas usa as zonas e ignora o nível do RSW; sem GND ou sem zonas, `WaterSourceMissing` uma vez; RSW < 2.6 com zonas usa o RSW), `RoWaterTextureTests` ampliado (`NeedsData`: tipos 10 e 11 com 32 quadros; tipo 12 recusado), `RoMapSceneTests` ampliado (grade com `Water` e um filho por grupo; RSW 2.6 sem zonas sem `Water`; plano único com um filho) e `MapBackdropTests` (cor preta ou `BG_Color`; `Reset` devolve o estado da câmera; cena sem skybox). Os tipos novos usados pelos testes entram como esqueleto sem lógica nesta mesma tarefa. (FR-33, FR-34)
+  *Done when:* o projeto compila sem avisos novos e os casos novos aparecem como ignorados.
+
+- [ ] **T12.3** [core] Ler a água do GND: `RoGndWater` e `RoGndWaterZone` em `Core/Gnd/Data/`, `RoGnd.Water` (nulo quando o GND não tem o bloco) e `RoGndReader` copia `Gnd.Water` pelos membros mapeados na verificação do plano, sem parsing próprio; a nota do reader que diz que a água do GRF nunca é usada sai. Tira o `Ignore` de `RoGndWaterReaderTests`. (FR-33)
+  *Done when:* `RoGndWaterReaderTests` passam nos dados de trabalho (ou são ignorados com a mensagem de dados ausentes) e os testes existentes de `RoGndReader` continuam passando.
+
+- [ ] **T12.4** [core] Dados do mapa para planos: `MapWaterZone` e `MapWaterZones.IndexOf` (estático e puro, em `Uninarok.Map`), os campos `waterSplitWidth`, `waterSplitHeight` e `waterZones` em `MapSettings`, e `TryGetWater(col, row, out zone)`, que devolve o escalar do RSW como um plano único. Tira o `Ignore` de `RoWaterZonesTests`. (FR-33)
+  *Done when:* `RoWaterZonesTests` passam e `RoMapSettingsTests` e os testes de `MapSettings` do PLAN-0005 continuam passando.
+
+- [ ] **T12.5** [core] Fonte da água por plano: `RoWaterZones` (cubo → plano pela célula da grade, com as constantes nomeadas de origem das linhas e arredondamento), `RoWaterPlan`, `RoWaterRules.Resolve(RoRsw, RoGnd, out issue)` (plano §4.11), `WaterSourceMissing` no lugar de `WaterSourceUnsupported` em `RoIssueCode`, e `RoMapDataConverter` grava os planos e a divisão, com `RulesVersion` subindo. Tira o `Ignore` dos casos de `Resolve`. (FR-33, FR-14)
+  *Done when:* `RoWaterRulesTests` passam por completo, nenhum teste commitado cita `WaterSourceUnsupported`, e `RoMapDataWriterTests` passa.
+
+- [ ] **T12.6** [core] Malha por plano: `RoWaterMesh.BuildSet` com `RoWaterMeshSet`, `RoWaterGroup` e `RoWaterMaterialKey` (plano §4.11); planos com a mesma chave dividem a malha, com vértices compartilhados só dentro do mesmo plano; `RoWaterMesh.Build` passa a ser o caso de um plano. Tira o `Ignore` dos casos de malha por plano em `RoWaterMeshTests`. (FR-33, FR-14)
+  *Done when:* `RoWaterMeshTests` passam por completo, inclusive os casos de malha única.
+
+- [ ] **T12.7** [quick] Texturas dos tipos 10 e 11: `RoWaterTextureConverter.TypeCount` passa de 10 para 12, e o tipo 12 fica recusado. Tira o `Ignore` dos casos de tipo em `RoWaterTextureTests`. (FR-32, FR-33)
+  *Done when:* `RoWaterTextureTests` passam com os tipos 0 a 11 e o tipo 12 é recusado.
+
+- [ ] **T12.8** [core] Prefab e material por grupo: `RoWaterPrefabBuilder` grava `<mapa>.<n>.mesh.asset` e `water_<mapa>_<n>.mat` por grupo, e `<mapa>.prefab` com raiz vazia e um filho `Water_<n>` por grupo; um tipo sem quadros omite só o seu grupo, com `WaterTextureMissing`; `RoMapSceneBuilder` mantém `Water` entre `Effects` e `Sun`; `RoMapConverter.RulesVersion` sobe (D27). Tira o `Ignore` dos casos de grade em `RoMapSceneTests`. (FR-33)
+  *Done when:* `RoMapSceneTests`, `RoMapIdempotencyTests`, `RoMapAdditiveTests` e `RoMapBatchTests` passam, e icecastle, jor_back3 e 1@iwp reconvertem sem falha, com `Water` e um filho por grupo.
+
+- [ ] **T12.9** [core] Fundo preto: `Uninarok.MapLife.asmdef` (referencia `Uninarok.Map`), `MapBackdrop` com `Apply(Camera, MapSettings)` e `Reset(Camera)` (plano §4.12), `WorldBootstrap.CompleteMap` aplica o fundo na câmera das unidades e `LeaveMap` restaura, `RoMapSceneBuilder` põe `RenderSettings.skybox = null`, e `MapSettings.backgroundColor` vale preto por padrão. Tira o `Ignore` de `MapBackdropTests`. (FR-34)
+  *Done when:* `MapBackdropTests` passam e `RoMapSceneTests` continuam passando.
+
+- [ ] **T12.10** [core] Testes primeiro do relatório de vida do mapa: `RoMapLifeSurveyTests` (`NeedsData`), com as verificações de lâmpadas e de zonas por mapa e o texto igual em duas execuções; emissores e céu entram na fase 15. Ignorados até a T12.11. (FR-25, FR-28, FR-33)
+  *Done when:* os testes compilam e aparecem como ignorados.
+
+- [ ] **T12.11** [core] `RoMapLifeSurvey` (`Editor/Map`), que lê lâmpadas e zonas por mapa pelo `RoGrfMapSurveyReader` existente (`Core/Formats`, criado na T11.6a), com o menu `Tools/Ragnarok/Reports/Map Life Survey…` no mesmo local do relatório de água. Tira o `Ignore` de `RoMapLifeSurveyTests`. `docs/editor-tools.md` lista o menu na mesma tarefa. (FR-25, FR-28, FR-33)
+  *Done when:* `RoMapLifeSurveyTests` passam, o relatório é gerado nos dados de trabalho e `docs/editor-tools.md` lista o menu.
+
+## Fase 13: Unidade na água (FR-15; plano §4.13, D28)
+
+*Pendência de planejamento (não é tarefa):* a verificação T13.1 do plano (`SpriteActor` expõe os renderers para o `MaterialPropertyBlock`; a fila da água não afeta os efeitos da SPEC-0012) fecha antes desta fase.
+
+- [ ] **T13.2** [core] Testes primeiro, ignorados até T13.3 e T13.4: `RoSpriteWaterShaderTests` (compila sem mensagens; fragmento acima de `_WaterLevel` fica igual; abaixo, tingido pela cor e pela força; alfa igual, sem corte; `_WaterLevel` padrão não muda nada; a fila da água é menor que a do sprite) e `UnitWaterTintTests` (mudar de célula entre planos muda o nível; célula sem plano volta ao padrão; sem alocação). As constantes `RoWaterRules.UnitTint` e `UnitTintStrength` entram como esqueleto. (FR-15)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T13.3** [core] `RoSprite.shader` (SPEC-0007, SPEC-0009) ganha `_WaterLevel` (padrão −1e6), `_WaterTint` e `_WaterStrength`, e o fragmento abaixo do nível faz `rgb = lerp(rgb, rgb · _WaterTint.rgb, _WaterStrength)` com a altura mundial do fragmento. Tira o `Ignore` de `RoSpriteWaterShaderTests`. (FR-15)
+  *Done when:* `RoSpriteWaterShaderTests` passam e os testes de shader de `RoSprite` existentes continuam passando.
+
+- [ ] **T13.4** [core] `UnitWaterTint` (`Uninarok.World.View`) atualiza `_WaterLevel` do `SpriteActor` por um `MaterialPropertyBlock` reutilizado, ao mudar de célula, com `MapSettings.TryGetWater`; célula sem plano volta ao padrão; é chamado no `Sync` do presenter. Tira o `Ignore` de `UnitWaterTintTests`. (FR-15)
+  *Done when:* `UnitWaterTintTests` passam e os testes existentes do `WorldPresenter` continuam passando.
+
+- [ ] **T13.5** [quick] Fila da água: o material da água (`RoWaterPrefabBuilder`) passa a `renderQueue` 2900 (plano §4.13), e os mapas com água são reconvertidos para que os materiais já gerados recebam a fila. (FR-15, FR-31)
+  *Done when:* o material `water_<mapa>*.mat` de izlude tem `renderQueue` 2900 e `RoWaterShaderTests` continuam passando.
+
+## Fase 14: Lâmpadas (FR-25 a FR-28; plano §4.14, D29)
+
+*Pendência de planejamento (não é tarefa):* a verificação T14.1 do plano (a: relatório de lâmpadas e pior caso, que sai da T12.11; b: Forward+ sem regressão; c: `RoLit` separa a soma do sol da das lâmpadas no URP 17.7; d: limite de luzes visíveis do Forward+ na plataforma alvo) fecha antes desta fase.
+
+- [ ] **T14.2** [core] Testes primeiro, ignorados até T14.4, T14.5 e T14.6: `RoLitLampShaderTests` (lâmpada soma depois do limite do sol; a sombra do sol não reduz a lâmpada; alcance e posição; modelo e terreno recebem; desligada, igual ao resultado anterior), `RoSpriteLampShaderTests` (tom muda dentro do alcance e volta fora; nunca mais claro que a textura; contínuo ao andar) e `MapLampsTests` (o builder cria um `Light` por lâmpada com cor e alcance do marcador, sombras desligadas, tempo real; `MapLampSwitch` e `/lamps` ficam para T14.7). `RoLampRules` entra como esqueleto. (FR-25, FR-26, FR-27, FR-28)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T14.3** [quick] Forward+ no asset do renderer URP do projeto (D29), sem regressão em unidades, efeitos, água e interface; os materiais existentes continuam válidos. (FR-28)
+  *Done when:* o asset do renderer está em Forward+, os testes de shader existentes (`RoLitShaderTests`, `RoSpriteWaterShaderTests`, `RoWaterShaderTests`) passam e o Editor.log não mostra avisos novos.
+
+- [ ] **T14.4** [core] `RoLit` (`Uninarok/RoLit`, §4.14): o passe de frente mantém `albedo · min(1, ambiente + sol)` e soma as luzes adicionais à parte com o laço do URP compatível com Forward+ (`LIGHT_LOOP_BEGIN`), `cor = albedo · (min(1, ambiente + sol) + lâmpadas)`, com `RoLampRules.Intensity` e `NormalWeight`; a sombra do sol só reduz o sol; o global `_RoLampsOn` desliga as lâmpadas. Tira o `Ignore` de `RoLitLampShaderTests`. (FR-25, FR-27)
+  *Done when:* `RoLitLampShaderTests` e `RoLitShaderTests` passam.
+
+- [ ] **T14.5** [core] `RoSprite` (SPEC-0007, SPEC-0009): a soma das lâmpadas `L` na posição do pivô da unidade vira `k = saturate(max(L.r, L.g, L.b))` e `tom = lerp(1, L / max(L.r, L.g, L.b, ε), k)`, com o sprite saindo `rgb · tom`; as constantes ficam em `RoLampRules`. Tira o `Ignore` de `RoSpriteLampShaderTests`. (FR-26)
+  *Done when:* `RoSpriteLampShaderTests` e `RoSpriteWaterShaderTests` passam.
+
+- [ ] **T14.6** [core] Luzes do mapa: `RoMapSceneBuilder` acrescenta a cada objeto do grupo `Lights` um `Light` do URP (`Point`, cor e alcance do `MapLightMarker`, `intensity = RoLampRules.Intensity`, sombras desligadas, `Realtime`, `ForcePixel`); `RoLampRules` fica em `Core/MapLife/`. Tira o `Ignore` da parte do builder em `MapLampsTests`. Reconverter izlude e iz_int. (FR-25, FR-28)
+  *Done when:* os casos do builder em `MapLampsTests` passam, izlude converte com 5 `Light` e iz_int com 21, e `RoMapIdempotencyTests` continua passando.
+
+- [ ] **T14.7** [core] `MapLampSwitch` (`Uninarok.MapLife`, sob `#if UNITY_EDITOR || DEVELOPMENT_BUILD`): liga e desliga os `Light` do grupo com lista em cache, sem alocação, e o global `_RoLampsOn`; `MapDevCommands` (`Uninarok.World.Dev`) registra `/lamps [on|off]`, sem argumento alterna, só nessas condições. `docs/devtools-commands.md` ganha `/lamps` (seção de mapa, SPEC-0006) no mesmo commit. Tira o `Ignore` da parte de chave e comando em `MapLampsTests`. (FR-28)
+  *Done when:* `MapLampsTests` passam por completo, `docs/devtools-commands.md` lista `/lamps` com a sintaxe, e o símbolo de dev não existe em build de release (conferido no PR).
+
+- [ ] **T14.8** [quick] `MapLampsPlayTests` (PlayMode, `NeedsData`): no mapa com mais lâmpadas do relatório da T12.11, nenhuma lâmpada some ao mover a câmera e o `GC.Alloc` por quadro é 0. A medição de GPU fica com o owner. (FR-28)
+  *Done when:* o teste passa nos dados de trabalho.
+
+## Fase 15: Leitores Lua, emissores e SkillPlace.Point (FR-17, FR-29, FR-30, FR-34; plano §4.15, §4.16, D30, D31, D36)
+
+*Pendências de planejamento (não são tarefas):* a verificação T15.1 do plano (forma das tabelas `emitterInfo` e `MapSkyData` decompiladas pelo `RoLubReader` e aceitas pelo `RoLuaReader`; se o leitor recusar algum trecho, a extensão entra como tarefa nova após o parecer) fecha antes de T15.4. A T16.1 (significado de `Delay` e de `A` a `D`; ids de preset do RSW) fecha antes de T15.9.
+
+- [ ] **T15.2** [core] Testes primeiro, ignorados até as tarefas correspondentes: `RoEffectToolTableTests` e `RoSkyTableTests` (texto Lua de amostra vira os dados esperados; entrada ausente; campo faltando usa o padrão e avisa; `BG_Color`), `RoEffectToolTableDataTests` e `RoSkyTableDataTests` (`NeedsData`: prontera com 3 emissores de `effect\smoke1.bmp`; `mapskydata` com 80 entradas, 16 com estrelas, 16 com neblina de fundo, 26 camadas de nuvens; 189 `effecttool` legíveis), `RoEmitterDedupeTests` (descarta o emissor do `effecttool` junto de um efeito do RSW com a mesma textura a menos de 1 célula e mantém os demais), `MapEmitterTests` (o `ParticleSystem` reflete taxa, vida, tamanho, cor, máximo, gravidade e mistura do `MapEmitter`; preset ausente dá um aviso por id) e o teste de `SkillPlace.Point`. Tipos novos entram como esqueleto. (FR-17, FR-29, FR-30, FR-34)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T15.3** [core] `SkillPlace.Point(Vector3)` (`Uninarok.World`, D36): novo tipo de lugar aceito por `SkillMoments.StartEffect`, sem mudar os tipos de célula e de unidade. Tira o `Ignore` do teste de `SkillPlace.Point`. (FR-17)
+  *Done when:* o teste do ponto passa e os testes de `SkillMoments` das specs 0014 e 0015 continuam passando.
+
+- [ ] **T15.4** [core] Intérpretes do Lua em `Core/MapLife/`: `RoEmitterInfo` e `RoEffectToolTable.TryParse`, `RoSkyEntry` e `RoSkyTable.TryParse`, sobre o `RoLuaChunk` que o `RoLuaReader` já entrega (sem parser novo). Tira o `Ignore` de `RoEffectToolTableTests` e `RoSkyTableTests`. (FR-29, FR-30, FR-34)
+  *Done when:* `RoEffectToolTableTests` e `RoSkyTableTests` passam.
+
+- [ ] **T15.5** [core] Tipos de dados em `Uninarok.Map`: `MapEmitter` (`MapEmitter.cs`), `MapSkyData` com o struct de dados `MapCloudLayer` (`MapSkyData.cs`), `MapData.emitters` e `MapData.sky`, e `MapSettings.backgroundColor` (já previsto como preto). Ver a lacuna sobre o nome `MapCloudLayer`. (FR-29, FR-30)
+  *Done when:* o projeto compila e `MapDataAssemblyTests` passam.
+
+- [ ] **T15.6** [core] `RoMapDataConverter` lê `effecttool/<mapa>.lub` e `mapskydata.lub` pelo `RoLubReader` (CP949) e pelo `RoLuaReader`, converte `RoEmitterInfo` em `MapEmitter` (espaço Unity por `RoSpace`; modos de mistura D3D como códigos) e `RoSkyEntry` em `MapData.sky`, grava a `BG_Color` em `MapSettings.backgroundColor`, registra os hashes dos dois `.lub` como dependências e sobe `RulesVersion`. Ausência não é erro; ilegível dá `CorruptFile` e o mapa converte sem o dado. Tira os `Ignore` de `RoEffectToolTableDataTests` e `RoSkyTableDataTests`. (FR-29, FR-30, FR-34)
+  *Done when:* `RoEffectToolTableDataTests` e `RoSkyTableDataTests` passam nos dados de trabalho e a conversão de prontera grava os 3 emissores em `MapData.emitters`.
+
+- [ ] **T15.7** [core] `RoEmitterDedupe` em `Core/MapLife/` (puro): a regra de "sem duplicar" (mesma textura, a menos de 1 célula) e o raio, como constantes nomeadas. Tira o `Ignore` de `RoEmitterDedupeTests`. (FR-29)
+  *Done when:* `RoEmitterDedupeTests` passam.
+
+- [ ] **T15.8** [core] `MapEmitters` (`Uninarok.MapLife`, que passa a referenciar `Uninarok.Effects`): cria um `ParticleSystem` por `MapEmitter` (forma esfera de raio `Radius`, taxa, vida, tamanho, cor, máximo, velocidade entre `Dir1` e `Dir2`, gravidade, espaço mundial, mistura pelo par de modos do `EffectBlend`, `ZEnable`, textura pelo catálogo da SPEC-0012), uma vez ao carregar e destruído ao sair; `cullingMode = Pause` fora de `ActiveCells` (25 células) do foco; textura ausente dá um aviso por arquivo e um disco macio. Tira o `Ignore` dos casos de sistema de partículas em `MapEmitterTests`. (FR-29)
+  *Done when:* os casos de sistema de partículas de `MapEmitterTests` passam.
+
+- [ ] **T15.9** [core] Efeitos do RSW nos emissores (FR-17): `MapEmitters` toca cada `MapEffectMarker` por `SkillMoments.StartEffect(preset, SkillPlace.Point(posição), agora, grupo, loop: true)`, com a repetição `max(Delay, duração)` quando não está em laço e `A` a `D` como parâmetros de lançamento; descarta os emissores do `effecttool` que `RoEmitterDedupe` marca; preset ausente dá um aviso por id, nomeando o mapa. Tira o `Ignore` dos casos de preset e de dedupe em `MapEmitterTests`. (FR-17, FR-29)
+  *Done when:* `MapEmitterTests` passam por completo.
+
+- [ ] **T15.10** [quick] `MapEmitterPlayTests` (PlayMode, `NeedsData`): parado em prontera com os emissores, 0 B de `GC.Alloc` por quadro, e a fumaça repete (conta-se a emissão de partículas em um intervalo). (FR-17, FR-29)
+  *Done when:* o teste passa nos dados de trabalho.
+
+- [ ] **T15.11** [core] `RoMapLifeSurvey` ganha as colunas de emissores (`effecttool`) e de céu (`mapskydata`) por mapa, e as verificações correspondentes são acrescentadas a `RoMapLifeSurveyTests` (FR-29 e FR-30; texto igual em duas execuções). `docs/editor-tools.md` não muda, pois o menu é o mesmo. (FR-29, FR-30)
+  *Done when:* `RoMapLifeSurveyTests` passam por completo nos dados de trabalho e o relatório lista emissores e céu por mapa.
+
+## Fase 16: Portais de warp (FR-16; plano §4.17)
+
+*Pendência de planejamento (não é tarefa):* a verificação T16.1 do plano (efeito 321 na tabela da SPEC-0014 e os ids de preset do RSW de prontera) fecha antes desta fase.
+
+- [ ] **T16.2** [core] Testes primeiro, ignorados até T16.3: `MapPortalsTests` (job 45 inicia o efeito 321 em laço na célula; job 139 não faz nada; entidade que some ou troca de mapa termina o grupo; um efeito por entidade). (FR-16)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T16.3** [core] `MapPortals` (`Uninarok.World.View`) e `MapLifeBinder` (ligado ao `WorldPresenter.Sync` e ao `WorldBootstrap.LeaveMap`): para cada unidade de job 45 que aparece, `SkillMoments.StartEffect(321, SkillPlace(Cell, x, y), agora, grupo, loop: true, unit: true)` uma vez por id de entidade; `EndGroup` ao sumir ou sair do mapa; o sprite do job 45 segue sem desenho. A nota da aceitação de SPEC-0012 FR-7 (o portal desenha o efeito, não o sprite) entra na mesma tarefa. Tira o `Ignore` de `MapPortalsTests`. (FR-16)
+  *Done when:* `MapPortalsTests` passam e os testes existentes do `WorldPresenter` continuam passando.
+
+## Fase 17: Clima e noite (FR-18 a FR-24; plano §4.18, §4.12, D31, D32, D34)
+
+*Pendência de planejamento (não é tarefa):* a verificação T17.1 do plano (pacotes de efeito sobre o personagem e de estado de noite no Hercules com `PACKETVER` 20220406; assets que desenham cada clima; custo do pós-processamento na câmera) fecha antes de T17.4. Sem ela, FR-18 a FR-24 param e vão ao owner.
+
+- [ ] **T17.2** [core] Testes primeiro, ignorados até as tarefas de implementação: `MapAtmosphereTests` (pedido repetido não duplica; climas diferentes se somam; `Reset` apaga; fogos são `OneShot`; id desconhecido é `Ignored`; noite liga e desliga; camada de nuvens dos efeitos 233 e 516), `MapWeatherVolumeTests` (a caixa de `AreaFor(Camera)` cobre o frustum no chão e acompanha o foco; taxa proporcional à área; neblina liga e restaura; a interface não é afetada, pois o `Volume` só age na câmera do mundo). (FR-18 a FR-24)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T17.3** [core] `MapAtmosphere` (`Uninarok.MapLife`, puro): conjunto de climas ativos (161, 162, 163, 333, 515, 233 e 516), estado de noite, `Request(effectId)` que devolve `Started`, `AlreadyActive`, `OneShot` (297, 299, 301) ou `Ignored`, e `Reset()`. Tira o `Ignore` das partes de estado de `MapAtmosphereTests`. (FR-18)
+  *Done when:* os casos de estado de `MapAtmosphereTests` passam.
+
+- [ ] **T17.4** [core] Testes primeiro do decodificador de pacotes (D34): bytes montados em código (sem arquivo de replay) para o pacote de efeito sobre o personagem e para o estado de noite, conforme o resultado da T17.1 do plano; ignorados até T17.5. (FR-18)
+  *Done when:* os testes compilam e aparecem como ignorados.
+
+- [ ] **T17.5** [core] Decodificação no `WorldSession` (SPEC-0010): levanta `MapEffectRequested(unitId, effectId)` e `NightChanged(bool)` a partir dos pacotes decodificados. Tira o `Ignore` de T17.4. (FR-18)
+  *Done when:* os testes de T17.4 passam e o `WorldSession` levanta os dois eventos (teste existente de `WorldSession` continua passando).
+
+- [ ] **T17.6** [core] `MapWeatherSettings` (ScriptableObject, em `Assets/Data/Map/`) e `MapWeatherVolume` (`Uninarok.MapLife`): um `ParticleSystem` por clima (neve 162, chuva 161, sakura 163, folhas 333) num suporte que segue o foco da câmera, com a caixa de `AreaFor(Camera)` sobre o chão visível e taxa proporcional à área; valores ajustáveis sem código. Tira o `Ignore` das partes de volume de `MapWeatherVolumeTests`. (FR-19, FR-20, FR-21)
+  *Done when:* os testes de caixa, taxa e acompanhamento do foco passam e o asset `MapWeatherSettings` padrão existe.
+
+- [ ] **T17.7** [core] Neblina (FR-22): a neblina linear do `RenderSettings` usa a cor e as distâncias de `MapWeatherSettings`; `RoSprite` ganha `MixFog` (SPEC-0007, SPEC-0009); `Reset` restaura a neblina do mapa. Tira o `Ignore` da parte de neblina de `MapWeatherVolumeTests`. (FR-22)
+  *Done when:* os testes de neblina passam e os testes de shader de `RoSprite` existentes continuam passando.
+
+- [ ] **T17.8** [core] Noite (FR-23): `MapNight` cria um `Volume` global com `Assets/Data/Map/NightProfile.asset` (`Color Adjustments`), leva o peso de 0 a 1 em `NightFadeSeconds` ao receber `NightChanged(true)` e de volta a 0 com `false`; o `Volume` só existe quando há noite. Tira o `Ignore` da parte de noite de `MapAtmosphereTests` e do teste de `MapWeatherVolumeTests` que não toca a interface. (FR-23)
+  *Done when:* os testes de noite passam.
+
+- [ ] **T17.9** [core] Nuvens e fogos (FR-24): os efeitos 233 e 516 viram a camada de nuvens de runtime com a configuração padrão de `MapWeatherSettings` (plano §4.12; componente `MapCloudField`); os fogos 297, 299 e 301 tocam por `SkillMoments.StartEffect(id, SkillPlace(Unit, personagem))`, com aviso único se o id não estiver na tabela. Tira o `Ignore` das partes de nuvens e fogos de `MapAtmosphereTests`. (FR-24)
+  *Done when:* `MapAtmosphereTests` passa por completo.
+
+- [ ] **T17.10** [core] Ligação do clima e da noite: `MapLifeBinder` liga `MapEffectRequested` e `NightChanged` a `MapAtmosphere` e aos componentes; `WorldBootstrap.CompleteMap` cria o que o mapa precisa e `LeaveMap` chama `Reset` e destrói o que era do mapa; `MapNight` e os volumes só são criados quando há pedido. Testes de `MapLifeBinderTests` (criado nesta tarefa) conferem que `LeaveMap` esvazia `MapAtmosphere`. (FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24)
+  *Done when:* `MapLifeBinderTests` passam e `MapAtmosphereTests` continuam passando.
+
+## Fase 18: Céu do `mapskydata` (FR-30, FR-34; plano §4.12, D33)
+
+*Pendência de planejamento (não é tarefa):* a verificação T18.1 do plano (80 entradas do `mapskydata` decompiladas; texturas de nuvem e de estrela achadas no cliente; semântica de `BG_Fog`) fecha antes de T18.3. Sem as texturas, vale o disco macio gerado; `BG_Fog` fica fora e vai ao owner.
+
+- [ ] **T18.2** [core] Testes primeiro, ignorados até T18.3: `MapSkyTests` (camada de nuvens cria um sistema com a quantidade e a vida esperadas; mapa sem entrada não cria nada; estrelas só com `Stars`). (FR-30)
+  *Done when:* o projeto compila e os casos aparecem como ignorados.
+
+- [ ] **T18.3** [core] `MapSky` (`Uninarok.MapLife`): uma camada de nuvens por `MapCloudLayer` de dados (quantidade, tamanho e crescimento, alfa pelos tempos de subida e descida, altura, distância de corte), estrelas numa esfera distante que segue a câmera só quando `Stars`; `BG_Fog` não é desenhada; textura ausente dá um aviso por arquivo e um disco macio. Tira o `Ignore` de `MapSkyTests`. (FR-30)
+  *Done when:* `MapSkyTests` passam por completo.
+
+- [ ] **T18.4** [core] Ligação do céu: `MapLifeBinder` cria `MapSky` ao carregar um mapa com entrada em `MapData.sky` e o destrói em `LeaveMap`; `MapBackdrop` usa a `backgroundColor` vinda da `BG_Color` (gravada na T15.6). (FR-30, FR-34)
+  *Done when:* `MapSkyTests` passam e `MapLifeBinderTests` confere que um mapa sem entrada não cria `MapSky`.
+
 ## Verificação de cobertura (FR → tarefas)
 
 | FR | Tarefas |
@@ -211,6 +375,39 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 | FR-11 | T5.1, T5.2, T5.3, T5.4, T8.4 |
 | FR-12 | T0.1, T5.4, T7.1, T7.2 |
 | FR-13 | T6.1, T8.4 |
-| FR-14 | T11.1, T11.2, T11.3, T11.4, T11.7, T11.8 |
-| FR-31 | T11.2, T11.3, T11.4, T11.6, T11.8 |
-| FR-32 | T11.5, T11.8 |
+| FR-14 | T11.1, T11.2, T11.3, T11.4, T11.7, T11.8, T12.5, T12.6, T12.8 |
+| FR-31 | T11.2, T11.3, T11.4, T11.6, T11.8, T13.5 |
+| FR-32 | T11.5, T11.8, T12.7 |
+| FR-15 | T13.2, T13.3, T13.4, T13.5 |
+| FR-16 | T16.2, T16.3 |
+| FR-17 | T15.2, T15.3, T15.7, T15.8, T15.9, T15.10 |
+| FR-18 | T17.2, T17.3, T17.4, T17.5, T17.10 |
+| FR-19 | T17.2, T17.6, T17.10 |
+| FR-20 | T17.2, T17.6, T17.10 |
+| FR-21 | T17.2, T17.6, T17.10 |
+| FR-22 | T17.2, T17.7, T17.10 |
+| FR-23 | T17.2, T17.8, T17.10 |
+| FR-24 | T17.2, T17.9, T17.10 |
+| FR-25 | T12.10, T12.11, T14.2, T14.4, T14.6 |
+| FR-26 | T14.2, T14.5 |
+| FR-27 | T14.2, T14.4 |
+| FR-28 | T12.10, T12.11, T14.2, T14.3, T14.6, T14.7, T14.8 |
+| FR-29 | T15.2, T15.4, T15.5, T15.6, T15.7, T15.8, T15.9, T15.10, T15.11 |
+| FR-30 | T15.2, T15.4, T15.5, T15.6, T15.11, T18.2, T18.3, T18.4 |
+| FR-33 | T12.2, T12.3, T12.4, T12.5, T12.6, T12.8, T12.10, T12.11 |
+| FR-34 | T12.2, T12.9, T15.2, T15.4, T15.6, T18.4 |
+
+## Acceptance by the owner (not tasks)
+
+Conferências do owner, feitas à mão depois da implementação, sempre com a imagem do cliente original ao lado. Não bloqueiam as fases seguintes.
+
+- Água por plano do GND: 1@iwp ou bl_grass (plano único), icecastle e jor_back3 (grade). Margem e ritmo de cada plano, sem fresta nem sobreposição. Se as constantes de origem das linhas ou o arredondamento da célula precisarem de ajuste, o ajuste vira tarefa nova de retrabalho.
+- Fundo preto: o vão entre as casas do mapa inicial aparece preto.
+- Unidade na água: numa parte rasa de izlude, a parte de baixo do personagem fica tingida pela água, sem corte.
+- Lâmpadas em izlude (5) e iz_int (21): lugar, cor e tamanho das manchas, com as lâmpadas ligadas e desligadas (`/lamps`). Em iz_int, a unidade muda de tom ao entrar na luz e volta ao sair; modelos encostados numa lâmpada mudam de cor.
+- Orçamento de GPU das lâmpadas no PC do owner, no mapa de pior caso do relatório, a 1920×1080: diferença entre ligadas e desligadas dentro de 1 ms. Forward+ sem regressão em unidades, efeitos e água.
+- Portal em prontera: o warp sul mostra o portal girando; entrar troca de mapa e o portal antigo some.
+- Emissores em prontera: a fumaça sai das chaminés nos mesmos pontos do cliente original e repete, cada efeito uma vez. Antes dessa comparação, o owner extrai os 10 arquivos de `effecttool` que faltam na pasta de dados. A regra de "sem duplicar" pode ser ajustada pela comparação.
+- Clima em um Hercules local: `@snow` com neblina, `@effect 161` (chuva), `@sakura` e `@leaves`, `@fog` com a interface nítida, `@clouds`, `@night` e `@day`. Um pedido repetido não duplica, climas diferentes se somam e um warp para mapa sem clima não deixa nada. Intensidade da neblina e tom da noite são ajustados pela comparação.
+- Mapa com entrada em `mapskydata`: fundo, nuvens e estrelas coincidem com o cliente original.
+- Profiler parado em mapas com emissores, portais e clima: zero alocação por quadro.
