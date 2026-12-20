@@ -108,7 +108,7 @@ namespace Uninarok.RoImport.Tests.Water
         }
 
         // TASKS-0006 T12.2 (FR-32, FR-33, PLAN-0006 4.11): os tipos 10 e 11 dos planos do GND; o tipo 12 não existe. Ignorados até a T12.7.
-        [Test, Category(Category), Ignore("pending T12.7")]
+        [Test, Category(Category)]
         public void TypesTenAndEleven_GiveAnArrayOf32Frames([NUnit.Framework.Range(10, 11)] int type)
         {
             var ctx = Context(DataRoot());
@@ -121,7 +121,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(0, ctx.Report.Issues.Count());
         }
 
-        [Test, Category(Category), Ignore("pending T12.7")]
+        [Test, Category(Category)]
         public void TypeTwelve_IsRefused()
         {
             var ctx = Context(DataRoot());

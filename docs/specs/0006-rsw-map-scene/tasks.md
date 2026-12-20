@@ -215,7 +215,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T12.6** [core] Malha por plano: `RoWaterMesh.BuildSet` com `RoWaterMeshSet`, `RoWaterGroup` e `RoWaterMaterialKey` (plano §4.11); planos com a mesma chave dividem a malha, com vértices compartilhados só dentro do mesmo plano; `RoWaterMesh.Build` passa a ser o caso de um plano. Tira o `Ignore` dos casos de malha por plano em `RoWaterMeshTests`. (FR-33, FR-14)
   *Done when:* `RoWaterMeshTests` passam por completo, inclusive os casos de malha única.
 
-- [ ] **T12.7** [quick] Texturas dos tipos 10 e 11: `RoWaterTextureConverter.TypeCount` passa de 10 para 12, e o tipo 12 fica recusado. Tira o `Ignore` dos casos de tipo em `RoWaterTextureTests`. (FR-32, FR-33)
+- [x] **T12.7** [quick] Texturas dos tipos 10 e 11: `RoWaterTextureConverter.TypeCount` passa de 10 para 12, e o tipo 12 fica recusado. Tira o `Ignore` dos casos de tipo em `RoWaterTextureTests`. (FR-32, FR-33)
   *Done when:* `RoWaterTextureTests` passam com os tipos 0 a 11 e o tipo 12 é recusado.
 
 - [ ] **T12.8** [core] Prefab e material por grupo: `RoWaterPrefabBuilder` grava `<mapa>.<n>.mesh.asset` e `water_<mapa>_<n>.mat` por grupo, e `<mapa>.prefab` com raiz vazia e um filho `Water_<n>` por grupo; um tipo sem quadros omite só o seu grupo, com `WaterTextureMissing`; `RoMapSceneBuilder` mantém `Water` entre `Effects` e `Sun`; `RoMapConverter.RulesVersion` sobe (D27). Tira o `Ignore` dos casos de grade em `RoMapSceneTests`. (FR-33)

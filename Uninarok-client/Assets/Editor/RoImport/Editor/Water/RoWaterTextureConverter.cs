@@ -29,7 +29,7 @@ namespace Uninarok.RoImport.Editor.Water
         public const int Rules = 1;
 
         public const int FrameCount = 32;
-        public const int TypeCount = 10;
+        public const int TypeCount = 12;
 
         /// <summary>A pasta dos quadros (<c>texture/워터</c>).</summary>
         public const string Folder = "texture/워터";
