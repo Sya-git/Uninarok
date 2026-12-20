@@ -22,6 +22,8 @@ namespace Uninarok.RoImport.Editor.Map
         public const string RootPrefix = "Map_";
         public const string Ground = "Ground";
         public const string Sun = "Sun";
+        /// <summary>A instância do prefab da água, direta sob a raiz, entre <c>Effects</c> e <c>Sun</c> (PLAN-0006 4.10).</summary>
+        public const string Water = "Water";
 
         /// <summary>The map's root object: <c>Map_&lt;name&gt;</c>.</summary>
         public static string Root(string mapName) => RootPrefix + mapName;

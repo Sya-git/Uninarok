@@ -37,6 +37,8 @@ namespace Uninarok.RoImport.Editor.Map
             public RoRswRules Rules;
             public MapData MapData;
             public GameObject GroundPrefab;
+            /// <summary>The water prefab of the map (PLAN-0006 4.10); null when the map has no water.</summary>
+            public GameObject WaterPrefab;
             /// <summary>The prefab of each model file the RSW names; a file absent here is a missing model.</summary>
             public IReadOnlyDictionary<string, GameObject> Models;
         }
@@ -92,6 +94,15 @@ namespace Uninarok.RoImport.Editor.Map
                 marker.b = e.B;
                 marker.c = e.C;
                 marker.d = e.D;
+            }
+
+            if (input.WaterPrefab != null)
+            {
+                // Sem flags estáticas (o shader move os vértices) e sem overrides além do nome (D3, D24).
+                var water = (GameObject)PrefabUtility.InstantiatePrefab(input.WaterPrefab);
+                water.name = RoMapNames.Water;
+                water.transform.SetParent(root.transform, false);
+                SetFlags(water, 0);
             }
 
             AddSun(root, rsw.Light);

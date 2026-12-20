@@ -78,6 +78,29 @@ namespace Uninarok.RoImport.Tests.Rsw
             return rsw;
         }
 
+        /// <summary>Writes the 32 small JPG frames of a water type (<c>texture/워터/water{type}{NN}.jpg</c>), one grey level each.</summary>
+        public void WriteWaterFrames(int type)
+        {
+            string folder = Path.Combine(Data, "texture", "워터");
+            Directory.CreateDirectory(folder);
+            var tex = new Texture2D(8, 8, TextureFormat.RGB24, false);
+            try
+            {
+                for (int i = 0; i < 32; i++)
+                {
+                    var px = new Color32[64];
+                    for (int p = 0; p < px.Length; p++) px[p] = new Color32((byte)(i * 8), 128, 200, 255);
+                    tex.SetPixels32(px);
+                    tex.Apply();
+                    File.WriteAllBytes(Path.Combine(folder, $"water{type}{i:00}.jpg"), tex.EncodeToJPG(90));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+        }
+
         public void WriteSources(RoRsw rsw) => WriteMap(MapName, rsw);
 
         /// <summary>Writes the ground, walkability and RSW of a map called <paramref name="name"/> into the data folder.</summary>
