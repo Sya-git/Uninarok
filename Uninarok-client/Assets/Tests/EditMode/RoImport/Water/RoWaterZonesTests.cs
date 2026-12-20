@@ -66,6 +66,18 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.That(count, Has.None.EqualTo(0), "every plane owns at least one cube");
         }
 
+        // T12.5: o importador (RoWaterZones) e o runtime (IndexOf) usam a mesma convenção.
+        [TestCase(200, 200, 7, 7)]
+        [TestCase(30, 90, 3, 9)]
+        [TestCase(20, 6, 4, 2)]
+        public void TheImporterPlaneOfACube_EqualsTheRuntimeIndex(int width, int height, int splitW, int splitH)
+        {
+            for (int row = 0; row < height; row++)
+            for (int col = 0; col < width; col++)
+                Assert.AreEqual(MapWaterZones.IndexOf(col, row, width, height, splitW, splitH),
+                    Core.Water.RoWaterZones.PlaneOf(col, row, width, height, splitW, splitH), $"cube ({col}, {row})");
+        }
+
         static MapSettings WithRswWater(int major, int minor)
         {
             var rsw = new RoRsw { VersionMajor = major, VersionMinor = minor, Water = new RoRswWater(12f, 4, 0.7f, 5f, 80f, 9) };

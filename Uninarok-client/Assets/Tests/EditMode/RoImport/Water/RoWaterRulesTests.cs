@@ -92,9 +92,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(unsupported);
         }
 
-        // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11, D26): a fonte da água por plano. Ignorados até a T12.5.
-        const string Pending = "pending T12.5";
-
+        // TASKS-0006 T12.2 e T12.5 (FR-33, PLAN-0006 4.11, D26): a fonte da água por plano.
         static RoGnd GndWithZones(params RoGndWaterZone[] zones)
         {
             var gnd = GndTestMaps.Flat(4, 2);
@@ -106,7 +104,6 @@ namespace Uninarok.RoImport.Tests.Water
 
         [TestCase(2, 6)]
         [TestCase(2, 7)]
-        [Ignore(Pending)]
         public void Rsw26OrLater_WithGndZones_UsesTheZones_AndIgnoresTheRswLevel(int major, int minor)
         {
             var plan = RoWaterRules.Resolve(Rsw(major, minor, level: 99f), GndWithZones(GndZone(20f), GndZone(7f, 11)), out var issue);
@@ -119,7 +116,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual((0.1f, 1f, 50f, 3), (plan.Zones[0].WaveHeight, plan.Zones[0].WaveSpeed, plan.Zones[0].WavePitch, plan.Zones[0].AnimPeriod));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Rsw26_WithoutAGnd_ReportsWaterSourceMissing_AndHasNoWater()
         {
             var plan = RoWaterRules.Resolve(Rsw(2, 6), null, out var issue);
@@ -128,7 +125,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(plan.IsEmpty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Rsw26_WithAGndWithoutTheBlockOrWithoutZones_ReportsWaterSourceMissing()
         {
             var noBlock = GndTestMaps.Flat(4, 2);
@@ -144,7 +141,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.IsTrue(b.IsEmpty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void RswBefore26_WithGndZones_UsesTheRsw_AsOneUnitPlane()
         {
             var plan = RoWaterRules.Resolve(Rsw(2, 1, level: 12f), GndWithZones(GndZone(20f), GndZone(7f)), out var issue);
@@ -155,7 +152,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual((4, 5f, 80f, 9), (plan.Zones[0].Type, plan.Zones[0].WaveSpeed, plan.Zones[0].WavePitch, plan.Zones[0].AnimPeriod));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void RswBefore13_HasNoWater_AndNoIssue()
         {
             var plan = RoWaterRules.Resolve(Rsw(1, 2), GndWithZones(GndZone(20f)), out var issue);

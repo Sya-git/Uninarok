@@ -29,9 +29,10 @@ namespace Uninarok.RoImport.Editor.Gat
 
         /// <summary>
         /// Converter rules; the cell table has its own <see cref="RoGatRules.RulesVersion"/>, folded in below. 2: the
-        /// settings from the RSW (PLAN-0006 4.5). 3: water by RSW version and its animation period (D22).
+        /// settings from the RSW (PLAN-0006 4.5). 3: water by RSW version and its animation period (D22). 4: the water
+        /// planes and the split grid from the GND zones (D26).
         /// </summary>
-        public const int RulesVersion = 3;
+        public const int RulesVersion = 4;
 
         /// <summary>The version recorded in the ledger: a change of the converter or of the cell table converts again.</summary>
         static int LedgerRules => RulesVersion * 1000 + RoGatRules.RulesVersion;
@@ -92,12 +93,16 @@ namespace Uninarok.RoImport.Editor.Gat
                 rswHash = rswFile.ContentHash();
                 if (RoRswReader.TryRead(rswPath, rswFile.ReadAllBytes(), out var rsw, out reason))
                 {
-                    RoWaterRules.TryResolve(rsw, false, out _, out bool waterUnsupported);
-                    if (waterUnsupported)
-                        ctx.Report.Warn(RoIssueCode.WaterSourceUnsupported, rswPath.Canonical, path.Canonical,
-                            $"RSW {rsw.VersionMajor}.{rsw.VersionMinor} keeps its water outside the RSW; the map converts without water");
+                    // A fonte da água (PLAN-0006 4.11, D26): RSW < 2.6 fica nos campos escalares; a partir da 2.6 os planos
+                    // são as zonas do GND e a divisão vai para o settings.
+                    var waterPlan = RoWaterRules.Resolve(rsw, gnd, out var waterIssue);
+                    if (waterIssue.HasValue)
+                        ctx.Report.Warn(waterIssue.Value, rswPath.Canonical, path.Canonical,
+                            $"RSW {rsw.VersionMajor}.{rsw.VersionMinor} keeps its water in the GND zones and the ground has none; the map converts without water");
                     settings = RoMapSettingsBuilder.Build(rsw, gnd.Width, gnd.Height, gnd.Zoom,
                         $"{gnd.VersionMajor}.{gnd.VersionMinor}", $"{gat.VersionMajor}.{gat.VersionMinor}");
+                    if (RoWaterRules.UsesGndZones(rsw))
+                        settings.AssignWaterZones(waterPlan.SplitWidth, waterPlan.SplitHeight, waterPlan.Zones);
                 }
                 else
                     ctx.Report.Warn(RoIssueCode.CorruptFile, rswPath.Canonical, path.Canonical,
