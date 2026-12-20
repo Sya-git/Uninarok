@@ -30,7 +30,10 @@
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Utilities.dll"
+        "Utilities.dll",
+        "GRF.dll",
+        "Encryption.dll",
+        "ErrorManager.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

@@ -10,7 +10,6 @@ namespace Uninarok.RoImport.Tests.Water
 {
     // TASKS-0006 T11.2 (FR-14): a malha da água, um quad por cubo com topo e algum canto abaixo de (nível - altura da onda).
     // Alturas em unidades Ragnarok, Y para baixo: altura maior é terreno mais fundo. Nível 0, onda 2: o limiar é -2.
-    [Ignore("pending T11.4")]
     public class RoWaterMeshTests
     {
         const float Eps = 1e-5f;

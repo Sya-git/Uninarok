@@ -4,7 +4,6 @@ using Uninarok.RoImport.Core.Water;
 namespace Uninarok.RoImport.Tests.Water
 {
     // TASKS-0006 T11.2 (FR-31): as duas fórmulas do shader da água. O sinal de cz e a constante de fase são ajustados na T11.8.
-    [Ignore("pending T11.4")]
     public class RoWaterAnimationTests
     {
         const float Eps = 1e-4f;

@@ -40,6 +40,18 @@ namespace Uninarok.RoImport.Core.Water
             return true;
         }
 
+        /// <summary>Taxa em que o cliente original avança o tempo da água (quadros por segundo).</summary>
+        public const float TickRate = 60f;
+
+        /// <summary>Constante de fase da onda, em graus (ajustável pela comparação da T11.8).</summary>
+        public const float PhaseOffsetDegrees = -180f;
+
+        /// <summary>Opacidade da água transparente (ajustável pela comparação da T11.8); os tipos 4 e 6 são opacos.</summary>
+        public const float Opacity = 0.6f;
+
+        /// <summary>Os tipos de água opacos (4 e 6).</summary>
+        public static bool IsOpaqueType(int type) => type == 4 || type == 6;
+
         const int DefaultType = 0, DefaultPeriod = 3;
         const float DefaultWaveHeight = 0.2f, DefaultWaveSpeed = 2f, DefaultWavePitch = 50f;
     }
