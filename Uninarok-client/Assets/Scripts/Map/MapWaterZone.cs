@@ -26,6 +26,10 @@ namespace Uninarok.Map
         /// <c>zy = min(splitH-1, row*splitH/height)</c> (divisão inteira).
         /// </summary>
         public static int IndexOf(int col, int row, int width, int height, int splitW, int splitH)
-            => throw new NotImplementedException("pending T12.4");
+        {
+            int zx = Math.Min(splitW - 1, col * splitW / width);
+            int zy = Math.Min(splitH - 1, row * splitH / height);
+            return zy * splitW + zx;
+        }
     }
 }

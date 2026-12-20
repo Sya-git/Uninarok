@@ -49,7 +49,30 @@ namespace Uninarok.Map
 
         /// <summary>O plano de água do cubo, o do GND ou o escalar do RSW sintetizado; falso sem água (PLAN-0006 4.11).</summary>
         public bool TryGetWater(int col, int row, out MapWaterZone zone)
-            => throw new NotImplementedException("pending T12.4");
+        {
+            if (waterZones.Length > 0)
+            {
+                int index = MapWaterZones.IndexOf(col, row, widthCubes, heightCubes, waterSplitWidth, waterSplitHeight);
+                if ((uint)index < (uint)waterZones.Length)
+                {
+                    zone = waterZones[index];
+                    return true;
+                }
+            }
+            else if (waterAnimPeriod > 0)
+            {
+                // RSW: os campos escalares são o plano único.
+                zone = new MapWaterZone
+                {
+                    Level = waterLevel, Type = waterType, WaveHeight = waveHeight,
+                    WaveSpeed = waveSpeed, WavePitch = wavePitch, AnimPeriod = waterAnimPeriod,
+                };
+                return true;
+            }
+
+            zone = default;
+            return false;
+        }
 
         /// <summary>Preenche a divisão e os planos de água do GND (o importador e os testes).</summary>
         internal void AssignWaterZones(int splitWidth, int splitHeight, MapWaterZone[] zones)

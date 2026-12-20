@@ -4,12 +4,10 @@ using Uninarok.RoImport.Core.Rsw;
 
 namespace Uninarok.RoImport.Tests.Water
 {
-    // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11): cubo -> plano e MapSettings.TryGetWater. Ignorados até a T12.4.
+    // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11): cubo -> plano e MapSettings.TryGetWater.
     public class RoWaterZonesTests
     {
-        const string Pending = "pending T12.4";
-
-        [Test, Ignore(Pending)]
+        [Test]
         public void ASinglePlane_OwnsEveryCube()
         {
             Assert.AreEqual(0, MapWaterZones.IndexOf(0, 0, 40, 30, 1, 1));
@@ -25,13 +23,12 @@ namespace Uninarok.RoImport.Tests.Water
         [TestCase(10, 10, 4)]
         [TestCase(19, 19, 4)]
         [TestCase(20, 20, 8)]
-        [Ignore(Pending)]
         public void TheCorners_AndTheEdgesOfTheCells_FallInTheRightPlane(int col, int row, int expected)
         {
             Assert.AreEqual(expected, MapWaterZones.IndexOf(col, row, 30, 90, 3, 9));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ANonSquareMap_DividesEachAxisByItsOwnSize()
         {
             // 20 colunas por 6 linhas, grade 4 x 2: a última coluna é a célula 3 e a última linha a 1.
@@ -40,7 +37,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(1 * 4 + 0, MapWaterZones.IndexOf(4, 3, 20, 6, 4, 2));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void AnInexactDivision_UsesIntegerDivision_AndNeverLeavesTheGrid()
         {
             // 200 por 7: col * 7 / 200 com divisão inteira. A coluna 28 ainda é a célula 0 (196 / 200) e a 29 já é a 1 (203 / 200).
@@ -54,7 +51,6 @@ namespace Uninarok.RoImport.Tests.Water
         [TestCase(30, 90, 3, 9)]
         [TestCase(20, 6, 4, 2)]
         [TestCase(5, 5, 1, 1)]
-        [Ignore(Pending)]
         public void EveryCube_IsInExactlyOnePlane_AndEveryPlaneHasCubes(int width, int height, int splitW, int splitH)
         {
             var count = new int[splitW * splitH];
@@ -76,7 +72,7 @@ namespace Uninarok.RoImport.Tests.Water
             return RoMapSettingsBuilder.Build(rsw, 6, 2, 10f, "1.7", "1.2");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetWater_ReturnsThePlaneOfTheCube()
         {
             var settings = WithRswWater(2, 6);
@@ -97,7 +93,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(-3f, last.Level);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetWater_OnARswMap_ReturnsTheScalarWaterAsOnePlane()
         {
             var settings = WithRswWater(2, 1);
@@ -108,7 +104,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(0, settings.WaterZones.Length, "the RSW has no zones");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetWater_WithoutWater_ReturnsFalse()
         {
             var settings = WithRswWater(1, 0);   // RSW < 1.3 não tem água
