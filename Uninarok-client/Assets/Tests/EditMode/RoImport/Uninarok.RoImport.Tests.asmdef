@@ -20,7 +20,8 @@
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
         "Uninarok.UI",
-        "Uninarok.World.UI"
+        "Uninarok.World.UI",
+        "Unity.RenderPipelines.Universal.Editor"
     ],
     "includePlatforms": [
         "Editor"
