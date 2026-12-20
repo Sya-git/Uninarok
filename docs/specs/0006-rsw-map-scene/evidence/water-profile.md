@@ -12,9 +12,9 @@ Data: 2026-12-20. Teste: `Assets/Tests/PlayMode/World/Water/WaterIdleAllocationP
 ## Resultado
 | Mapa | Quads da malha de água | GC mediana B/quadro com / sem | GC média com / sem | GPU ms com / sem (amostras) |
 |---|---|---|---|---|
-| izlude | 3.644 | 24.677 / 24.677 | 24.734 / 25.252 | 1,68 / 1,39 (6/8) |
-| prontera | 144 | 24.677 / 24.677 | 24.736 / 24.730 | 6,45 / 5,93 (6/8) |
-| prt_fild08 | 710 | 24.677 / 24.677 | 24.736 / 24.731 | 8,56 / 1,02 (13/8) |
+| izlude | 13.839 | 24.677 / 24.677 | 24.734 / 25.252 | 1,68 / 1,39 (6/8) |
+| prontera | 477 | 24.677 / 24.677 | 24.736 / 24.730 | 6,45 / 5,93 (6/8) |
+| prt_fild08 | 2.504 | 24.677 / 24.677 | 24.736 / 24.731 | 8,56 / 1,02 (13/8) |
 
 A água parada não adiciona alocação por quadro: a mediana é idêntica com e sem. Os 24,7 KB por quadro são fundo do editor (iguais nas duas condições); picos isolados de ~87 KB apareceram uma vez, em quadro sem água.
 

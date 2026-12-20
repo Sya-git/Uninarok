@@ -131,7 +131,7 @@ namespace Uninarok.World.PlayTests
                 water.SetActive(true);
 
                 double medOn = Median(withGc), medOff = Median(withoutGc);
-                Debug.Log($"[Water] {map} quads={mesh.vertexCount / 4}"
+                Debug.Log($"[Water] {map} quads={(int)mesh.GetIndexCount(0) / 6}"
                     + $" GC mediana B/quadro: com água {medOn}, sem água {medOff}; média: com {withGc.Average():F1}, sem {withoutGc.Average():F1}; máx: com {withGc.Max()}, sem {withoutGc.Max()}"
                     + $" | main thread ms: com {withMain.Average():F2}, sem {withoutMain.Average():F2}"
                     + (withGpu.Count > 0 && withoutGpu.Count > 0
