@@ -12,7 +12,7 @@ namespace Uninarok.RoImport.Core.Formats
     /// <summary>
     /// Adapter over GRF's GND reader (PLAN-0004 4.1, D1): the only GND code that touches GRF types. It copies the GRF
     /// members that correspond to file fields (the mapping verified by TASKS-0004 T0.2) into an <see cref="RoGnd"/>;
-    /// GRF's derived, lightmap and water members are never used. It never throws for bad input: every failure is
+    /// GRF's derived and lightmap members are never used; the water zones are copied (<see cref="RoGnd.Water"/>). It never throws for bad input: every failure is
     /// <c>false</c> with a reason. A tile or texture index outside its table is reported once per map as
     /// <see cref="RoIssueCode.GndBadIndex"/> and replaced by <see cref="RoGndCube.None"/> (D13).
     /// </summary>
@@ -97,10 +97,25 @@ namespace Uninarok.RoImport.Core.Formats
                 Zoom = header.ProportionRatio,
                 Textures = new List<string>(grf.Textures),
                 Tiles = tiles,
-                Cubes = cubes
+                Cubes = cubes,
+                // O GRF devolve um bloco 1x1 sem zonas para o GND 1.7; só 1.8 em diante tem o bloco no arquivo.
+                Water = (header.MajorVersion > 1 || header.MinorVersion >= 8) ? CopyWater(grf.Water) : null
             };
             reason = null;
             return true;
+        }
+
+        /// <summary>Copia a água do GND pelos membros do GRF, na ordem do arquivo (PLAN-0006 4.11).</summary>
+        static RoGndWater CopyWater(GRF.FileFormats.RswFormat.WaterData water)
+        {
+            if (water == null) return null;
+            var zones = new RoGndWaterZone[water.Zones?.Count ?? 0];
+            for (int i = 0; i < zones.Length; i++)
+            {
+                var z = water.Zones[i];
+                zones[i] = new RoGndWaterZone(z.Level, z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling);
+            }
+            return new RoGndWater { SplitWidth = water.WaterSplitWidth, SplitHeight = water.WaterSplitHeight, Zones = zones };
         }
 
         static Vector2 Uv(GRF.Graphics.TkVector2 v) => new Vector2(v.X, v.Y);

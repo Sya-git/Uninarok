@@ -9,12 +9,9 @@ namespace Uninarok.RoImport.Tests.Gnd
 {
     // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11): o reader copia os blocos de água do GND (Gnd.Water do GRF) para RoGnd.Water.
     // Os valores esperados são os do levantamento de 2026-12-20 lidos dos GRFs; a comparação com o próprio GRF confere a cópia.
-    // Ignorados até a T12.3.
     [Category(GrfTestData.Category)]
     public class RoGndWaterReaderTests
     {
-        const string Pending = "pending T12.3";
-
         static RoGnd Read(string map, out GrfGnd grf)
         {
             byte[] bytes = GrfTestData.MapFile(map, ".gnd");
@@ -26,7 +23,6 @@ namespace Uninarok.RoImport.Tests.Gnd
         // mapa, divisão (largura x altura), zonas, tipo, altura da onda, velocidade, pitch, período do primeiro plano
         [TestCase("1@iwp", 1, 1, 1, 10, 1f, 1f, 2f, 3)]
         [TestCase("bl_grass", 1, 1, 1, 0, 1f, 2f, 50f, 3)]
-        [Ignore(Pending)]
         public void ASinglePlaneMap_HasOneZone(string map, int splitW, int splitH, int zones, int type, float height, float speed, float pitch, int period)
         {
             var gnd = Read(map, out _);
@@ -37,32 +33,41 @@ namespace Uninarok.RoImport.Tests.Gnd
             Assert.AreEqual((type, height, speed, pitch, period), (z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling));
         }
 
-        [Test, Ignore(Pending)]
-        public void Icecastle_HasTheSurveyGrid_WithTwoLevels()
+        // Níveis das 27 zonas do icecastle, na ordem do arquivo (lidos do GRF em 2026-12-20).
+        static readonly float[] IcecastleLevels =
+        {
+            20, 20, 20, 20, 20, 20, 20, 20, 20, 7, 7, 20, 7, 7, 20, 20, 3, 20, 20, -34, 20, 20, -71, 20, 20, -105, 20
+        };
+
+        [Test]
+        public void Icecastle_HasTheSurveyGrid_WithItsRealLevels()
         {
             var gnd = Read("icecastle", out _);
 
             Assert.AreEqual((3, 9, 27), (gnd.Water.SplitWidth, gnd.Water.SplitHeight, gnd.Water.Zones.Length));
-            CollectionAssert.AreEquivalent(new[] { 20f, 7f }, new System.Collections.Generic.HashSet<float>(System.Linq.Enumerable.Select(gnd.Water.Zones, z => z.Level)));
+            CollectionAssert.AreEqual(IcecastleLevels, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(gnd.Water.Zones, z => z.Level)));
             foreach (var z in gnd.Water.Zones)
                 Assert.AreEqual((10, 1f, 1f, 50f, 3), (z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling));
         }
 
-        [Test, Ignore(Pending)]
-        public void JorBack3_HasTheSurveyGrid_WithOneLevel()
+        [Test]
+        public void JorBack3_HasTheSurveyGrid_WithOneLevelAndOneException()
         {
             var gnd = Read("jor_back3", out _);
 
             Assert.AreEqual((8, 8, 64), (gnd.Water.SplitWidth, gnd.Water.SplitHeight, gnd.Water.Zones.Length));
-            foreach (var z in gnd.Water.Zones)
-                Assert.AreEqual((-28f, 10, 0.5f, 2f, 50f, 3), (z.Level, z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling));
+            for (int i = 0; i < gnd.Water.Zones.Length; i++)
+            {
+                var z = gnd.Water.Zones[i];
+                Assert.AreEqual((i == 49 ? 100f : -28f, 10, 0.5f, 2f, 50f, 3),
+                    (z.Level, z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling), $"zone {i}");
+            }
         }
 
         [TestCase("icecastle")]
         [TestCase("jor_back3")]
         [TestCase("1@iwp")]
         [TestCase("bl_grass")]
-        [Ignore(Pending)]
         public void EveryZone_EqualsWhatTheGrfReads_InFileOrder(string map)
         {
             var gnd = Read(map, out var grf);
@@ -79,7 +84,7 @@ namespace Uninarok.RoImport.Tests.Gnd
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void AGnd17_HasNoWaterBlock()
         {
             var report = new RoReport();
