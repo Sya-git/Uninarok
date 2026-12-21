@@ -289,7 +289,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             var lightMarker = light.GetComponent<MapLightMarker>();
             Assert.AreEqual(rsw.Lights[0].Color, lightMarker.color);
             Assert.AreEqual(1.5f, lightMarker.range, Eps, "range in Unity units");
-            Assert.IsNull(light.GetComponent<Light>(), "a placeholder, not a scene light");
+            Assert.IsNotNull(light.GetComponent<Light>(), "the marker also carries the point light (FR-25, T14.6)");
 
             var sound = Group(root, RoMapGroup.Sounds).GetChild(0).GetComponent<MapSoundMarker>();
             Assert.AreEqual(("se_prtbird_01.wav", 0.8f, 10f, 4f, 10, 10), (sound.file, sound.volume, sound.range, sound.interval, sound.width, sound.height));

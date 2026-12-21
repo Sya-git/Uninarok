@@ -16,10 +16,8 @@ namespace Uninarok.RoImport.Tests.Rsw
 {
     // TASKS-0006 T14.2 (FR-25, FR-28, PLAN-0006 4.14, D29): o builder acrescenta a cada objeto do grupo Lights um Light pontual
     // com a cor e o alcance do marcador, sem sombra, em tempo real. A chave MapLampSwitch e o comando /lamps ficam para a T14.7.
-    // Os casos sintéticos ficam ignorados até a T14.6; os de izlude (5 luzes) e iz_int (21) precisam da cena reconvertida.
     public class MapLampsTests
     {
-        const string Pending = "pending T14.6";
         const float Eps = 1e-4f;
         RoMapTestBed _bed;
 
@@ -52,7 +50,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             return rsw;
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void EveryLight_GetsOnePointLight_WithTheMarkersColourAndRange_FR25()
         {
             var rsw = SampleWithLamps();
@@ -76,7 +74,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheLamps_HaveNoShadows_AreRealtime_AndPerPixel_FR28()
         {
             var lights = ConvertLights(SampleWithLamps());
@@ -90,7 +88,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheMarker_KeepsItsParameters_AndTheLightSitsAtTheMarker_FR9()
         {
             var rsw = SampleWithLamps();
@@ -106,7 +104,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void AMapWithNoLights_HasNoLightComponent_FR25()
         {
             var rsw = RoMapTestBed.Sample();
@@ -119,7 +117,7 @@ namespace Uninarok.RoImport.Tests.Rsw
         }
 
         // Mapas de referência do FR-25: izlude tem 5 luzes e iz_int tem 21. Precisa do RSW real e da cena reconvertida.
-        [Test, Category("NeedsData"), Ignore(Pending)]
+        [Test, Category("NeedsData")]
         public void TheConvertedReferenceMaps_HaveOneLightPerRswLight([Values("izlude", "iz_int")] string map)
         {
             Assert.IsTrue(RoRswReader.TryRead(RoPath.Parse(map + ".rsw"), RswTestData.MapBytes(map), out var rsw, out var reason), reason);

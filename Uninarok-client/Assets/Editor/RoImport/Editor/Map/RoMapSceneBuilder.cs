@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Uninarok.Map;
 using Uninarok.RoImport.Core.Gnd;
+using Uninarok.RoImport.Core.MapLife;
 using Uninarok.RoImport.Core.Rsw;
 using Uninarok.RoImport.Core.Space;
 
@@ -70,6 +71,7 @@ namespace Uninarok.RoImport.Editor.Map
                 var marker = Marker<MapLightMarker>(lights, l.Name, l.Position, input.Space);
                 marker.color = l.Color;
                 marker.range = l.Range * RoUnits.Scale;
+                AddLamp(marker);
             }
 
             var sounds = Group(root, RoMapGroup.Sounds, rsw.Sounds.Count);
@@ -110,6 +112,19 @@ namespace Uninarok.RoImport.Editor.Map
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = RoRswLighting.Ambient(rsw.Light);
             return root;
+        }
+
+        /// <summary>A lâmpada do mapa: um Light pontual com a cor e o alcance do marcador, sem sombra, em tempo real (FR-25, FR-28, D29).</summary>
+        static void AddLamp(MapLightMarker marker)
+        {
+            var lamp = marker.gameObject.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = marker.color;
+            lamp.range = marker.range;
+            lamp.intensity = RoLampRules.Intensity;
+            lamp.shadows = LightShadows.None;
+            lamp.lightmapBakeType = LightmapBakeType.Realtime;
+            lamp.renderMode = LightRenderMode.ForcePixel;
         }
 
         static Transform Group(GameObject root, RoMapGroup group, int count)

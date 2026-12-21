@@ -28,7 +28,7 @@ namespace Uninarok.RoImport.Editor.Map
     public sealed class RoMapConverter : IRoConverter
     {
         public const string Category = "map";
-        public const int RulesVersion = 4;   // 4: material da água na fila 2900 (FR-15, plano §4.13); 3: água por grupo, um filho Water_<n> no prefab e saídas com índice (D27)
+        public const int RulesVersion = 5;   // 5: um Light pontual em cada lâmpada do grupo Lights (FR-25, plano §4.14); 4: material da água na fila 2900 (FR-15, plano §4.13); 3: água por grupo, um filho Water_<n> no prefab e saídas com índice (D27)
 
         public RoJobKind Kind => RoJobKind.Map;
 

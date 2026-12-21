@@ -1017,7 +1017,7 @@
         {
             "Source": "iz_int.rsw",
             "SourceHash": "8ef5610c926f08e0e18647e63e833142ea8adb7e30cfbba2fb0d35145b0d1682",
-            "Rules": 3,
+            "Rules": 5,
             "Outputs": [
                 "Assets/Scenes/Maps/iz_int.unity"
             ],
@@ -1083,7 +1083,7 @@
         {
             "Source": "izlude.rsw",
             "SourceHash": "76ffe39bd8665c82d4344d01cb26427b53bebdf5de379126838ff4e150eeade3",
-            "Rules": 4,
+            "Rules": 5,
             "Outputs": [
                 "Assets/Art/Imported/Water/izlude.0.mesh.asset",
                 "Assets/Art/Imported/Water/izlude.prefab",
