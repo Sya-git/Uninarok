@@ -5,10 +5,9 @@ using Uninarok.RoImport.Core.MapLife;
 
 namespace Uninarok.RoImport.Tests.MapLife
 {
-    // TASKS-0006 T15.2 (FR-29): "sem duplicar", com dados sintéticos. Regra do plano: mesma textura, a menos de 1 célula. Ignorados até a T15.7.
+    // TASKS-0006 T15.2 (FR-29): "sem duplicar", com dados sintéticos. Regra do plano: mesma textura, a menos de 1 célula.
     public class RoEmitterDedupeTests
     {
-        const string Pending = "pending T15.7";
         const float Cell = 5f;
 
         static RoEmitterInfo Emitter(Vector3 pos, string texture) =>
@@ -17,7 +16,7 @@ namespace Uninarok.RoImport.Tests.MapLife
 
         static RoEffectSite Site(Vector3 pos, params string[] textures) => new RoEffectSite(pos, textures);
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Keep_DropsAnEmitterNearAnRswEffectWithTheSameTexture()
         {
             var kept = RoEmitterDedupe.Keep(new[] { Emitter(new Vector3(10, 0, 10), @"effect\smoke1.bmp") },
@@ -25,7 +24,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.IsEmpty(kept);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Keep_KeepsAnEmitterFartherThanOneCell()
         {
             var kept = RoEmitterDedupe.Keep(new[] { Emitter(new Vector3(10, 0, 10), "smoke1.bmp") },
@@ -33,7 +32,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(1, kept.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Keep_KeepsAnEmitterNearAnEffectWithAnotherTexture()
         {
             var kept = RoEmitterDedupe.Keep(new[] { Emitter(new Vector3(10, 0, 10), "smoke1.bmp") },
@@ -41,7 +40,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(1, kept.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Keep_DropsOnlyTheMatchingEmitter_AndKeepsTheRestInOrder()
         {
             var a = Emitter(new Vector3(0, 0, 0), "smoke1.bmp");
@@ -53,7 +52,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(c.Pos, kept[1].Pos);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Keep_WithoutRswEffects_KeepsEverything()
         {
             var kept = RoEmitterDedupe.Keep(new[] { Emitter(Vector3.zero, "smoke1.bmp") }, new List<RoEffectSite>(), Cell);
