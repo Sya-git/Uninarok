@@ -11,7 +11,7 @@ namespace Uninarok.RoImport.Tests.Water
     // TASKS-0006 T13.2 (FR-15, PLAN-0006 4.13): a parte submersa do sprite é tingida pelo próprio Uninarok/RoSprite.
     // Um sprite de 1 x 2 pixels (o de baixo em y = -0,5, o de cima em y = +0,5 no mundo) é desenhado por uma câmera
     // ortográfica para uma RT de 1 x 2. Com _WaterLevel = 0 o pixel de baixo está submerso e o de cima não.
-    // Os casos ficam ignorados até a T13.3 (shader) e a T13.5 (fila da água).
+    // O caso da fila fica ignorado até a T13.5 (fila da água).
     public class RoSpriteWaterShaderTests
     {
         const string ShaderName = "Uninarok/RoSprite";
@@ -72,6 +72,9 @@ namespace Uninarok.RoImport.Tests.Water
             read.ReadPixels(new Rect(0, 0, 1, 2), 0, 0);
             read.Apply();
             RenderTexture.active = null;
+            // Os sprites de uma chamada não podem aparecer na seguinte (mesma camada e posição): senão o alfa dobra.
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(cgo);
             return new[] { read.GetPixel(0, 0), read.GetPixel(0, 1) };   // o pixel 0 da leitura é o de baixo
         }
 
@@ -83,7 +86,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(expected.a, actual.a, tolerance, message + " (a)");
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void TheShader_CompilesWithoutMessages()
         {
             var shader = Shader.Find(ShaderName);
@@ -95,7 +98,7 @@ namespace Uninarok.RoImport.Tests.Water
                 Assert.GreaterOrEqual(shader.FindPropertyIndex(p), 0, p);
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void AboveTheLevel_TheFragmentIsUnchanged()
         {
             var plain = Render(null, null, null)[1];
@@ -105,7 +108,7 @@ namespace Uninarok.RoImport.Tests.Water
             AssertColor(plain, withWater, "pixel above the water level");
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void BelowTheLevel_IsTintedByTheColorAndTheStrength()
         {
             var plain = Render(null, null, null)[0];
@@ -121,7 +124,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.Less(submerged.r, plain.r, "the red of a blue tint goes down");
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void TheStrength_ScalesTheTint()
         {
             var plain = Render(null, null, null)[0];
@@ -135,7 +138,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.AreEqual(plain.b, full.b, 0.02f);
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void TheAlpha_IsTheSame_AndNothingIsCut()
         {
             var plain = Render(null, null, null);
@@ -147,7 +150,7 @@ namespace Uninarok.RoImport.Tests.Water
             Assert.Greater(withWater[0].a, 0.3f, "the submerged part is still drawn (no clipping)");
         }
 
-        [Test, Ignore("pending T13.3")]
+        [Test]
         public void TheDefaultLevel_ChangesNothing()
         {
             var plain = Render(null, null, null);

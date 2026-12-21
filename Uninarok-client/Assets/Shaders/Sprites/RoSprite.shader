@@ -16,6 +16,10 @@ Shader "Uninarok/RoSprite"
         [NoScaleOffset] _PaletteTex ("Palette (256 x 1)", 2D) = "black" {}
         [Toggle] _PaletteOn ("Use Palette", Float) = 0
         _DepthBias ("Depth Bias (world units toward the camera)", Float) = 0
+        // Água (SPEC-0006 FR-15, PLAN-0006 4.13): abaixo da altura mundial _WaterLevel, rgb = lerp(rgb, rgb * _WaterTint, _WaterStrength).
+        _WaterLevel ("Water Level (world y)", Float) = -1000000
+        _WaterTint ("Water Tint", Color) = (1,1,1,1)
+        _WaterStrength ("Water Strength", Range(0, 1)) = 0
 
         // Legacy properties, as in URP's sprite shaders, so the material falls back gracefully.
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
@@ -51,6 +55,7 @@ Shader "Uninarok/RoSprite"
             {
                 COMMON_2D_OUTPUTS_SHARED
                 half4 color : COLOR;
+                float worldY : TEXCOORD4; // altura mundial do fragmento, para a água
             };
 
             TEXTURE2D(_MainTex);
@@ -64,6 +69,9 @@ Shader "Uninarok/RoSprite"
                 half4 _Color;
                 float _PaletteOn;
                 float _DepthBias;
+                float _WaterLevel;
+                half4 _WaterTint;
+                float _WaterStrength;
             CBUFFER_END
 
             // SpriteActor.HeightOffset: keeps the z scale that carries the height positive.
@@ -103,6 +111,7 @@ Shader "Uninarok/RoSprite"
                     float4 biased = TransformWViewToHClip(positionVS);
                     o.positionCS.z = biased.z / biased.w * o.positionCS.w;
                 }
+                o.worldY = TransformObjectToWorld(input.positionOS).y;
                 o.uv = input.uv;
                 o.color = input.color * _Color * unity_SpriteColor;
                 return o;
@@ -117,7 +126,11 @@ Shader "Uninarok/RoSprite"
                     if (index > 0.5)
                         c.rgb = SAMPLE_TEXTURE2D_LOD(_PaletteTex, sampler_PaletteTex, float2((index + 0.5) / 256.0, 0.5), 0).rgb;
                 }
-                return c * input.color;
+                c *= input.color;
+                // Abaixo do nível da água: tinge o rgb, sem mexer no alfa (nada é cortado).
+                if (input.worldY < _WaterLevel)
+                    c.rgb = lerp(c.rgb, c.rgb * _WaterTint.rgb, _WaterStrength);
+                return c;
             }
             ENDHLSL
         }

@@ -241,7 +241,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T13.2** [core] Testes primeiro, ignorados até T13.3 e T13.4: `RoSpriteWaterShaderTests` (compila sem mensagens; fragmento acima de `_WaterLevel` fica igual; abaixo, tingido pela cor e pela força; alfa igual, sem corte; `_WaterLevel` padrão não muda nada; a fila da água é menor que a do sprite) e `UnitWaterTintTests` (mudar de célula entre planos muda o nível; célula sem plano volta ao padrão; sem alocação). As constantes `RoWaterRules.UnitTint` e `UnitTintStrength` entram como esqueleto. (FR-15)
   *Done when:* o projeto compila e os casos aparecem como ignorados.
 
-- [ ] **T13.3** [core] `RoSprite.shader` (SPEC-0007, SPEC-0009) ganha `_WaterLevel` (padrão −1e6), `_WaterTint` e `_WaterStrength`, e o fragmento abaixo do nível faz `rgb = lerp(rgb, rgb · _WaterTint.rgb, _WaterStrength)` com a altura mundial do fragmento. Tira o `Ignore` de `RoSpriteWaterShaderTests`. (FR-15)
+- [x] **T13.3** [core] `RoSprite.shader` (SPEC-0007, SPEC-0009) ganha `_WaterLevel` (padrão −1e6), `_WaterTint` e `_WaterStrength`, e o fragmento abaixo do nível faz `rgb = lerp(rgb, rgb · _WaterTint.rgb, _WaterStrength)` com a altura mundial do fragmento. Tira o `Ignore` de `RoSpriteWaterShaderTests`. (FR-15)
   *Done when:* `RoSpriteWaterShaderTests` passam e os testes de shader de `RoSprite` existentes continuam passando.
 
 - [ ] **T13.4** [core] `UnitWaterTint` (`Uninarok.World.View`) atualiza `_WaterLevel` do `SpriteActor` por um `MaterialPropertyBlock` reutilizado, ao mudar de célula, com `MapSettings.TryGetWater`; célula sem plano volta ao padrão; é chamado no `Sync` do presenter. Tira o `Ignore` de `UnitWaterTintTests`. (FR-15)
