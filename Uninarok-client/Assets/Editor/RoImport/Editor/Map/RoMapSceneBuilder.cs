@@ -106,6 +106,7 @@ namespace Uninarok.RoImport.Editor.Map
             }
 
             AddSun(root, rsw.Light);
+            RenderSettings.skybox = null; // o fundo vem da câmera (MapBackdrop, FR-34)
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = RoRswLighting.Ambient(rsw.Light);
             return root;

@@ -4,6 +4,7 @@ using UnityEngine;
 using Uninarok.CameraRig;
 using Uninarok.Catalog;
 using Uninarok.Map;
+using Uninarok.MapLife;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
 using Uninarok.Units;
@@ -305,6 +306,7 @@ namespace Uninarok.World.View
         internal void CompleteMap(MapData map)
         {
             _map = map;
+            if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
             Session?.BeginMap(_map);
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();
@@ -335,6 +337,7 @@ namespace Uninarok.World.View
             if (_presenter != null) _presenter.Map = null;
             if (_overlay != null) _overlay.Clear();
             if (_castBars != null) _castBars.Clear();
+            MapBackdrop.Reset(UnitSystem.Camera);
             _map = null;
             if (!_mapReady) return;
             _mapReady = false;

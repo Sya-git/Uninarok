@@ -184,8 +184,8 @@ namespace Uninarok.RoImport.Tests.Rsw
             Assert.AreEqual(1, _bed.LastReport.Issues.Count(i => i.Code == RoIssueCode.WaterSourceMissing));
         }
 
-        // TASKS-0006 T12.2 (FR-34, PLAN-0006 4.12): a cena do mapa não tem céu, o fundo vem da câmera. Ignorado até a T12.9.
-        [Test, Ignore("pending T12.9")]
+        // TASKS-0006 T12.9 (FR-34, PLAN-0006 4.12): a cena do mapa não tem céu, o fundo vem da câmera.
+        [Test]
         public void TheScene_HasNoSkybox_FR34()
         {
             ConvertAndOpen();
