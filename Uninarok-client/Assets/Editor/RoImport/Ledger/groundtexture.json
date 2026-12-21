@@ -19,6 +19,96 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을/st_comdoor.bmp",
+            "SourceHash": "fc71dfe6104eafdf0d550df9c3d8e9adaf1053aecc3e19855e66b404fae3cbb8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을/st_comdoor__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/st_comgu01.bmp",
+            "SourceHash": "9c04af535fb51684bced0d35a78d9afd56fb9a8c1681fe4b0cba7504a33119e4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을/st_comgu01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/st_comsi02.bmp",
+            "SourceHash": "cad79ba2981cdf366c7d9712a24c15ab5b77efa20201bdd6cd67f1a211786faa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을/st_comsi02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/uno_bottom02.bmp",
+            "SourceHash": "a757f3c63c20c2c7e77f34e766ffa847eca52e9fb3f0946fabcd8443a9adf58e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/uno_bottom02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/uno_in07.bmp",
+            "SourceHash": "cd63b3c4878c25e2cdb12ab6f8922e20e6556fca5f1cf02c44a0ee0b49282c36",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/uno_in07__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_bott01.bmp",
+            "SourceHash": "32eb93b56748aeca958264719a89f8e4dc08dd919a5b858679c5f924fb33f823",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/up_bott01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_bott02.bmp",
+            "SourceHash": "c62ef379f8c53df832983eca1333a0114200a675d3a78407a4b0256db7db4483",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/up_bott02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in01.bmp",
+            "SourceHash": "5d9abb2364e67e510a445623487b8f43adbb8034984d43c71b826ea1f016f720",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/up_in01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in02.bmp",
+            "SourceHash": "5c96af2dbe5ff32174c3286c6d6b90231c4273830de455db7c80cee6c5c260fd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/up_in02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in03.bmp",
+            "SourceHash": "0d1351403311e4fbeefc3f38c58e4376530d97d10c45e03d13d4c7b2259fe857",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/up_in03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/알베르타내부/inaltreasureship_01.bmp",
             "SourceHash": "d2934c73221a2bac3e1aa0c264a35bcbd63b51117e948fe8ba252a05370778e3",
             "Rules": 2,

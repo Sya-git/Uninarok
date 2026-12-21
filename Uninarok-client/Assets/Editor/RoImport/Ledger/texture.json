@@ -838,6 +838,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을내부/tru_alpha copy.tga",
+            "SourceHash": "b53c60b0ccba03812ddc96925553886aaa502cc96f68979202162f5e6190e61f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/기타마을내부/tru_alpha copy.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/기타마을내부/xmas_bread.bmp",
             "SourceHash": "f0622302f7d1d9ba8032b5afaca85f3702e6a1bfd88f6f35afe789f641a7dc34",
             "Rules": 2,

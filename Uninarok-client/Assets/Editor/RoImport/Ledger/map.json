@@ -2629,6 +2629,159 @@
             ]
         },
         {
+            "Source": "schg_dun01.rsw",
+            "SourceHash": "eb86f8a7af899f1613a5264ae3dce008ccee66db3a5ac07aebd2a166ddc10347",
+            "Rules": 5,
+            "Outputs": [
+                "Assets/Art/Imported/Water/schg_dun01.0.mesh.asset",
+                "Assets/Art/Imported/Water/schg_dun01.prefab",
+                "Assets/Art/Imported/Water/water_schg_dun01_0.mat",
+                "Assets/Scenes/Maps/schg_dun01.unity"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "model/라헬/목걸이보관함02.rsm",
+                    "Hash": "2f9915aabdbabdbdfcaa92434126466ae35b99f06749b8d9910837621b4ee114"
+                },
+                {
+                    "Source": "schg_dun01.gat",
+                    "Hash": "9872d3e44fc1ce9fc04030fc1d679fd1ccb7dc5c05a0f55dda87e72f86a2bc19"
+                },
+                {
+                    "Source": "schg_dun01.gnd",
+                    "Hash": "4fcabfde38ae528bcc35ba9e42454f18ce4cd7e110d5255abf55bb039d0d9b30"
+                },
+                {
+                    "Source": "texture/워터/water000.jpg",
+                    "Hash": "16a71b9ebb0fa024874c06933babf91b610586358485c150654614877a9e386e"
+                },
+                {
+                    "Source": "texture/워터/water001.jpg",
+                    "Hash": "debdf726c22c05b35d70f00dc4192d2937ae3fa395c87840e98dfabb3325b85c"
+                },
+                {
+                    "Source": "texture/워터/water002.jpg",
+                    "Hash": "adf0ffb762ba407f52c6a4dfc40fc0b1a414c637de7e878a31388255d9b60e21"
+                },
+                {
+                    "Source": "texture/워터/water003.jpg",
+                    "Hash": "7720955eb40058a3390576a10c1e04553028d59cb361805b3d98e2fcc434a281"
+                },
+                {
+                    "Source": "texture/워터/water004.jpg",
+                    "Hash": "4f509221890b306777a8ab6fc3e1df8ac093cb03c373f4e86abe71a2c9d67470"
+                },
+                {
+                    "Source": "texture/워터/water005.jpg",
+                    "Hash": "1867f8aff4e36f42a2029423574e258364bb0760b1eff7a4e32885635d269235"
+                },
+                {
+                    "Source": "texture/워터/water006.jpg",
+                    "Hash": "c51a1cba2060be1c7243f87512368ec1220049b5d6f41466004acf7cfc6c5976"
+                },
+                {
+                    "Source": "texture/워터/water007.jpg",
+                    "Hash": "28e009cc671cfef035aa33ac82a5363fb5b927f2b06c2888a7f8077306584819"
+                },
+                {
+                    "Source": "texture/워터/water008.jpg",
+                    "Hash": "2d857bbdc447624d3d19ef0d58a0343b9c0a0efa73225f31c05c9294c047979a"
+                },
+                {
+                    "Source": "texture/워터/water009.jpg",
+                    "Hash": "45a01077e78b8d32f9f18ba775966fefcb036d749bfaffd874061fa186ce5d33"
+                },
+                {
+                    "Source": "texture/워터/water010.jpg",
+                    "Hash": "fc1e8b308fda3085ec1aa9ac6a15dcc0baa9edf735f01b43e8fa48a3a80e8c70"
+                },
+                {
+                    "Source": "texture/워터/water011.jpg",
+                    "Hash": "49c1a9294c9fe370d701695d2b23f79b1499c7b69f1b4e9436eb52f17535ecb2"
+                },
+                {
+                    "Source": "texture/워터/water012.jpg",
+                    "Hash": "49ee86d18b23db7954f414e1f0837d67aeac1176da6d484bae70c5d7fb54adb6"
+                },
+                {
+                    "Source": "texture/워터/water013.jpg",
+                    "Hash": "5fa0756591ab3db6b740fe7ab12926a30720a7506cc9d45e240492ea945d26ef"
+                },
+                {
+                    "Source": "texture/워터/water014.jpg",
+                    "Hash": "216132aef949afb7310166c1cc6de64e22b1b7a6b63d8989a36da2e43cf8b341"
+                },
+                {
+                    "Source": "texture/워터/water015.jpg",
+                    "Hash": "17b522382318dc3d40bdc8c784a58441f7e981cb68d38445369b44089bebfa3c"
+                },
+                {
+                    "Source": "texture/워터/water016.jpg",
+                    "Hash": "1619bd4ef23c223c5dd06c60ec5d411aee63eda37dd1d4de84fcc732c65528d2"
+                },
+                {
+                    "Source": "texture/워터/water017.jpg",
+                    "Hash": "71971598d6967faf1fb4f4cf6b25514b2a5200b93fe31bed4d72050448601601"
+                },
+                {
+                    "Source": "texture/워터/water018.jpg",
+                    "Hash": "3742adc328fb9ce65b3d4485551be3847ae2948919b99df7e8791a9a054a7e18"
+                },
+                {
+                    "Source": "texture/워터/water019.jpg",
+                    "Hash": "b3179d55aff8e624c953d34b17c2e91f7148268ea6709bc59bbd0faddfda345f"
+                },
+                {
+                    "Source": "texture/워터/water020.jpg",
+                    "Hash": "5122f59f87861d2a8875742ce2d75daf3c7d632def0e30127975269d700eeb58"
+                },
+                {
+                    "Source": "texture/워터/water021.jpg",
+                    "Hash": "a4f82d5a3cad495d47fcc8bbb6ac1577ec64c9015cf746721ddb932a7619bad7"
+                },
+                {
+                    "Source": "texture/워터/water022.jpg",
+                    "Hash": "dff644ab99d28cd1826aca53b4fc8e9309dcefc58313d00e71d6dfecb4a15de4"
+                },
+                {
+                    "Source": "texture/워터/water023.jpg",
+                    "Hash": "856fb7117f2b742f8b45370c0b248e9b44172d516590fa8cabe1323bdab8a3c5"
+                },
+                {
+                    "Source": "texture/워터/water024.jpg",
+                    "Hash": "f1ae425fda31322aee39967369f7b43f5205887ccc0968f2c25bdf6c8ae6b9cc"
+                },
+                {
+                    "Source": "texture/워터/water025.jpg",
+                    "Hash": "fbbd1c061dcdeed1dfcedcdfe9c62de3e92c3dd06ce9237c1d33e16fda6f4e6e"
+                },
+                {
+                    "Source": "texture/워터/water026.jpg",
+                    "Hash": "2b6e11e01ecf93f656a3cc7fb9c1337815c9175d0cff979f542c6173f9e46fae"
+                },
+                {
+                    "Source": "texture/워터/water027.jpg",
+                    "Hash": "f945ea2d07d0faf2e73e729932b124159ac283259f5a36fc97d3c402a7e05052"
+                },
+                {
+                    "Source": "texture/워터/water028.jpg",
+                    "Hash": "0c5a964becc0db59cb8ccb5403773a3219e0419948500bf4c099b5aef724c923"
+                },
+                {
+                    "Source": "texture/워터/water029.jpg",
+                    "Hash": "eaf86033b74e2e806c14141646c559e64c8a3f9d633f4b5256ba5524dc8032b0"
+                },
+                {
+                    "Source": "texture/워터/water030.jpg",
+                    "Hash": "e62e02a460979f98c9d381f7c874c4458b8994c65384e81ca1d820600427a407"
+                },
+                {
+                    "Source": "texture/워터/water031.jpg",
+                    "Hash": "0d3b97126f7464c156eabef742d0eb6b4b637fafcc514b05e104a006b29b2e46"
+                }
+            ]
+        },
+        {
             "Source": "texture/int_land.rsw",
             "SourceHash": "3236255376bca92b632186eaa5f764b4898b0cf9d279868c98ce4272654004b1",
             "Rules": 1,

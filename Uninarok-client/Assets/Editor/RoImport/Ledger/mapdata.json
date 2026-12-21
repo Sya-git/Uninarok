@@ -139,6 +139,28 @@
             ]
         },
         {
+            "Source": "schg_dun01.gat",
+            "SourceHash": "9872d3e44fc1ce9fc04030fc1d679fd1ccb7dc5c05a0f55dda87e72f86a2bc19",
+            "Rules": 5001,
+            "Outputs": [
+                "Assets/Data/map/schg_dun01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "luafiles514/lua files/mapskydata/mapskydata.lub",
+                    "Hash": "b4372d9d826514977a4b788d87983320642471e71d73f31f79eb2e3558c50221"
+                },
+                {
+                    "Source": "schg_dun01.gnd",
+                    "Hash": "4fcabfde38ae528bcc35ba9e42454f18ce4cd7e110d5255abf55bb039d0d9b30"
+                },
+                {
+                    "Source": "schg_dun01.rsw",
+                    "Hash": "eb86f8a7af899f1613a5264ae3dce008ccee66db3a5ac07aebd2a166ddc10347"
+                }
+            ]
+        },
+        {
             "Source": "texture/int_land.gat",
             "SourceHash": "e8e3c4674203c2ecfee855d73665aee55af9b6d153d58a7c81d37a5da0a8e680",
             "Rules": 2001,

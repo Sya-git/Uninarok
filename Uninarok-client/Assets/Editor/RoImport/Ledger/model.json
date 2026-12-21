@@ -1197,6 +1197,21 @@
             ]
         },
         {
+            "Source": "model/라헬/목걸이보관함02.rsm",
+            "SourceHash": "2f9915aabdbabdbdfcaa92434126466ae35b99f06749b8d9910837621b4ee114",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/라헬/목걸이보관함02.prefab",
+                "Assets/Art/Imported/model/라헬/목걸이보관함02/Mesh01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을내부/tru_alpha copy.tga",
+                    "Hash": "b53c60b0ccba03812ddc96925553886aaa502cc96f68979202162f5e6190e61f"
+                }
+            ]
+        },
+        {
             "Source": "model/라헬/분수.rsm",
             "SourceHash": "0dce4895d2413c7a561bdb47ac10e32af341bc45b5ec81332f9f45ae69dc1b8c",
             "Rules": 1,

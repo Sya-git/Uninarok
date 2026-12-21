@@ -53,7 +53,15 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(ExpectedLamps, lights.GetComponentsInChildren<Light>(true).Length,
                 $"{Map}: quantidade de Light igual ao relatório (FR-28)");
 
+            // A cena de mapa não traz câmera (ela é das unidades, em runtime): o teste cria a sua, sobre a primeira lâmpada.
             Camera cam = Camera.main;
+            if (cam == null)
+            {
+                var go = new GameObject("MapLampsTestCamera") { tag = "MainCamera" };
+                cam = go.AddComponent<Camera>();
+                cam.transform.position = lights.GetComponentInChildren<Light>(true).transform.position + new Vector3(0f, 30f, 0f);
+                cam.transform.rotation = Quaternion.Euler(60f, 0f, 0f);
+            }
             Assert.IsNotNull(cam, $"{Map}: câmera principal");
 
             for (int f = 0; f < WarmUpFrames; f++) yield return null;

@@ -275,7 +275,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 
 - [x] **T14.8** [quick] `MapLampsPlayTests` (PlayMode, `NeedsData`): no mapa com mais lâmpadas do relatório da T12.11, nenhuma lâmpada some ao mover a câmera e o `GC.Alloc` por quadro é 0. A medição de GPU fica com o owner. (FR-28)
   *Done when:* o teste passa nos dados de trabalho.
-  *Resultado:* teste criado; ignorado sem o mapa schg_dun01 convertido (conversão fica com o owner)
+  *Resultado (2026-12-21):* mapa `schg_dun01` convertido (1138 lâmpadas, 1139 `Light` com o sol); o teste passa: 1138 luzes ativas antes e depois de mover a câmera, alocação máxima por quadro 0 B. A cena de mapa não traz câmera, então o teste cria a sua quando `Camera.main` é nula.
 
 ## Fase 15: Leitores Lua, emissores e SkillPlace.Point (FR-17, FR-29, FR-30, FR-34; plano §4.15, §4.16, D30, D31, D36)
 

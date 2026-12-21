@@ -45,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 5e633e195bb2e544c867009feaf9df9b
+    m_Address: map/schg_dun01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 72a22b3baf75d774e8a789cbf08f5a18
     m_Address: map/izlude
     m_ReadOnly: 0
