@@ -32,7 +32,7 @@ namespace Uninarok.MapLife.Tests
             return true;
         }
 
-        [Test, Ignore("pending T17.6")]
+        [Test]
         public void AreaFor_CoversFrustumOnGround()
         {
             var area = MapWeatherVolume.AreaFor(_cam);
@@ -44,7 +44,7 @@ namespace Uninarok.MapLife.Tests
             }
         }
 
-        [Test, Ignore("pending T17.6")]
+        [Test]
         public void AreaFor_FollowsCameraFocus()
         {
             var before = MapWeatherVolume.AreaFor(_cam);
@@ -55,7 +55,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(before.size.x, after.size.x, 0.01f);
         }
 
-        [Test, Ignore("pending T17.6")]
+        [Test]
         public void Rate_IsProportionalToArea()
         {
             var small = new Bounds(Vector3.zero, new Vector3(10f, 1f, 10f));
@@ -64,6 +64,44 @@ namespace Uninarok.MapLife.Tests
             var b = MapWeatherVolume.RateFor(big, 2f);
             Assert.AreEqual(200f, a, 0.001f);
             Assert.AreEqual(2f, b / a, 0.001f);
+        }
+
+        // FR-19 a FR-21: um ParticleSystem por clima, criado só no pedido, num suporte que segue o foco; taxa proporcional à área.
+        [Test]
+        public void Show_CreatesSystemPerWeather_AndFollowsFocus()
+        {
+            var settings = ScriptableObject.CreateInstance<MapWeatherSettings>();
+            var parent = new GameObject("weather-parent");
+            try
+            {
+                MapWeatherVolume.Initialize(settings, parent.transform);
+                Assert.AreEqual(0, MapWeatherVolume.Count, "nada é criado sem pedido");
+                Assert.IsFalse(MapWeatherVolume.Show(999), "id desconhecido é ignorado");
+                foreach (int id in new[] { MapAtmosphere.Snow, MapAtmosphere.Rain, MapAtmosphere.Sakura, MapAtmosphere.Leaves })
+                    Assert.IsTrue(MapWeatherVolume.Show(id));
+                Assert.AreEqual(4, MapWeatherVolume.Count);
+                Assert.IsTrue(MapWeatherVolume.Show(MapAtmosphere.Snow));
+                Assert.AreEqual(4, MapWeatherVolume.Count, "pedido repetido não duplica");
+
+                MapWeatherVolume.UpdateFocus(_cam);
+                var snow = MapWeatherVolume.SystemFor(MapAtmosphere.Snow);
+                var area = MapWeatherVolume.AreaFor(_cam, 0f, settings.areaMargin);
+                Assert.AreEqual(area.center.x, snow.transform.position.x, 0.01f);
+                Assert.AreEqual(area.center.z, snow.transform.position.z, 0.01f);
+                Assert.AreEqual(area.size.x, snow.shape.scale.x, 0.01f);
+                Assert.AreEqual(MapWeatherVolume.RateFor(area, settings.snow.ratePerSquareUnit), snow.emission.rateOverTime.constant, 0.01f);
+
+                _cam.transform.position += new Vector3(25f, 0f, -15f);
+                MapWeatherVolume.UpdateFocus(_cam);
+                Assert.AreEqual(area.center.x + 25f, snow.transform.position.x, 0.01f);
+                Assert.AreEqual(area.center.z - 15f, snow.transform.position.z, 0.01f);
+            }
+            finally
+            {
+                MapWeatherVolume.Clear();
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(settings);
+            }
         }
 
         [Test, Ignore("pending T17.7")]

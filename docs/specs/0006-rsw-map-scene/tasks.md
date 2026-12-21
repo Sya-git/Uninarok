@@ -340,7 +340,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T17.5** [core] Decodificação no `WorldSession` (SPEC-0010): levanta `MapEffectRequested(unitId, effectId)` e `NightChanged(bool)` a partir dos pacotes decodificados. Tira o `Ignore` de T17.4. (FR-18)
   *Done when:* os testes de T17.4 passam e o `WorldSession` levanta os dois eventos (teste existente de `WorldSession` continua passando).
 
-- [ ] **T17.6** [core] `MapWeatherSettings` (ScriptableObject, em `Assets/Data/Map/`) e `MapWeatherVolume` (`Uninarok.MapLife`): um `ParticleSystem` por clima (neve 162, chuva 161, sakura 163, folhas 333) num suporte que segue o foco da câmera, com a caixa de `AreaFor(Camera)` sobre o chão visível e taxa proporcional à área; valores ajustáveis sem código. Tira o `Ignore` das partes de volume de `MapWeatherVolumeTests`. (FR-19, FR-20, FR-21)
+- [x] **T17.6** [core] `MapWeatherSettings` (ScriptableObject, em `Assets/Data/Map/`) e `MapWeatherVolume` (`Uninarok.MapLife`): um `ParticleSystem` por clima (neve 162, chuva 161, sakura 163, folhas 333) num suporte que segue o foco da câmera, com a caixa de `AreaFor(Camera)` sobre o chão visível e taxa proporcional à área; valores ajustáveis sem código. Tira o `Ignore` das partes de volume de `MapWeatherVolumeTests`. (FR-19, FR-20, FR-21)
   *Done when:* os testes de caixa, taxa e acompanhamento do foco passam e o asset `MapWeatherSettings` padrão existe.
 
 - [ ] **T17.7** [core] Neblina (FR-22): a neblina linear do `RenderSettings` usa a cor e as distâncias de `MapWeatherSettings`; `RoSprite` ganha `MixFog` (SPEC-0007, SPEC-0009); `Reset` restaura a neblina do mapa. Tira o `Ignore` da parte de neblina de `MapWeatherVolumeTests`. (FR-22)
