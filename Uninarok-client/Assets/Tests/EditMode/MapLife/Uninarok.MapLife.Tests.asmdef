@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Map",
-        "Uninarok.MapLife"
+        "Uninarok.MapLife",
+        "Uninarok.Effects"
     ],
     "includePlatforms": [
         "Editor"

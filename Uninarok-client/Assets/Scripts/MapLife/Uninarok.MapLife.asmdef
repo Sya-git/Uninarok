@@ -2,7 +2,8 @@
     "name": "Uninarok.MapLife",
     "rootNamespace": "Uninarok.MapLife",
     "references": [
-        "Uninarok.Map"
+        "Uninarok.Map",
+        "Uninarok.Effects"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

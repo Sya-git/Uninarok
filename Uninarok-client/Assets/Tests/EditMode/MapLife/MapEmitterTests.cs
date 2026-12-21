@@ -26,7 +26,7 @@ namespace Uninarok.MapLife.Tests
 
         ParticleSystem Make(MapEmitter e) => MapEmitters.Create(e, _root.transform);
 
-        [Test, Ignore("pending T15.8")]
+        [Test]
         public void ParticleSystem_ReflectsRateLifeSizeAndMax()
         {
             var ps = Make(Sample());
@@ -42,7 +42,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(0.4f, ps.main.startSize.constantMax, 1e-4f);
         }
 
-        [Test, Ignore("pending T15.8")]
+        [Test]
         public void ParticleSystem_ReflectsColorGravityAndShape()
         {
             var ps = Make(Sample());
@@ -53,7 +53,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(0.5f, ps.shape.radius, 1e-4f);
         }
 
-        [Test, Ignore("pending T15.8")]
+        [Test]
         public void ParticleSystem_BlendFollowsTheSrcAndDestModes()
         {
             var additive = Sample(); additive.srcMode = 5; additive.destMode = 2;   // SRCALPHA, ONE
@@ -63,6 +63,18 @@ namespace Uninarok.MapLife.Tests
             Assert.AreNotSame(a, n);
             Assert.AreEqual((float)UnityEngine.Rendering.BlendMode.One, a.GetFloat("_DstBlend"));
             Assert.AreEqual((float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha, n.GetFloat("_DstBlend"));
+        }
+
+        [Test]
+        public void IsActive_FollowsTheActiveCellsRadiusAroundTheFocus()
+        {
+            const float cell = 0.5f;
+            var focus = new Vector3(10f, 3f, 10f);
+            float edge = MapEmitters.ActiveCells * cell;
+            Assert.AreEqual(25, MapEmitters.ActiveCells);
+            Assert.IsTrue(MapEmitters.IsActive(new Vector3(10f + edge, 99f, 10f), focus, cell));   // na borda; a altura não conta
+            Assert.IsFalse(MapEmitters.IsActive(new Vector3(10f + edge + 0.01f, 3f, 10f), focus, cell));
+            Assert.IsFalse(MapEmitters.IsActive(new Vector3(10f, 3f, 10f - edge - 0.01f), focus, cell));
         }
 
         [Test, Ignore("pending T15.9")]
