@@ -311,7 +311,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [ ] **T15.10** [quick] `MapEmitterPlayTests` (PlayMode, `NeedsData`): parado em prontera com os emissores, 0 B de `GC.Alloc` por quadro, e a fumaça repete (conta-se a emissão de partículas em um intervalo). (FR-17, FR-29)
   *Done when:* o teste passa nos dados de trabalho.
 
-- [ ] **T15.11** [core] `RoMapLifeSurvey` ganha as colunas de emissores (`effecttool`) e de céu (`mapskydata`) por mapa, e as verificações correspondentes são acrescentadas a `RoMapLifeSurveyTests` (FR-29 e FR-30; texto igual em duas execuções). `docs/editor-tools.md` não muda, pois o menu é o mesmo. (FR-29, FR-30)
+- [x] **T15.11** [core] `RoMapLifeSurvey` ganha as colunas de emissores (`effecttool`) e de céu (`mapskydata`) por mapa, e as verificações correspondentes são acrescentadas a `RoMapLifeSurveyTests` (FR-29 e FR-30; texto igual em duas execuções). `docs/editor-tools.md` não muda, pois o menu é o mesmo. (FR-29, FR-30)
   *Done when:* `RoMapLifeSurveyTests` passam por completo nos dados de trabalho e o relatório lista emissores e céu por mapa.
 
 ## Fase 16: Portais de warp (FR-16; plano §4.17)

@@ -42,13 +42,15 @@ namespace Uninarok.RoImport.Editor.Map
 
         /// <summary>
         /// Lê os GRFs (a ordem é a prioridade) e devolve o relatório em Markdown. A tabela por mapa, ordenada por nome (ordinal),
-        /// tem as colunas `| Mapa | Fonte | Lâmpadas | Zonas de água | Divisão da água |`, com a divisão como `LxA` (por exemplo `3×9`).
+        /// tem as colunas `| Mapa | Fonte | Lâmpadas | Zonas de água | Divisão da água | Emissores | Estrelas | Neblina de fundo | Camadas de nuvens |`,
+        /// com a divisão como `LxA` (por exemplo `3×9`), estrelas e neblina como `sim` ou `-` (FR-29, FR-30).
         /// O texto não depende da data nem da execução: duas execuções dão o mesmo texto.
         /// </summary>
         public static string Generate(string[] grfPaths)
         {
             var sources = new List<string>();
-            var rows = RoGrfMapSurveyReader.Read(grfPaths, sources, null);
+            var totals = new RoMapSurveyTotals();
+            var rows = RoGrfMapSurveyReader.Read(grfPaths, sources, null, totals);
             var c = System.Globalization.CultureInfo.InvariantCulture;
             var ok = rows.Where(r => r.Error == null).OrderBy(r => r.Map, StringComparer.Ordinal).ToList();
             var sb = new StringBuilder();
@@ -60,12 +62,25 @@ namespace Uninarok.RoImport.Editor.Map
             sb.AppendLine();
             sb.AppendLine($"Mapas (.rsw): {rows.Count}; lidos: {ok.Count}; com erro: {rows.Count - ok.Count}; com lâmpadas: {ok.Count(r => r.Lamps > 0)}; total de lâmpadas: {ok.Sum(r => r.Lamps)}.");
             sb.AppendLine();
+            sb.AppendLine($"Emissores (effecttool, FR-29): {totals.EffectToolLubs} arquivos .lub; mapas com emissores: {ok.Count(r => r.Emitters > 0)}; total de emissores: {ok.Sum(r => r.Emitters)}.");
+            sb.AppendLine();
+            sb.AppendLine($"Céu (mapskydata, FR-30), cliente inteiro: {totals.SkyEntries} entradas; mapas com estrelas: {totals.SkyStarMaps}; mapas com neblina de fundo: {totals.SkyFogMaps}; camadas de nuvens: {totals.SkyCloudLayers} em {totals.SkyCloudMaps} mapas.");
+            sb.AppendLine();
+            sb.AppendLine($"Céu nos mapas com .rsw nos GRFs: mapas com estrelas: {ok.Count(r => r.Stars)}; mapas com neblina de fundo: {ok.Count(r => r.BackgroundFog)}; camadas de nuvens: {ok.Sum(r => r.CloudLayers)} em {ok.Count(r => r.CloudLayers > 0)} mapas (as outras entradas são de mapas sem .rsw nos GRFs).");
+            sb.AppendLine();
             sb.AppendLine("## Mapas com mais lâmpadas (insumo do orçamento do FR-28)");
             sb.AppendLine();
             sb.AppendLine("| Mapa | Lâmpadas |");
             sb.AppendLine("|---|---|");
             foreach (var r in ok.OrderByDescending(r => r.Lamps).ThenBy(r => r.Map, StringComparer.Ordinal).Take(20))
                 sb.AppendLine($"| {r.Map} | {r.Lamps.ToString(c)} |");
+            sb.AppendLine();
+            sb.AppendLine("## Mapas com mais emissores");
+            sb.AppendLine();
+            sb.AppendLine("| Mapa | Emissores |");
+            sb.AppendLine("|---|---|");
+            foreach (var r in ok.OrderByDescending(r => r.Emitters).ThenBy(r => r.Map, StringComparer.Ordinal).Take(20))
+                sb.AppendLine($"| {r.Map} | {r.Emitters.ToString(c)} |");
             sb.AppendLine();
             sb.AppendLine("## Erros de leitura");
             sb.AppendLine();
@@ -74,12 +89,12 @@ namespace Uninarok.RoImport.Editor.Map
             sb.AppendLine();
             sb.AppendLine("## Tabela");
             sb.AppendLine();
-            sb.AppendLine("| Mapa | Fonte | Lâmpadas | Zonas de água | Divisão da água |");
-            sb.AppendLine("|---|---|---|---|---|");
+            sb.AppendLine("| Mapa | Fonte | Lâmpadas | Zonas de água | Divisão da água | Emissores | Estrelas | Neblina de fundo | Camadas de nuvens |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|");
             foreach (var r in ok)
             {
                 string split = r.GndSplitW > 0 && r.GndSplitH > 0 ? $"{r.GndSplitW}×{r.GndSplitH}" : "-";
-                sb.AppendLine($"| {r.Map} | {r.Source} | {r.Lamps.ToString(c)} | {r.GndZones.ToString(c)} | {split} |");
+                sb.AppendLine($"| {r.Map} | {r.Source} | {r.Lamps.ToString(c)} | {r.GndZones.ToString(c)} | {split} | {r.Emitters.ToString(c)} | {(r.Stars ? "sim" : "-")} | {(r.BackgroundFog ? "sim" : "-")} | {r.CloudLayers.ToString(c)} |");
             }
             return sb.ToString();
         }
