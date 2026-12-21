@@ -305,11 +305,16 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T15.8** [core] `MapEmitters` (`Uninarok.MapLife`, que passa a referenciar `Uninarok.Effects`): cria um `ParticleSystem` por `MapEmitter` (forma esfera de raio `Radius`, taxa, vida, tamanho, cor, máximo, velocidade entre `Dir1` e `Dir2`, gravidade, espaço mundial, mistura pelo par de modos do `EffectBlend`, `ZEnable`, textura pelo catálogo da SPEC-0012), uma vez ao carregar e destruído ao sair; `cullingMode = Pause` fora de `ActiveCells` (25 células) do foco; textura ausente dá um aviso por arquivo e um disco macio. Tira o `Ignore` dos casos de sistema de partículas em `MapEmitterTests`. (FR-29)
   *Done when:* os casos de sistema de partículas de `MapEmitterTests` passam.
 
-- [ ] **T15.9** [core] Efeitos do RSW nos emissores (FR-17): `MapEmitters` toca cada `MapEffectMarker` por `SkillMoments.StartEffect(preset, SkillPlace.Point(posição), agora, grupo, loop: true)`, com a repetição `max(Delay, duração)` quando não está em laço e `A` a `D` como parâmetros de lançamento; descarta os emissores do `effecttool` que `RoEmitterDedupe` marca; preset ausente dá um aviso por id, nomeando o mapa. Tira o `Ignore` dos casos de preset e de dedupe em `MapEmitterTests`. (FR-17, FR-29)
-  *Done when:* `MapEmitterTests` passam por completo.
+- [ ] **T15.8a** [core] Efeito 44 autorado (fumaça das chaminés, D40): entrada procedural da SPEC-0012 em `Data/Effects/Authored/.../*.proc.asset` (textura `effect\smoke1.bmp`, partículas subindo; `A` a `D` do marcador como parâmetros de lançamento) e linha do 44 na `EffectTable` da SPEC-0014 (Dados de skills); o 974 fica sem efeito. Se a SPEC-0012 precisar de um tipo novo de parte, parar e reportar. (FR-17)
+  *Done when:* o 44 está no `EffectTable` (`TryGetEffect(44)` acha) e os casos de preset de `MapEmitterTests` passam.
+
+- [ ] **T15.9** [core] Efeitos do RSW nos emissores (FR-17): `MapEmitters` toca cada `MapEffectMarker` por `SkillMoments.StartEffect(preset, SkillPlace.Point(posição), agora, grupo, loop: true)`, relançando a cada `Delay / 60` s do relógio do jogo (D41; se o efeito ainda toca, no mínimo a duração) e com `A` a `D` como parâmetros de lançamento; descarta os emissores do `effecttool` que `RoEmitterDedupe` marca; preset ausente dá um aviso por id, nomeando o mapa. Tira o `Ignore` dos casos de preset e de dedupe em `MapEmitterTests`. (FR-17, FR-29)
+  *Done when:* `MapEmitterTests` passam por completo (inclui o intervalo `Delay / 60` s por relógio, sem depender de quadros).
+  *Desbloqueada:* depende da T15.8a (efeito 44).
 
 - [ ] **T15.10** [quick] `MapEmitterPlayTests` (PlayMode, `NeedsData`): parado em prontera com os emissores, 0 B de `GC.Alloc` por quadro, e a fumaça repete (conta-se a emissão de partículas em um intervalo). (FR-17, FR-29)
   *Done when:* o teste passa nos dados de trabalho.
+  *Desbloqueada:* depende da T15.9.
 
 - [x] **T15.11** [core] `RoMapLifeSurvey` ganha as colunas de emissores (`effecttool`) e de céu (`mapskydata`) por mapa, e as verificações correspondentes são acrescentadas a `RoMapLifeSurveyTests` (FR-29 e FR-30; texto igual em duas execuções). `docs/editor-tools.md` não muda, pois o menu é o mesmo. (FR-29, FR-30)
   *Done when:* `RoMapLifeSurveyTests` passam por completo nos dados de trabalho e o relatório lista emissores e céu por mapa.
@@ -357,7 +362,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 
 ## Fase 18: Céu do `mapskydata` (FR-30, FR-34; plano §4.12, D33)
 
-*Pendência de planejamento (não é tarefa):* a verificação T18.1 do plano (80 entradas do `mapskydata` decompiladas; texturas de nuvem e de estrela achadas no cliente; semântica de `BG_Fog`) fecha antes de T18.3. Sem as texturas, vale o disco macio gerado; `BG_Fog` fica fora e vai ao owner.
+*Pendência de planejamento (não é tarefa):* a verificação T18.1 do plano (80 entradas do `mapskydata` decompiladas; texturas de nuvem e de estrela achadas no cliente; semântica de `BG_Fog`) fecha antes de T18.3. Sem as texturas, vale o disco macio gerado (as texturas entram na T18.5, D39); `BG_Fog` fica fora e vai ao owner.
 
 - [x] **T18.2** [core] Testes primeiro, ignorados até T18.3: `MapSkyTests` (camada de nuvens cria um sistema com a quantidade e a vida esperadas; mapa sem entrada não cria nada; estrelas só com `Stars`). (FR-30)
   *Done when:* o projeto compila e os casos aparecem como ignorados.
@@ -367,6 +372,9 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 
 - [x] **T18.4** [core] Ligação do céu: `MapLifeBinder` cria `MapSky` ao carregar um mapa com entrada em `MapData.sky` e o destrói em `LeaveMap`; `MapBackdrop` usa a `backgroundColor` vinda da `BG_Color` (gravada na T15.6). (FR-30, FR-34)
   *Done when:* `MapSkyTests` passam e `MapLifeBinderTests` confere que um mapa sem entrada não cria `MapSky`.
+
+- [ ] **T18.5** [core] Texturas autoradas do clima e do céu (D39): uma entrada autorada mínima por textura (`texture/effect/star01.bmp`, `cloud1.tga`, `cloud2.tga`, `cloud4.tga`), com `TextureNames` = o caminho completo e a key igual a esse caminho (confirmar que o índice aceita; senão parar e reportar), pelo `RoEffectFolderImport.Run` (sem mudar o importador) e `Rebuild Effect Index`; as `fog*.tga` ficam fora. (FR-24, FR-30)
+  *Done when:* `catalog.TryResolve` acha as quatro texturas e um teste confere que `MapSky` e `MapCloudField`, com o catálogo carregado, usam essas texturas e não o disco macio.
 
 ## Verificação de cobertura (FR → tarefas)
 
@@ -390,20 +398,20 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 | FR-32 | T11.5, T11.8, T12.7 |
 | FR-15 | T13.2, T13.3, T13.4, T13.5 |
 | FR-16 | T16.2, T16.3 |
-| FR-17 | T15.2, T15.3, T15.7, T15.8, T15.9, T15.10 |
+| FR-17 | T15.2, T15.3, T15.7, T15.8, T15.8a, T15.9, T15.10 |
 | FR-18 | T17.2, T17.3, T17.4, T17.5, T17.10 |
 | FR-19 | T17.2, T17.6, T17.10 |
 | FR-20 | T17.2, T17.6, T17.10 |
 | FR-21 | T17.2, T17.6, T17.10 |
 | FR-22 | T17.2, T17.7, T17.10 |
 | FR-23 | T17.2, T17.8, T17.10 |
-| FR-24 | T17.2, T17.9, T17.10 |
+| FR-24 | T17.2, T17.9, T17.10, T18.5 |
 | FR-25 | T12.10, T12.11, T14.2, T14.4, T14.6 |
 | FR-26 | T14.2, T14.5 |
 | FR-27 | T14.2, T14.4 |
 | FR-28 | T12.10, T12.11, T14.2, T14.3, T14.6, T14.7, T14.8 |
 | FR-29 | T15.2, T15.4, T15.5, T15.6, T15.7, T15.8, T15.9, T15.10, T15.11 |
-| FR-30 | T15.2, T15.4, T15.5, T15.6, T15.11, T18.2, T18.3, T18.4 |
+| FR-30 | T15.2, T15.4, T15.5, T15.6, T15.11, T18.2, T18.3, T18.4, T18.5 |
 | FR-33 | T12.2, T12.3, T12.4, T12.5, T12.6, T12.8, T12.10, T12.11 |
 | FR-34 | T12.2, T12.9, T15.2, T15.4, T15.6, T18.4 |
 
@@ -417,7 +425,7 @@ Conferências do owner, feitas à mão depois da implementação, sempre com a i
 - Lâmpadas em izlude (5) e iz_int (21): lugar, cor e tamanho das manchas, com as lâmpadas ligadas e desligadas (`/lamps`). Em iz_int, a unidade muda de tom ao entrar na luz e volta ao sair; modelos encostados numa lâmpada mudam de cor.
 - Orçamento de GPU das lâmpadas no PC do owner, no mapa de pior caso do relatório, a 1920×1080: diferença entre ligadas e desligadas dentro de 1 ms. Forward+ sem regressão em unidades, efeitos e água.
 - Portal em prontera: o warp sul mostra o portal girando; entrar troca de mapa e o portal antigo some.
-- Emissores em prontera: a fumaça sai das chaminés nos mesmos pontos do cliente original e repete, cada efeito uma vez. Antes dessa comparação, o owner extrai os 10 arquivos de `effecttool` que faltam na pasta de dados. A regra de "sem duplicar" pode ser ajustada pela comparação.
+- Emissores em prontera: a fumaça (efeito 44 e emissores do `effecttool`) sai das chaminés nos mesmos pontos do cliente original e repete no ritmo dele, cada efeito uma vez. Antes dessa comparação, o owner extrai os 10 arquivos de `effecttool` que faltam na pasta de dados. A regra de "sem duplicar" e a escala de `size` e `speed` dos emissores (`RoUnits.Scale`, D42) podem ser ajustadas pela comparação.
 - Clima em um Hercules local: `@snow` com neblina, `@effect 161` (chuva), `@sakura` e `@leaves`, `@fog` com a interface nítida, `@clouds`, `@night` e `@day`. Um pedido repetido não duplica, climas diferentes se somam e um warp para mapa sem clima não deixa nada. Intensidade da neblina e tom da noite são ajustados pela comparação.
-- Mapa com entrada em `mapskydata`: fundo, nuvens e estrelas coincidem com o cliente original.
+- Mapa com entrada em `mapskydata`: fundo, nuvens e estrelas (texturas do cliente, D39) coincidem com o cliente original.
 - Profiler parado em mapas com emissores, portais e clima: zero alocação por quadro.
