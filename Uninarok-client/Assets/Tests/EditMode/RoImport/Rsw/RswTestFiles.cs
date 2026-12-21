@@ -152,12 +152,27 @@ namespace Uninarok.RoImport.Tests.Rsw
         }
 
         /// <summary>
-        /// Um GND 1.8 como <see cref="Gnd"/>, mais o bloco de água por zonas (grade <paramref name="splitWidth"/> por
-        /// <paramref name="splitHeight"/>, zonas na ordem do arquivo; níveis e alturas em unidades Ragnarok). Esqueleto da
-        /// T12.2: o layout do bloco é escrito na T12.8, com os testes de cena que o usam.
+        /// Um GND 1.9 como <see cref="Gnd"/>, mais o bloco de água por zonas (grade <paramref name="splitWidth"/> por
+        /// <paramref name="splitHeight"/>, zonas na ordem do arquivo; níveis e alturas em unidades Ragnarok). O layout foi
+        /// conferido lendo o resultado de volta pelo <c>RoGndReader</c> (GRF): uma zona legada, a divisão (largura, altura) e as zonas
+        /// (nível, tipo, altura da onda, velocidade, pitch, período).
         /// </summary>
         public static byte[] GndWithWater(int width, int height, int splitWidth, int splitHeight, RoGndWaterZone[] zones, float zoom = 10f)
-            => throw new NotImplementedException("pending T12.8");
+        {
+            var b = new List<byte>(Gnd(width, height, zoom));
+            b[5] = 9;
+            void I(int v) => b.AddRange(BitConverter.GetBytes(v));
+            void F(float v) => b.AddRange(BitConverter.GetBytes(v));
+            void Zone(float level, int type, float h, float speed, float pitch, int cycling)
+            {
+                F(level); I(type); F(h); F(speed); F(pitch); I(cycling);
+            }
+            Zone(0f, 0, 1f, 2f, 50f, 3);   // a zona legada do GND 1.8, que o GRF lê e o importador ignora
+            I(splitWidth);
+            I(splitHeight);
+            foreach (var z in zones) Zone(z.Level, z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling);
+            return b.ToArray();
+        }
 
         /// <summary>Writes <c>&lt;name&gt;.rsw</c> into the data folder.</summary>
         public static void Write(string dataFolder, string name, RoRsw rsw)

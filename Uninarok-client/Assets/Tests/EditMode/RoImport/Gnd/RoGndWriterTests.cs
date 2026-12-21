@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Uninarok.RoImport.Core.Formats;
 using Uninarok.RoImport.Core.Gnd;
 using Uninarok.RoImport.Core.Materials;
 using Uninarok.RoImport.Core.Output;
@@ -229,6 +230,24 @@ namespace Uninarok.RoImport.Tests.Gnd
         }
 
         [Test]
+        public void ASyntheticGnd19WithWater_ConvertsTheGround_FR33()
+        {
+            var zones = new[] { new RoGndWaterZone(-20f, 10, 1f, 2f, 50f, 3), new RoGndWaterZone(-30f, 11, 1f, 2f, 50f, 3) };
+            byte[] bytes = Rsw.RswTestFiles.GndWithWater(4, 2, 2, 1, zones);
+            Assert.IsTrue(RoGndReader.TryRead(Source, bytes, new RoReport(), out var gnd, out var reason), reason);
+            Assert.AreEqual((1, 9), (gnd.VersionMajor, gnd.VersionMinor));
+            Assert.AreEqual((2, 1, 2), (gnd.Water.SplitWidth, gnd.Water.SplitHeight, gnd.Water.Zones.Length), "read back by the GRF reader");
+            Assert.AreEqual(-30f, gnd.Water.Zones[1].Level);
+
+            var ctx = Context();
+            var result = RoGndConverter.Write(ctx, Source, gnd, "hash");
+
+            Assert.AreNotEqual(RoStatus.Failed, result.Status, result.Failure?.ToString());
+            Assert.AreEqual(0, ctx.Report.Issues.Count(i => i.Code == RoIssueCode.UnsupportedGndVersion));
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Mesh>(ChunkPath(0, 0)));
+        }
+
+        [Test]
         public void FailingConversion_LeavesThePreviousOutputsUnchanged()
         {
             Convert(Sample());
@@ -236,7 +255,7 @@ namespace Uninarok.RoImport.Tests.Gnd
             var before = files.ToDictionary(p => p, p => File.ReadAllBytes(RoImportTestRoot.FullPath(p)));
 
             var unsupported = Sample();
-            unsupported.VersionMinor = 9;
+            unsupported.VersionMinor = 6;   // 1.9 passou a ter linha (D38)
             var result = RoGndConverter.Write(Context(), Source, unsupported, "other");
             Assert.AreEqual(RoStatus.Failed, result.Status);
             foreach (var kv in before)
