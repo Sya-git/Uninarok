@@ -8,11 +8,10 @@ namespace Uninarok.RoImport.Tests.Water
 {
     // TASKS-0006 T14.2 (FR-26, PLAN-0006 4.14, D29): o Uninarok/RoSprite toma o tom das lâmpadas na posição do pivô da unidade,
     // sem nunca ficar mais claro que a textura. Um sprite de 1 x 1 pixel é desenhado por uma câmera ortográfica numa RT de
-    // 1 x 1, com um Light pontual (como o do builder, T14.6) por perto. Ignorados até a T14.5.
+    // 1 x 1, com um Light pontual (como o do builder, T14.6) por perto.
     public class RoSpriteLampShaderTests
     {
         const string ShaderName = "Uninarok/RoSprite";
-        const string Pending = "pending T14.5";
         const int Layer = 31;
         static readonly Color32 Pixel = new Color32(200, 160, 120, 255);
 
@@ -103,7 +102,7 @@ namespace Uninarok.RoImport.Tests.Water
         }
 
         // Dentro do alcance o tom muda na direção da lâmpada; fora, o sprite volta ao que era.
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheTone_ChangesInsideTheRange_AndComesBackOutside()
         {
             var lampColor = new Color(1f, 0.3f, 0f);
@@ -120,7 +119,7 @@ namespace Uninarok.RoImport.Tests.Water
         }
 
         // O tom nunca deixa o sprite mais claro que a textura, qualquer que seja a lâmpada (inclusive forte e branca).
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheSprite_IsNeverBrighterThanTheTexture([Values(0.2f, 1f, 4f)] float strength)
         {
             var plain = Render(Vector3.zero, null, Vector3.zero);
@@ -135,7 +134,7 @@ namespace Uninarok.RoImport.Tests.Water
         }
 
         // Andando: duas posições vizinhas dão tons vizinhos, sem degrau (a amostra é contínua no espaço, não por célula).
-        [Test, Ignore(Pending)]
+        [Test]
         public void WalkingAcrossTheRange_HasNoStep()
         {
             var lampColor = new Color(1f, 0.3f, 0f);
@@ -153,7 +152,7 @@ namespace Uninarok.RoImport.Tests.Water
         }
 
         // Desligada (_RoLampsOn = 0), o sprite é o de antes das lâmpadas.
-        [Test, Ignore(Pending)]
+        [Test]
         public void WhenOff_TheSpriteIsUnchanged()
         {
             var plain = Render(Vector3.zero, null, Vector3.zero);

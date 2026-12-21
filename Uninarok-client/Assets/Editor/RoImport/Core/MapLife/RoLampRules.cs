@@ -19,8 +19,8 @@ namespace Uninarok.RoImport.Core.MapLife
 
         /// <summary>
         /// Força (0 a 1) do tom que a soma das lâmpadas dá ao sprite de uma unidade (FR-26). Valor provisório: ajustar na
-        /// comparação em iz_int (T14.5).
+        /// comparação em iz_int (T14.5). O valor vive no runtime, no global <c>_RoLampTintStrength</c> (<c>MapLamps</c>).
         /// </summary>
-        public const float LampTintStrength = 1f;
+        public const float LampTintStrength = Uninarok.Map.MapLamps.LampTintStrength;
     }
 }

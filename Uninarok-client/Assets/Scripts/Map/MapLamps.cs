@@ -16,6 +16,11 @@ namespace Uninarok.Map
         /// <summary>Peso do cosseno entre a normal e a direção da lâmpada: 0 ignora a normal, 1 é lambertiano puro. Provisório (T14.4).</summary>
         public const float NormalWeight = 0.5f;
 
+        public static readonly int TintStrengthId = Shader.PropertyToID("_RoLampTintStrength");
+
+        /// <summary>Força (0 a 1) do tom que a soma das lâmpadas dá ao sprite de uma unidade, no <c>Uninarok/RoSprite</c> (FR-26). Provisório (T14.5).</summary>
+        public const float LampTintStrength = 1f;
+
         /// <summary>Liga ou desliga a soma das lâmpadas em todos os materiais <c>RoLit</c>.</summary>
         public static void SetOn(bool on) => Shader.SetGlobalFloat(OnId, on ? 1f : 0f);
 
@@ -24,6 +29,7 @@ namespace Uninarok.Map
         {
             SetOn(true);
             Shader.SetGlobalFloat(NormalWeightId, NormalWeight);
+            Shader.SetGlobalFloat(TintStrengthId, LampTintStrength);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

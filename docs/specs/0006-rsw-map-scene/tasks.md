@@ -264,7 +264,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T14.4** [core] `RoLit` (`Uninarok/RoLit`, §4.14): o passe de frente mantém `albedo · min(1, ambiente + sol)` e soma as luzes adicionais à parte com o laço do URP compatível com Forward+ (`LIGHT_LOOP_BEGIN`), `cor = albedo · (min(1, ambiente + sol) + lâmpadas)`, com `RoLampRules.Intensity` e `NormalWeight`; a sombra do sol só reduz o sol; o global `_RoLampsOn` desliga as lâmpadas. Tira o `Ignore` de `RoLitLampShaderTests`. (FR-25, FR-27)
   *Done when:* `RoLitLampShaderTests` e `RoLitShaderTests` passam.
 
-- [ ] **T14.5** [core] `RoSprite` (SPEC-0007, SPEC-0009): a soma das lâmpadas `L` na posição do pivô da unidade vira `k = saturate(max(L.r, L.g, L.b))` e `tom = lerp(1, L / max(L.r, L.g, L.b, ε), k)`, com o sprite saindo `rgb · tom`; as constantes ficam em `RoLampRules`. Tira o `Ignore` de `RoSpriteLampShaderTests`. (FR-26)
+- [x] **T14.5** [core] `RoSprite` (SPEC-0007, SPEC-0009): a soma das lâmpadas `L` na posição do pivô da unidade vira `k = saturate(max(L.r, L.g, L.b))` e `tom = lerp(1, L / max(L.r, L.g, L.b, ε), k)`, com o sprite saindo `rgb · tom`; as constantes ficam em `RoLampRules`. Tira o `Ignore` de `RoSpriteLampShaderTests`. (FR-26)
   *Done when:* `RoSpriteLampShaderTests` e `RoSpriteWaterShaderTests` passam.
 
 - [ ] **T14.6** [core] Luzes do mapa: `RoMapSceneBuilder` acrescenta a cada objeto do grupo `Lights` um `Light` do URP (`Point`, cor e alcance do `MapLightMarker`, `intensity = RoLampRules.Intensity`, sombras desligadas, `Realtime`, `ForcePixel`); `RoLampRules` fica em `Core/MapLife/`. Tira o `Ignore` da parte do builder em `MapLampsTests`. Reconverter izlude e iz_int. (FR-25, FR-28)
