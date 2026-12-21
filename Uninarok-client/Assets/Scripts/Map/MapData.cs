@@ -30,6 +30,8 @@ namespace Uninarok.Map
 
         // emissores do effecttool e céu do mapskydata (PLAN-0006 4.12, 4.15; FR-29, FR-30)
         [SerializeField] MapEmitter[] emitters = new MapEmitter[0];
+        // o Unity grava um campo nulo como instância vazia: a flag diz se o mapa tem céu (como hasSettings)
+        [SerializeField] bool hasSky;
         [SerializeField] MapSkyData sky;
 
         public string MapName => mapName;
@@ -50,7 +52,7 @@ namespace Uninarok.Map
         /// <summary>Emissores do <c>effecttool</c> do mapa (FR-29); vazio quando não há.</summary>
         public MapEmitter[] Emitters => emitters;
         /// <summary>O céu do <c>mapskydata</c> (FR-30); nulo quando o mapa não tem entrada.</summary>
-        public MapSkyData Sky => sky;
+        public MapSkyData Sky => hasSky ? sky : null;
 
         /// <summary>Bytes of cell data held by the asset (FR-5).</summary>
         internal long CellDataBytes => (long)heights.Length * sizeof(float) + types.Length + flags.Length + rawTypes.Length;
@@ -97,6 +99,7 @@ namespace Uninarok.Map
         internal void AssignLife(MapEmitter[] emitterList, MapSkyData skyData)
         {
             emitters = emitterList ?? new MapEmitter[0];
+            hasSky = skyData != null;
             sky = skyData;
         }
 

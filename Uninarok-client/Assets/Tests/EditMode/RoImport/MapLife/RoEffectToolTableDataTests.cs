@@ -43,7 +43,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             return RoLuaReader.TryRead(lua, null, new Dictionary<string, RoLuaValue>(), out var chunk, out reason) ? chunk : null;
         }
 
-        [Test, Ignore("pending T15.6")]
+        [Test]
         public void Prontera_HasThreeSmokeEmitters()
         {
             var file = LubFiles().First(f => f.Key == Folder + "prontera.lub");

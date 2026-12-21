@@ -1993,7 +1993,7 @@
         {
             "Source": "prontera.rsw",
             "SourceHash": "e13156d8a35b5375d5f234c6f79af7600e01ec62d32f0e1b6718d294bb48e5c5",
-            "Rules": 4,
+            "Rules": 5,
             "Outputs": [
                 "Assets/Art/Imported/Water/prontera.0.mesh.asset",
                 "Assets/Art/Imported/Water/prontera.prefab",

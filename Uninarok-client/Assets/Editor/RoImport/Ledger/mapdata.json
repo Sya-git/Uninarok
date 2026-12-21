@@ -95,12 +95,20 @@
         {
             "Source": "prontera.gat",
             "SourceHash": "78b73e865bcaca4bda365312fcb0d6a7c20ffa49999ed8511a2b4248646d266b",
-            "Rules": 4001,
+            "Rules": 5001,
             "Outputs": [
                 "Assets/Art/Imported/map/prontera/prontera_cells.png",
                 "Assets/Data/map/prontera.asset"
             ],
             "Dependencies": [
+                {
+                    "Source": "luafiles514/lua files/effecttool/prontera.lub",
+                    "Hash": "90761e3876435da81eb555888b82c605c9fbc80adaf8d3b64902bbe9a7b53781"
+                },
+                {
+                    "Source": "luafiles514/lua files/mapskydata/mapskydata.lub",
+                    "Hash": "b4372d9d826514977a4b788d87983320642471e71d73f31f79eb2e3558c50221"
+                },
                 {
                     "Source": "prontera.gnd",
                     "Hash": "227b304e2adea423bd85e8e38c38459b9a73143616c03051c1d9b0f96b6dbfaa"

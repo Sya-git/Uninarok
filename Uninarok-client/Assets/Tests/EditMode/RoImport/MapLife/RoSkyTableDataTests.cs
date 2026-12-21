@@ -50,7 +50,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             return list;
         }
 
-        [Test, Ignore("pending T15.6")]
+        [Test]
         public void MapSkyData_Has80Entries_72WithBgColor()
         {
             var entries = Entries();
@@ -58,7 +58,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(72, entries.Count(e => e.HasBackgroundColor));
         }
 
-        [Test, Ignore("pending T15.6")]
+        [Test]
         public void MapSkyData_Has16WithStars_16WithBackgroundFog_26CloudLayersIn16Maps()
         {
             var entries = Entries();
@@ -68,7 +68,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(16, entries.Count(e => e.Clouds.Length > 0));
         }
 
-        [Test, Ignore("pending T15.6")]
+        [Test]
         public void Prontera_HasNoSkyEntry()
         {
             var chunk = Chunk();
