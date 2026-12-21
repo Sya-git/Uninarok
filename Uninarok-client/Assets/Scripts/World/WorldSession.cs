@@ -381,6 +381,12 @@ namespace Uninarok.World
         /// <summary>Um item entrou no inventário: só na resposta de sucesso, mesmo sem modelo de mapa (SPEC-0021 FR-13).</summary>
         public event Action<ItemGain> ItemAdded;
 
+        /// <summary>Efeito de clima pedido pelo servidor sobre o próprio personagem: unidade e id do efeito (SPEC-0006 FR-18, D34). Esqueleto da T17.4; a T17.5 o dispara.</summary>
+        public event Action<uint, int> MapEffectRequested;
+
+        /// <summary>A noite começou (true) ou acabou (false) para o próprio personagem (SPEC-0006 FR-18, D34). Esqueleto da T17.4; a T17.5 o dispara.</summary>
+        public event Action<bool> NightChanged;
+
         void Raise(in Blow blow) => BlowReceived?.Invoke(blow);
 
         void RaiseExp(int varId, long amount) => ExpGained?.Invoke(varId, amount);
