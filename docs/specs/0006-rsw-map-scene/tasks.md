@@ -318,7 +318,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 
 *Pendência de planejamento (não é tarefa):* a verificação T16.1 do plano (efeito 321 na tabela da SPEC-0014 e os ids de preset do RSW de prontera) fecha antes desta fase.
 
-- [ ] **T16.2** [core] Testes primeiro, ignorados até T16.3: `MapPortalsTests` (job 45 inicia o efeito 321 em laço na célula; job 139 não faz nada; entidade que some ou troca de mapa termina o grupo; um efeito por entidade). (FR-16)
+- [x] **T16.2** [core] Testes primeiro, ignorados até T16.3: `MapPortalsTests` (job 45 inicia o efeito 321 em laço na célula; job 139 não faz nada; entidade que some ou troca de mapa termina o grupo; um efeito por entidade). (FR-16)
   *Done when:* o projeto compila e os casos aparecem como ignorados.
 
 - [ ] **T16.3** [core] `MapPortals` (`Uninarok.World.View`) e `MapLifeBinder` (ligado ao `WorldPresenter.Sync` e ao `WorldBootstrap.LeaveMap`): para cada unidade de job 45 que aparece, `SkillMoments.StartEffect(321, SkillPlace(Cell, x, y), agora, grupo, loop: true, unit: true)` uma vez por id de entidade; `EndGroup` ao sumir ou sair do mapa; o sprite do job 45 segue sem desenho. A nota da aceitação de SPEC-0012 FR-7 (o portal desenha o efeito, não o sprite) entra na mesma tarefa. Tira o `Ignore` de `MapPortalsTests`. (FR-16)
