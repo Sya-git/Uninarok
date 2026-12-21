@@ -3,7 +3,7 @@
         {
             "Source": "1@iwp.rsw",
             "SourceHash": "1a5623437f33caffbaf886d35f555ea3a6d85669eb92dc7c29eda050e51e4c82",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/1@iwp.0.mesh.asset",
                 "Assets/Art/Imported/Water/1@iwp.prefab",
@@ -464,7 +464,7 @@
         {
             "Source": "icecastle.rsw",
             "SourceHash": "8f0fccc2a87e49db4f78c075e4dcfeb56f89cb6b0032070feafc20719feccee9",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/icecastle.0.mesh.asset",
                 "Assets/Art/Imported/Water/icecastle.prefab",
@@ -1083,7 +1083,7 @@
         {
             "Source": "izlude.rsw",
             "SourceHash": "76ffe39bd8665c82d4344d01cb26427b53bebdf5de379126838ff4e150eeade3",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/izlude.0.mesh.asset",
                 "Assets/Art/Imported/Water/izlude.prefab",
@@ -1592,7 +1592,7 @@
         {
             "Source": "jor_back3.rsw",
             "SourceHash": "abb50155171ff1378d322ce3612f982532ff4c64215760ba688783c8acec247c",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/jor_back3.0.mesh.asset",
                 "Assets/Art/Imported/Water/jor_back3.prefab",
@@ -1993,7 +1993,7 @@
         {
             "Source": "prontera.rsw",
             "SourceHash": "e13156d8a35b5375d5f234c6f79af7600e01ec62d32f0e1b6718d294bb48e5c5",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/prontera.0.mesh.asset",
                 "Assets/Art/Imported/Water/prontera.prefab",
@@ -2390,7 +2390,7 @@
         {
             "Source": "prt_fild08.rsw",
             "SourceHash": "1ebc0c9621e7652c56b5d9d48395f6a5420f9c9df03f34b0b36f6875cfdbb9c6",
-            "Rules": 3,
+            "Rules": 4,
             "Outputs": [
                 "Assets/Art/Imported/Water/prt_fild08.0.mesh.asset",
                 "Assets/Art/Imported/Water/prt_fild08.prefab",

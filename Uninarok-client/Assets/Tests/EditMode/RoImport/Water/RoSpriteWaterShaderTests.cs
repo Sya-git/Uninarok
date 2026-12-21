@@ -162,7 +162,7 @@ namespace Uninarok.RoImport.Tests.Water
             AssertColor(plain[1], defaultLevel[1], "top pixel");
         }
 
-        [Test, Ignore("pending T13.5")]
+        [Test]
         public void TheWaterQueue_IsLowerThanTheSpriteQueue()
         {
             var spriteShader = Shader.Find(ShaderName);

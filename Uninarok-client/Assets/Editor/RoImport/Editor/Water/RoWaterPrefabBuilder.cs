@@ -129,6 +129,9 @@ namespace Uninarok.RoImport.Editor.Water
             material.SetFloat("_Opacity", opaque ? 1f : RoWaterRules.Opacity);
             material.SetFloat("_Surface", opaque ? 0f : 1f);
             BaseShaderGUI.SetupMaterialBlendMode(material);
+            // A água é desenhada antes do sprite (3000), para o sprite ficar inteiro à vista; plano §4.13.
+            // Depois de SetupMaterialBlendMode, que grava a fila pelo tipo de superfície e a sobrescreveria.
+            material.renderQueue = 2900;
             return material;
         }
     }
