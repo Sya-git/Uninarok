@@ -1,21 +1,52 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Uninarok.Map;
 
 namespace Uninarok.MapLife.Tests
 {
-    // TASKS-0006 T15.2 (FR-17, FR-29): o `ParticleSystem` reflete o `MapEmitter`; preset ausente dá um aviso por id. Ignorados até a
-    // T15.8 (sistema de partículas) e a T15.9 (preset). A repetição por `Delay` e o efeito 44 ficam de fora (decisão do dono pendente).
+    // TASKS-0006 T15.2, T15.9 (FR-17, FR-29): o `ParticleSystem` reflete o `MapEmitter`; preset ausente dá um aviso por id; os efeitos
+    // do RSW tocam em laço no ponto do marcador e relançam a cada `Delay / 60` s do relógio (D41), sem depender de quadros.
     public class MapEmitterTests
     {
         GameObject _root;
+
+        sealed class FakePlayer : IMapEffectPlayer
+        {
+            public readonly HashSet<int> Known = new HashSet<int>();
+            public readonly Dictionary<int, int> Durations = new Dictionary<int, int>();
+            public readonly List<(int preset, Vector3 position, int group, uint now)> Plays = new List<(int, Vector3, int, uint)>();
+            public readonly List<int> Ended = new List<int>();
+            public int Group = 7;
+
+            public bool Has(int preset) => Known.Contains(preset);
+            public int DurationMs(int preset) => Durations.TryGetValue(preset, out int d) ? d : 0;
+            public int BeginGroup() => Group;
+            public void EndGroup(int group) => Ended.Add(group);
+            public void Play(int preset, Vector3 position, int group, uint now) => Plays.Add((preset, position, group, now));
+        }
+
+        MapEffectMarker Marker(int preset, float delay, Vector3 at)
+        {
+            var go = new GameObject("marker");
+            go.transform.SetParent(_root.transform, false);
+            go.transform.position = at;
+            var m = go.AddComponent<MapEffectMarker>();
+            m.preset = preset;
+            m.delay = delay;
+            return m;
+        }
 
         [SetUp]
         public void SetUp() => _root = new GameObject("emitters-test");
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(_root);
+        public void TearDown()
+        {
+            MapEmitters.ClearEffects();
+            Object.DestroyImmediate(_root);
+        }
 
         static MapEmitter Sample() => new MapEmitter
         {
@@ -77,7 +108,7 @@ namespace Uninarok.MapLife.Tests
             Assert.IsFalse(MapEmitters.IsActive(new Vector3(10f, 3f, 10f - edge - 0.01f), focus, cell));
         }
 
-        [Test, Ignore("pending T15.9")]
+        [Test]
         public void MissingPreset_GivesOneWarningPerId_NamingTheMap()
         {
             var warnings = new List<string>();
@@ -89,12 +120,116 @@ namespace Uninarok.MapLife.Tests
             Assert.That(warnings, Has.All.Contains("prontera"));
         }
 
-        [Test, Ignore("pending T15.9")]
+        [Test]
         public void NoMissingPreset_GivesNoWarning()
         {
             var warnings = new List<string>();
             Assert.AreEqual(0, MapEmitters.WarnMissingPresets("izlude", new[] { 94, 165 }, id => true, warnings.Add));
             Assert.IsEmpty(warnings);
+        }
+
+        [Test]
+        public void Interval_IsDelayInSixtyHertzTicksAsMilliseconds()
+        {
+            Assert.AreEqual(667, MapEmitters.IntervalMs(40f));    // 40 / 60 s
+            Assert.AreEqual(2100, MapEmitters.IntervalMs(126f));
+            Assert.AreEqual(1, MapEmitters.IntervalMs(0f));       // nunca zero
+        }
+
+        [Test]
+        public void Effects_PlayInLoopAtTheMarkerPoint_InOneGroup()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(165);
+            var warnings = new List<string>();
+            int n = MapEmitters.BuildEffects("prontera", new[] { Marker(165, 126f, new Vector3(4f, 9f, 6f)) }, player, 1000u, warnings.Add);
+            MapEmitters.TickEffects(1000u);
+            Assert.AreEqual(1, n);
+            Assert.AreEqual(1, player.Plays.Count);
+            Assert.AreEqual((165, new Vector3(4f, 9f, 6f), 7, 1000u), player.Plays[0]);
+            Assert.IsEmpty(warnings);
+        }
+
+        [Test]
+        public void Effects_RelaunchEveryDelayOverSixty_ByTheClockNotByFrames()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(94);
+            player.Durations[94] = 100;   // acaba antes do intervalo: vale o Delay
+            MapEmitters.BuildEffects("prontera", new[] { Marker(94, 60f, Vector3.zero) }, player, 5000u);
+            // muitos quadros dentro do mesmo segundo não relançam; um quadro depois de 1 s relança
+            for (uint t = 5000u; t < 6000u; t += 1u) MapEmitters.TickEffects(t);
+            Assert.AreEqual(1, player.Plays.Count);
+            MapEmitters.TickEffects(6000u);
+            Assert.AreEqual(2, player.Plays.Count);
+            Assert.AreEqual(6000u, player.Plays[1].now);
+            // um quadro só 3,5 s depois: um relançamento, não três (o relógio não é recuperado)
+            MapEmitters.TickEffects(9500u);
+            Assert.AreEqual(3, player.Plays.Count);
+        }
+
+        [Test]
+        public void Effects_StillPlaying_WaitAtLeastTheEffectDuration()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(94);
+            player.Durations[94] = 3000;  // maior que Delay / 60 = 0,5 s: não empilha
+            MapEmitters.BuildEffects("prontera", new[] { Marker(94, 30f, Vector3.zero) }, player, 0u);
+            MapEmitters.TickEffects(0u);
+            MapEmitters.TickEffects(2999u);
+            Assert.AreEqual(1, player.Plays.Count);
+            MapEmitters.TickEffects(3000u);
+            Assert.AreEqual(2, player.Plays.Count);
+        }
+
+        [Test]
+        public void Effects_WithoutDuration_AreLaunchedOnlyOnce()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(44);          // laço até o grupo acabar (a fumaça autorada)
+            MapEmitters.BuildEffects("prontera", new[] { Marker(44, 40f, Vector3.zero) }, player, 0u);
+            for (uint t = 0u; t < 20000u; t += 100u) MapEmitters.TickEffects(t);
+            Assert.AreEqual(1, player.Plays.Count);
+        }
+
+        [Test]
+        public void Effects_MissingPreset_WarnsOncePerIdAndIsSkipped()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(44);
+            var warnings = new List<string>();
+            var markers = new[] { Marker(974, 1f, Vector3.zero), Marker(44, 40f, Vector3.zero), Marker(974, 1f, Vector3.one) };
+            Assert.AreEqual(1, MapEmitters.BuildEffects("prontera", markers, player, 0u, warnings.Add));
+            MapEmitters.TickEffects(0u);
+            Assert.AreEqual(1, player.Plays.Count);
+            Assert.AreEqual(44, player.Plays[0].preset);
+            Assert.AreEqual(1, warnings.Count);
+            Assert.That(warnings[0], Does.Contain("974").And.Contain("prontera"));
+        }
+
+        [Test]
+        public void Clear_EndsTheGroupAndStopsTheLaunches()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(94);
+            player.Durations[94] = 100;
+            MapEmitters.BuildEffects("prontera", new[] { Marker(94, 6f, Vector3.zero) }, player, 0u);
+            MapEmitters.Clear();
+            MapEmitters.TickEffects(100000u);
+            Assert.AreEqual(new[] { 7 }, player.Ended);
+            Assert.AreEqual(0, player.Plays.Count);
+            Assert.AreEqual(0, MapEmitters.EffectCount);
+        }
+
+        [Test]
+        public void Effects_NoFreeGroup_PlayNothing()
+        {
+            var player = new FakePlayer { Group = -1 };
+            player.Known.Add(94);
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Sem grupo livre"));
+            Assert.AreEqual(0, MapEmitters.BuildEffects("prontera", new[] { Marker(94, 6f, Vector3.zero) }, player, 0u));
+            MapEmitters.TickEffects(0u);
+            Assert.AreEqual(0, player.Plays.Count);
         }
     }
 }

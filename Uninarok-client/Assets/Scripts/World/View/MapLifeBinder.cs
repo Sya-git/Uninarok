@@ -21,6 +21,7 @@ namespace Uninarok.World.View
         readonly Func<uint> _now;
         readonly SkillMoments _moments;
         readonly List<MapCloudField> _clouds = new List<MapCloudField>();
+        readonly EffectPlayer _effectPlayer;
 
         MapWeatherSettings _settings;
         VolumeProfile _nightProfile;
@@ -32,17 +33,21 @@ namespace Uninarok.World.View
         MapNight _night;
         MapSky _sky;
         bool _hasEmitterFocus;
+        bool _effectsBuilt;
         Vector3 _lastEmitterFocus;
 
         /// <param name="hasEffect">Diz se o id de efeito está na tabela da SPEC-0014 (fogos); nulo: nenhum está.</param>
         /// <param name="warn">Recebe os avisos dos fogos (padrão: <c>Debug.LogWarning</c>).</param>
-        public MapLifeBinder(SkillMoments moments, Func<uint> now, Func<int, bool> hasEffect = null, Action<string> warn = null)
+        /// <param name="effectDurationMs">Duração do efeito em ms (zero ou menos: laço até o grupo acabar); nulo: todos assim (lançados uma vez).</param>
+        public MapLifeBinder(SkillMoments moments, Func<uint> now, Func<int, bool> hasEffect = null, Action<string> warn = null,
+                             Func<int, int> effectDurationMs = null)
         {
             _moments = moments ?? throw new ArgumentNullException(nameof(moments));
             Portals = new MapPortals(moments);
             _now = now ?? throw new ArgumentNullException(nameof(now));
             Atmosphere = new MapAtmosphere();
             Fireworks = new MapFireworks(hasEffect ?? (_ => false), PlayFirework, warn);
+            _effectPlayer = new EffectPlayer(moments, hasEffect ?? (_ => false), effectDurationMs ?? (_ => 0));
         }
 
         /// <summary>Os portais (job 45) do mapa.</summary>
@@ -78,12 +83,18 @@ namespace Uninarok.World.View
 
         /// <summary>
         /// O mapa carregou (FR-30): cria o <see cref="MapSky"/> sob o pai do <see cref="UseWeather"/> quando <c>map.Sky</c> existe;
-        /// sem entrada não cria nada. Repetir para o mesmo mapa não duplica; <see cref="Leave"/> o destrói.
+        /// sem entrada não cria nada. Com <paramref name="effectMarkers"/> (os <see cref="MapEffectMarker"/> da cena), também começa os efeitos
+        /// do RSW (FR-17). Repetir para o mesmo mapa não duplica; <see cref="Leave"/> destrói tudo.
         /// </summary>
-        public void OnMapLoaded(MapData map)
+        public void OnMapLoaded(MapData map, IReadOnlyList<MapEffectMarker> effectMarkers = null)
         {
-            if (map == null || _sky != null) return;
-            _sky = MapSky.Create(_parent, map.Sky);
+            if (map == null) return;
+            if (_sky == null) _sky = MapSky.Create(_parent, map.Sky);
+            if (effectMarkers != null && !_effectsBuilt)
+            {
+                _effectsBuilt = true;
+                MapEmitters.BuildEffects(map.MapName, effectMarkers, _effectPlayer, _now());
+            }
         }
 
         /// <summary>A entidade <paramref name="e"/> passou a ser mostrada.</summary>
@@ -163,6 +174,7 @@ namespace Uninarok.World.View
         {
             _night?.Tick(deltaSeconds);
             _sky?.UpdateFocus(camera);
+            MapEmitters.TickEffects(_now());
             if (_weatherStarted && camera != null) MapWeatherVolume.UpdateFocus(camera);
             if (MapEmitters.Count == 0 || cellSize <= 0f) return;
             if (_hasEmitterFocus && (focus - _lastEmitterFocus).sqrMagnitude < cellSize * cellSize) return;
@@ -190,8 +202,29 @@ namespace Uninarok.World.View
             _sky?.Destroy();
             _sky = null;
             _hasEmitterFocus = false;
+            _effectsBuilt = false;
             _noSettingsWarned = false;
             _noNightProfileWarned = false;
+        }
+
+        /// <summary>Os efeitos do RSW sobre o <see cref="SkillMoments"/> (laço, no ponto do marcador, D36).</summary>
+        sealed class EffectPlayer : IMapEffectPlayer
+        {
+            readonly SkillMoments _moments;
+            readonly Func<int, bool> _has;
+            readonly Func<int, int> _duration;
+
+            public EffectPlayer(SkillMoments moments, Func<int, bool> has, Func<int, int> duration)
+            {
+                _moments = moments; _has = has; _duration = duration;
+            }
+
+            public bool Has(int preset) => _has(preset);
+            public int DurationMs(int preset) => _duration(preset);
+            public int BeginGroup() => _moments.BeginGroup();
+            public void EndGroup(int group) => _moments.EndGroup(group);
+            public void Play(int preset, Vector3 position, int group, uint now) =>
+                _moments.StartEffect(preset, SkillPlace.Point(position), now, group, loop: true);
         }
 
         static void DestroyObject(UnityEngine.Object o)

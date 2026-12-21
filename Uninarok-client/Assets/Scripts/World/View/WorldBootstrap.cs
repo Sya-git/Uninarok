@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using Uninarok.CameraRig;
@@ -72,6 +73,7 @@ namespace Uninarok.World.View
         Material _markerMaterial;
         bool _skillsUsed;
         MapData _map;
+        IReadOnlyList<MapEffectMarker> _effectMarkers;
         bool _mapReady;        // a model runs, with or without a map to show it on
         int _loads;
         bool _ownsAssets;
@@ -259,9 +261,10 @@ namespace Uninarok.World.View
             Session.UseSkillView(_skillEffects, stage);
             // SPEC-0006 FR-16 (portais), FR-18 a FR-24 (clima, noite, fogos): fogo só toca se o id está na tabela de efeitos.
             var db = _skillDb;
-            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now, db != null ? id => db.TryGetEffect(id, out _) : null);
+            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now, db != null ? id => db.TryGetEffect(id, out _) : null,
+                effectDurationMs: db != null ? id => EffectDurationMs(db, id) : null);
             _presenter.Life.UseWeather(MapWeather, NightProfile, transform, () => UnitSystem.Camera);
-            if (_map != null) _presenter.Life.OnMapLoaded(_map); // o mapa chegou antes das skills: o céu nasce agora
+            if (_map != null) _presenter.Life.OnMapLoaded(_map, _effectMarkers); // o mapa chegou antes das skills: o céu e os efeitos nascem agora
             var shader = Combat != null ? Combat.OverlayShader : null;
             _skillMarkers?.Dispose();
             _skillMarkers = null;
@@ -327,18 +330,37 @@ namespace Uninarok.World.View
                 if (result == MapSceneLoader.Result.MissingScene) Debug.LogWarning($"[World] map '{MapName}' has no converted scene, or it is not registered (Tools/Ragnarok/Register Map Scenes): it is tracked but not shown");
                 else if (result == MapSceneLoader.Result.Failed) Debug.LogWarning($"[World] the scene of map '{MapName}' could not be loaded: it is tracked but not shown");
 
-                CompleteMap(result == MapSceneLoader.Result.Loaded ? root.Data : null);
+                bool loaded = result == MapSceneLoader.Result.Loaded;
+                CompleteMap(loaded ? root.Data : null, loaded ? root.GetComponentsInChildren<MapEffectMarker>(true) : null);
                 _flow.MapLoaded();
             });
         }
 
+        // Duração do efeito em ms quando todas as partes acabam sozinhas; 0 se alguma parte (fora o som) só acaba com o grupo (PLAN-0006 D41).
+        static int EffectDurationMs(SkillDatabase db, int id)
+        {
+            if (!db.TryGetEffect(id, out var entry)) return 0;
+            var parts = db.Parts(entry);
+            int end = 0;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var part = parts.Array[parts.Offset + i];
+                if (part.Kind == EffectPartKind.Sound) continue;
+                if (part.DurationMs <= 0) return 0;
+                int copies = Mathf.Max(1, (int)part.Duplicates);
+                end = Mathf.Max(end, part.DelayMs + (copies - 1) * Mathf.Max(0, part.DuplicateIntervalMs) + part.DurationMs);
+            }
+            return end;
+        }
+
         // Fim do carregamento; mapa nulo: sem cena para mostrar.
-        internal void CompleteMap(MapData map)
+        internal void CompleteMap(MapData map, IReadOnlyList<MapEffectMarker> effectMarkers = null)
         {
             _map = map;
+            _effectMarkers = effectMarkers;
             if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
             if (_map != null) MapEmitters.Build(_map, transform); // emissores do effecttool (FR-29); o clima só nasce com pedido
-            if (_map != null) _presenter?.Life?.OnMapLoaded(_map); // céu do mapskydata (FR-30); sem entrada, nada
+            if (_map != null) _presenter?.Life?.OnMapLoaded(_map, _effectMarkers); // céu do mapskydata (FR-30) e efeitos do RSW (FR-17)
             Session?.BeginMap(_map);
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();
@@ -373,6 +395,7 @@ namespace Uninarok.World.View
             if (_castBars != null) _castBars.Clear();
             MapBackdrop.Reset(UnitSystem.Camera);
             _map = null;
+            _effectMarkers = null;
             if (!_mapReady) return;
             _mapReady = false;
             MapChanged?.Invoke(null);

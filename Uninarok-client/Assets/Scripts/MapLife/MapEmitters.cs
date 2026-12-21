@@ -31,6 +31,24 @@ namespace Uninarok.MapLife
             public bool active = true;
         }
 
+        /// <summary>Ticks por segundo do <c>Delay</c> do marcador do RSW (D41).</summary>
+        const float TicksPerSecond = 60f;
+
+        struct Launch
+        {
+            public int preset;
+            public Vector3 position;
+            public uint due;
+            /// <summary>Intervalo mínimo entre lançamentos em ms; zero: lança uma vez só.</summary>
+            public uint wait;
+            public bool started;
+        }
+
+        static Launch[] launches = new Launch[0];
+        static int launchCount;
+        static int effectGroup = -1;
+        static IMapEffectPlayer effectPlayer;
+
         static readonly List<Entry> Entries = new List<Entry>();
         static readonly HashSet<string> WarnedTextures = new HashSet<string>(StringComparer.Ordinal);
 
@@ -76,6 +94,7 @@ namespace Uninarok.MapLife
         /// <summary>Destrói os emissores criados por <see cref="Build"/> e solta o disco macio.</summary>
         public static void Clear()
         {
+            ClearEffects();
             for (int i = 0; i < Entries.Count; i++)
                 if (Entries[i].system != null) DestroyObject(Entries[i].system.gameObject);
             Entries.Clear();
@@ -175,8 +194,92 @@ namespace Uninarok.MapLife
         /// Dá um aviso por id de preset ausente (<paramref name="exists"/> falso), nomeando o mapa; ids repetidos avisam uma vez.
         /// Devolve quantos ids distintos faltam. (T15.9)
         /// </summary>
-        public static int WarnMissingPresets(string map, IEnumerable<int> presets, Func<int, bool> exists, Action<string> warn) =>
-            throw new NotImplementedException();
+        public static int WarnMissingPresets(string map, IEnumerable<int> presets, Func<int, bool> exists, Action<string> warn)
+        {
+            var seen = new HashSet<int>();
+            int missing = 0;
+            foreach (int id in presets)
+            {
+                if (!seen.Add(id) || exists(id)) continue;
+                missing++;
+                warn($"[MapEmitters] Efeito {id} do RSW não está na tabela de efeitos (mapa '{map}'); os marcadores com esse efeito não tocam.");
+            }
+            return missing;
+        }
+
+        /// <summary>Intervalo de relançamento do marcador em ms: <c>Delay</c> são ticks de 60 Hz (D41), nunca menos de 1 ms.</summary>
+        public static int IntervalMs(float delay) => Mathf.Max(1, Mathf.RoundToInt(delay * 1000f / TicksPerSecond));
+
+        /// <summary>
+        /// Começa os efeitos do RSW (FR-17): cada <see cref="MapEffectMarker"/> com preset na tabela toca em laço no ponto dele, e a
+        /// cada <c>Delay / 60</c> s do relógio do jogo é relançado (<see cref="TickEffects"/>). Preset ausente: um aviso por id, nomeando o mapa.
+        /// Os parâmetros A a D do marcador não são repassados: <c>SkillMoments.StartEffect</c> não os aceita e o efeito autorado 44 não os lê
+        /// (campo novo na família seria da SPEC-0012). Devolve quantos marcadores tocam. Chama <see cref="ClearEffects"/> antes.
+        /// </summary>
+        public static int BuildEffects(string map, IReadOnlyList<MapEffectMarker> markers, IMapEffectPlayer effects, uint now, Action<string> warn = null)
+        {
+            if (effects == null) throw new ArgumentNullException(nameof(effects));
+            ClearEffects();
+            if (markers == null || markers.Count == 0) return 0;
+            var presets = new int[markers.Count];
+            for (int i = 0; i < presets.Length; i++) presets[i] = markers[i] != null ? markers[i].preset : -1;
+            WarnMissingPresets(map, presets, effects.Has, warn ?? Debug.LogWarning);
+
+            int group = effects.BeginGroup();
+            if (group < 0)
+            {
+                Debug.LogWarning($"[MapEmitters] Sem grupo livre para os efeitos do RSW (mapa '{map}'); eles não tocam.");
+                return 0;
+            }
+            if (launches.Length < markers.Count) launches = new Launch[markers.Count];
+            var durations = new Dictionary<int, int>();
+            for (int i = 0; i < markers.Count; i++)
+            {
+                var m = markers[i];
+                if (m == null || !effects.Has(m.preset)) continue;
+                if (!durations.TryGetValue(m.preset, out int duration)) durations[m.preset] = duration = effects.DurationMs(m.preset);
+                int interval = IntervalMs(m.delay);
+                launches[launchCount++] = new Launch
+                {
+                    preset = m.preset, position = m.transform.position, due = now,
+                    wait = duration > 0 ? (uint)Mathf.Max(interval, duration) : 0u,
+                };
+            }
+            effectPlayer = effects;
+            effectGroup = group;
+            return launchCount;
+        }
+
+        /// <summary>
+        /// A parte do quadro dos efeitos do RSW: lança o marcador cujo momento chegou e marca o próximo daqui a <c>max(Delay / 60 s, duração)</c>
+        /// do relógio <paramref name="now"/> (ms, o do jogo; não conta quadros). Efeito sem duração (laço até o grupo acabar) é lançado uma vez só.
+        /// Sem alocação.
+        /// </summary>
+        public static void TickEffects(uint now)
+        {
+            if (effectPlayer == null) return;
+            for (int i = 0; i < launchCount; i++)
+            {
+                ref var l = ref launches[i];
+                if (l.wait == 0 && l.started) continue;
+                if ((int)(now - l.due) < 0) continue;
+                effectPlayer.Play(l.preset, l.position, effectGroup, now);
+                l.started = true;
+                l.due = now + (l.wait == 0 ? 0u : l.wait);
+            }
+        }
+
+        /// <summary>Quantos marcadores de efeito do RSW tocam (ou tocarão) agora.</summary>
+        public static int EffectCount => launchCount;
+
+        /// <summary>Acaba o grupo dos efeitos do RSW e esquece os marcadores.</summary>
+        public static void ClearEffects()
+        {
+            if (effectPlayer != null && effectGroup >= 0) effectPlayer.EndGroup(effectGroup);
+            effectPlayer = null;
+            effectGroup = -1;
+            launchCount = 0;
+        }
 
         static ParticleSystem.MinMaxCurve Range(Vector2 minMax) => Range(minMax.x, minMax.y);
 
