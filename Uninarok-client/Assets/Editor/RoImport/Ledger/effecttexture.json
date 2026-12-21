@@ -21484,6 +21484,33 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/cloud1.tga",
+            "SourceHash": "fc6b048dc5bd7a323de0bede31a5a2808da484c4351637220dc6eca5fa96e814",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/cloud1.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/cloud2.tga",
+            "SourceHash": "ccfb207d823b41b7b04746740cb5156247c37042fb5f50621a173b6622e1c8d9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/cloud2.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/cloud4.tga",
+            "SourceHash": "f4b5057128c26f3d717a10481b6ce56ad874b26aabd7f99741e92215cba45fc9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/cloud4.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/coin_a.bmp",
             "SourceHash": "ecc94ceb21acaba318e6fe2465e977dcc2462ddb0e6b9f88b85eb69294dd093e",
             "Rules": 1,
@@ -149991,6 +150018,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/spirit_handler/skid_sh_hyun_rok_cannon/hrc_projectile_02.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/star01.bmp",
+            "SourceHash": "338c730b12ef46e74e6be7177bfa249c713dc0a74cc9b1c38b7879a5febc83e1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/star01.bmp.png"
             ],
             "Dependencies": []
         },

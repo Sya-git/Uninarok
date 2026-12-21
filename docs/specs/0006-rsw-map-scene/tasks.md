@@ -373,7 +373,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T18.4** [core] Ligação do céu: `MapLifeBinder` cria `MapSky` ao carregar um mapa com entrada em `MapData.sky` e o destrói em `LeaveMap`; `MapBackdrop` usa a `backgroundColor` vinda da `BG_Color` (gravada na T15.6). (FR-30, FR-34)
   *Done when:* `MapSkyTests` passam e `MapLifeBinderTests` confere que um mapa sem entrada não cria `MapSky`.
 
-- [ ] **T18.5** [core] Texturas autoradas do clima e do céu (D39): uma entrada autorada mínima por textura (`texture/effect/star01.bmp`, `cloud1.tga`, `cloud2.tga`, `cloud4.tga`), com `TextureNames` = o caminho completo e a key igual a esse caminho (confirmar que o índice aceita; senão parar e reportar), pelo `RoEffectFolderImport.Run` (sem mudar o importador) e `Rebuild Effect Index`; as `fog*.tga` ficam fora. (FR-24, FR-30)
+- [x] **T18.5** [core] Texturas autoradas do clima e do céu (D39): uma entrada autorada mínima por textura (`texture/effect/star01.bmp`, `cloud1.tga`, `cloud2.tga`, `cloud4.tga`), com `TextureNames` = o caminho completo e a key igual a esse caminho (confirmar que o índice aceita; senão parar e reportar), pelo `RoEffectFolderImport.Run` (sem mudar o importador) e `Rebuild Effect Index`; as `fog*.tga` ficam fora. (FR-24, FR-30)
   *Done when:* `catalog.TryResolve` acha as quatro texturas e um teste confere que `MapSky` e `MapCloudField`, com o catálogo carregado, usam essas texturas e não o disco macio.
 
 ## Verificação de cobertura (FR → tarefas)
