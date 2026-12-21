@@ -217,3 +217,13 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0028 FR-13) Ao criar o minimapa (SPEC-0033) ou a seleção por tab, esses caminhos também devem usar `EntityLookMapping.IsHidden`; hoje só picker, cursor e nome o usam.
 - (SPEC-0006 FR-31) Medir a água parada em iz_dun02 (31.044 cubos) quando o mapa for convertido; `izlude.gnd` da pasta do projeto difere do GRF (13.839 contra 13.775 quads).
 - (SPEC-0001) `Uninarok-client/Assets/Tests/EditMode/Networking/RouterTests.cs` `EveryIncomingPacketInScope_IsRouted`: a lista esperada não tem 0x00C7, 0x00CA, 0x00CB, 0x0229 e 0x0B77 (pacotes de NPC e UNIT_STATE_CHANGE já roteados); o teste falha só por elas.
+- (SPEC-0006 FR-29) `RoEmitterDedupe` não está ligado ao runtime: nenhum emissor foi descartado em prontera; ligar quando houver um caso de duplicata real.
+- (SPEC-0006 FR-17, SPEC-0012 Efeitos) Os parâmetros A a D do marcador de efeito do RSW não chegam ao efeito: pede um campo novo na família de efeitos.
+- (SPEC-0006 FR-29) Campos do emissor do `effecttool` ainda ignorados: `billboardOff`, `rotateAngle`, `scale` e `eternity`.
+- (SPEC-0006 FR-17) Os marcadores do RSW não sorteiam atraso inicial: todos disparam juntos ao entrar no raio.
+- (SPEC-0006 FR-30) As 6 texturas de estrela não cintilam como no original.
+- (SPEC-0006 FR-30) `BG_Fog` do `mapskydata` não é desenhada.
+- (SPEC-0006) Mapas convertidos antes das regras atuais, fora de prontera, izlude, iz_int, icecastle, jor_back3, 1@iwp, prt_fild08 e schg_dun01, estão com `RulesVersion` desatualizado: reconverter com `Convert All Maps` quando quiser.
+- (SPEC-0006 FR-28) Conferir que os símbolos de dev (`/lamps` e demais, `#if UNITY_EDITOR || DEVELOPMENT_BUILD`) não existem num build de release.
+- (SPEC-0006 T14.8) `MapLampsPlayTests.cs` gera aviso CS0618 (API obsoleta).
+- (SPEC-0006 fecho) Aceitação visual do dono, ainda não registrada: o visual diurno dos mapas depois do pós-processamento global do URP (Volume global), conferido ao lado do cliente original. As demais conferências (água do GND, fundo preto, unidade na água, lâmpadas, portal, emissores, clima, céu, escala dos emissores, tinta da água e nuvens/estrelas) estão em `tasks.md`, "Acceptance by the owner".

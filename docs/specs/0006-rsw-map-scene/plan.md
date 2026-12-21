@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [spec.md](spec.md) (SPEC-0006) |
-| **Status** | Implementing (revisão de 2026-12-20 aprovada: FR-15 a FR-30, FR-33 e FR-34; FR-1 a FR-14, FR-31 e FR-32 seguem Implementados) |
+| **Status** | Implemented (revisão de 2026-12-20: FR-15 a FR-30, FR-33 e FR-34 implementados, com a aceitação visual do dono pendente; FR-1 a FR-14, FR-31 e FR-32 Implementados) |
 | **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
 > Este arquivo define o **como**. Os IDs de requisito (`FR-n`) remetem a `spec.md`. As regras compartilhadas (caminhos, unidades e eixos, texturas, materiais, writer, ledger, resultados, lote, a camada aditiva) vêm do [PLAN-0002](../0002-ro-import-foundation/plan.md). Os prefabs de modelo vêm do [PLAN-0003](../0003-rsm-models/plan.md), o terreno e `RoMapSpace` do [PLAN-0004](../0004-gnd-ground/plan.md), o asset de dados do mapa, `MapRoot` e o assembly de runtime `Uninarok.Map` do [PLAN-0005](../0005-gat-map-data/plan.md). Mapas e modelos de referência: [`../0003-rsm-models/reference-models.md`](../0003-rsm-models/reference-models.md).

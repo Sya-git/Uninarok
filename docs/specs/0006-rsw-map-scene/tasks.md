@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
