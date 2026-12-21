@@ -159,6 +159,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_LOOK_CHANGE = 0x01D7;               // in
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort PARTY_CREATE = 0x01E8;                   // out
+        public const ushort NOTIFY_EFFECT = 0x01F3;                  // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort UNIT_STATE_CHANGE = 0x0229;              // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in

@@ -185,6 +185,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x01D4` | [NPC_INPUT_TEXT](In/MapServer/NPC_INPUT_TEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
 | Servidor de mapa para cliente | `0x01DE` | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) | 33 | implemented | hot |
+| Servidor de mapa para cliente | `0x01F3` | [NOTIFY_EFFECT](In/MapServer/NOTIFY_EFFECT.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
 | Servidor de mapa para cliente | `0x0201` | [FRIEND_LIST](In/MapServer/FRIEND_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0206` | [FRIEND_STATE](In/MapServer/FRIEND_STATE.md) | 35 | implemented | cold |

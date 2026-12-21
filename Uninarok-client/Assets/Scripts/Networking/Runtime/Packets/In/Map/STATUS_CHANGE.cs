@@ -17,6 +17,8 @@ namespace Uninarok.Networking.Packets.In.Map
         public const ushort PostDelayIcon = 46;
         /// <summary>Ícone de Fingir de Morto (<c>SI_TRICKDEAD</c>, <c>EFST_TRICKDEAD</c>).</summary>
         public const ushort TrickDeadIcon = 29;
+        /// <summary>Ícone da noite (<c>SI_SKE</c>), do próprio personagem (SPEC-0006 FR-18, D34).</summary>
+        public const ushort NightIcon = 160;
 
         /// <summary>ID do ícone (<c>SI_*</c>; <c>int16</c> no Hercules).</summary>
         public readonly ushort Index;

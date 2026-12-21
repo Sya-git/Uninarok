@@ -216,3 +216,4 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0028 FR-13) `Uninarok-client/Assets/Scripts/World/OwnCharacter.cs:167`: a contagem de NPCs ignora só `FakeNpc` e `HiddenWarp`, não os camuflados; não conferido se alguma regra depende dessa contagem.
 - (SPEC-0028 FR-13) Ao criar o minimapa (SPEC-0033) ou a seleção por tab, esses caminhos também devem usar `EntityLookMapping.IsHidden`; hoje só picker, cursor e nome o usam.
 - (SPEC-0006 FR-31) Medir a água parada em iz_dun02 (31.044 cubos) quando o mapa for convertido; `izlude.gnd` da pasta do projeto difere do GRF (13.839 contra 13.775 quads).
+- (SPEC-0001) `Uninarok-client/Assets/Tests/EditMode/Networking/RouterTests.cs` `EveryIncomingPacketInScope_IsRouted`: a lista esperada não tem 0x00C7, 0x00CA, 0x00CB, 0x0229 e 0x0B77 (pacotes de NPC e UNIT_STATE_CHANGE já roteados); o teste falha só por elas.

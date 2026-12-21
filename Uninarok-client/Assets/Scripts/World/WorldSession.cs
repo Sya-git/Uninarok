@@ -83,6 +83,7 @@ namespace Uninarok.World
         readonly PacketHandler<SKILL_REMOVE> _onSkillRemove;
         readonly PacketHandler<STATUS_CHANGE> _onStatusChange;
         readonly PacketHandler<STATUS_CHANGE_END> _onStatusChangeEnd;
+        readonly PacketHandler<NOTIFY_EFFECT> _onNotifyEffect;
         readonly PacketHandler<SKILL_COOLDOWN> _onSkillCooldown;
         readonly PacketHandler<SKILL_UNIT_ENTRY> _onSkillUnitEntry;
         readonly PacketHandler<SKILL_UNIT_REMOVE> _onSkillUnitRemove;
@@ -135,6 +136,7 @@ namespace Uninarok.World
             _onSkillRemove = OnSkillRemove;
             _onStatusChange = OnStatusChange;
             _onStatusChangeEnd = OnStatusChangeEnd;
+            _onNotifyEffect = OnNotifyEffect;
             _onSkillCooldown = OnSkillCooldown;
             _onSkillUnitEntry = OnSkillUnitEntry;
             _onSkillUnitRemove = OnSkillUnitRemove;
@@ -381,10 +383,10 @@ namespace Uninarok.World
         /// <summary>Um item entrou no inventário: só na resposta de sucesso, mesmo sem modelo de mapa (SPEC-0021 FR-13).</summary>
         public event Action<ItemGain> ItemAdded;
 
-        /// <summary>Efeito de clima pedido pelo servidor sobre o próprio personagem: unidade e id do efeito (SPEC-0006 FR-18, D34). Esqueleto da T17.4; a T17.5 o dispara.</summary>
+        /// <summary>Efeito de clima pedido pelo servidor sobre o próprio personagem: unidade e id do efeito (SPEC-0006 FR-18, D34). Vem do 0x01F3 (<see cref="NOTIFY_EFFECT"/>).</summary>
         public event Action<uint, int> MapEffectRequested;
 
-        /// <summary>A noite começou (true) ou acabou (false) para o próprio personagem (SPEC-0006 FR-18, D34). Esqueleto da T17.4; a T17.5 o dispara.</summary>
+        /// <summary>A noite começou (true) ou acabou (false) para o próprio personagem (SPEC-0006 FR-18, D34). Vem do ícone <c>SI_SKE</c> do 0x0983.</summary>
         public event Action<bool> NightChanged;
 
         void Raise(in Blow blow) => BlowReceived?.Invoke(blow);
@@ -566,6 +568,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onSkillRemove);
             _subscriptions.Add(_onStatusChange);
             _subscriptions.Add(_onStatusChangeEnd);
+            _subscriptions.Add(_onNotifyEffect);
             _subscriptions.Add(_onSkillCooldown);
             _subscriptions.Add(_onSkillUnitEntry);
             _subscriptions.Add(_onSkillUnitRemove);
@@ -795,6 +798,7 @@ namespace Uninarok.World
 
         // D10: do ícone de estado o delay pós-cast (46) do próprio personagem; Left zero (ou fim) o limpa.
         // D28: e Fingir de Morto (29) de qualquer unidade, só a pose.
+        // D34: e a noite (SI_SKE, 160) do próprio personagem, para a atmosfera do mapa.
         void OnStatusChange(in STATUS_CHANGE p)
         {
             if (p.Index == STATUS_CHANGE.TrickDeadIcon)
@@ -802,11 +806,22 @@ namespace Uninarok.World
                 Model?.Feign(p.UnitId, p.State != 0);
                 return;
             }
+            if (p.Index == STATUS_CHANGE.NightIcon)
+            {
+                if (p.UnitId == _flow.Context.AccountId) NightChanged?.Invoke(p.State != 0);
+                return;
+            }
             if (p.Index != STATUS_CHANGE.PostDelayIcon || p.UnitId != _flow.Context.AccountId) return;
             Skills.SetDelay(p.State == 0 || p.Left == 0 ? 0 : unchecked(_clock.Now + p.Left));
         }
 
         // D28: o fim de um estado (e o início sem display_status_timers); só Fingir de Morto (29) é tratado.
+        // D34: o clima (neve, folhas, chuva...) chega como efeito do próprio personagem.
+        void OnNotifyEffect(in NOTIFY_EFFECT p)
+        {
+            if (p.UnitId == _flow.Context.AccountId) MapEffectRequested?.Invoke(p.UnitId, p.EffectId);
+        }
+
         void OnStatusChangeEnd(in STATUS_CHANGE_END p)
         {
             if (p.Index == STATUS_CHANGE.TrickDeadIcon) Model?.Feign(p.UnitId, p.State != 0);
