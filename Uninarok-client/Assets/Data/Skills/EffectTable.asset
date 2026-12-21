@@ -5073,7 +5073,7 @@ MonoBehaviour:
     Wav: 
     Cue: {fileID: 0}
     DelayMs: 0
-    DurationMs: 0
+    DurationMs: 2400
     Loop: 0
     Duplicates: 1
     DuplicateIntervalMs: 0

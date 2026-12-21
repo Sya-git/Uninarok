@@ -182,6 +182,19 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(2, player.Plays.Count);
         }
 
+        // FR-17: a fumaça das chaminés (44) tem 150 ticks de 16 ms = 2400 ms na tabela (SkillDataReferenceTests prova o valor);
+        // com ela o efeito relança a cada 2400 ms, pois Delay 40 / 60 s = 667 ms é menor que a duração
+        [Test]
+        public void Effects_ChimneySmokeWithItsRealDuration_RepeatsEveryDuration()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(44);
+            player.Durations[44] = 2400;
+            MapEmitters.BuildEffects("prontera", new[] { Marker(44, 40f, Vector3.zero) }, player, 0u);
+            for (uint t = 0u; t <= 12000u; t += 100u) MapEmitters.TickEffects(t);
+            Assert.AreEqual(6, player.Plays.Count, "lançamentos em 0, 2400, 4800, 7200, 9600 e 12000 ms");
+        }
+
         [Test]
         public void Effects_WithoutDuration_AreLaunchedOnlyOnce()
         {
