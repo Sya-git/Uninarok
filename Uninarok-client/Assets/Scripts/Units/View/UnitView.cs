@@ -588,6 +588,32 @@ namespace Uninarok.Units
             _turnPending = true;
         }
 
+        // ---- água (SPEC-0006 FR-15) ----
+
+        bool _waterOn;
+        float _waterLevel, _waterStrength;
+        Color _waterTint;
+
+        /// <summary>Tinge a parte submersa de todas as partes (as que existem e as criadas depois) abaixo de <paramref name="level"/>.</summary>
+        public void SetWater(float level, Color tint, float strength)
+        {
+            _waterOn = true;
+            _waterLevel = level;
+            _waterTint = tint;
+            _waterStrength = strength;
+            for (int i = 0; i < _actors.Length; i++)
+                if (!ReferenceEquals(_actors[i], null)) _actors[i].SetWater(level, tint, strength);
+        }
+
+        /// <summary>Sem água em nenhuma parte.</summary>
+        public void ClearWater()
+        {
+            if (!_waterOn) return;
+            _waterOn = false;
+            for (int i = 0; i < _actors.Length; i++)
+                if (!ReferenceEquals(_actors[i], null)) _actors[i].ClearWater();
+        }
+
         SpriteActor EnsureActor(PartSlot slot)
         {
             int i = (int)slot;
@@ -600,6 +626,7 @@ namespace Uninarok.Units
             actor.Billboard = false;
             actor.Material = Material;
             go.SetActive(true);
+            if (_waterOn) actor.SetWater(_waterLevel, _waterTint, _waterStrength);
             _actorTransforms[i] = go.transform;
             _actorPositions[i] = go.transform.localPosition;
             return _actors[i] = actor;

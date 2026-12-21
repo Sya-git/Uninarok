@@ -23,11 +23,15 @@ namespace Uninarok.Sprites
         /// <summary>Back to the sprite's own colours.</summary>
         public static void Clear(SpriteActor actor) => Apply(actor, null);
 
-        /// <summary>Writes the actor's palette to its renderers (also called when it creates renderers later).</summary>
+        /// <summary>
+        /// Writes the actor's palette and water level to its renderers (also called when it creates renderers later). Without
+        /// either, the block goes back to null; without a palette the water level is kept (PLAN-0006 4.13).
+        /// </summary>
         internal static void Write(SpriteActor actor)
         {
             var renderers = actor.LayerRenderers;
-            if (actor.Palette == null)
+            bool palette = actor.Palette != null, water = actor.WaterOn;
+            if (!palette && !water)
             {
                 for (int i = 0; i < renderers.Count; i++) renderers[i].SetPropertyBlock(null);
                 return;
@@ -37,9 +41,24 @@ namespace Uninarok.Sprites
             for (int i = 0; i < renderers.Count; i++)
             {
                 var r = renderers[i];
-                r.GetPropertyBlock(block);
-                block.SetTexture(PaletteTexId, actor.Palette);
-                block.SetFloat(PaletteOnId, 1f);
+                if (palette) r.GetPropertyBlock(block);
+                else block.Clear();   // a paleta limpa não deixa o que ela escreveu; só a água fica
+                if (palette)
+                {
+                    block.SetTexture(PaletteTexId, actor.Palette);
+                    block.SetFloat(PaletteOnId, 1f);
+                }
+                if (water)
+                {
+                    block.SetFloat(SpriteWater.LevelId, actor.WaterLevel);
+                    block.SetColor(SpriteWater.TintId, actor.WaterTint);
+                    block.SetFloat(SpriteWater.StrengthId, actor.WaterStrength);
+                }
+                else
+                {
+                    block.SetFloat(SpriteWater.LevelId, SpriteWater.NoWater);
+                    block.SetFloat(SpriteWater.StrengthId, 0f);
+                }
                 r.SetPropertyBlock(block);
             }
         }

@@ -47,6 +47,8 @@ namespace Uninarok.World.View
         bool[] _deathHeld = Array.Empty<bool>();
         // SPEC-0028 FR-13: a unidade não é desenhada (sem sprite ou NPC camuflado).
         bool[] _hidden = Array.Empty<bool>();
+        // SPEC-0006 FR-15: a célula (x | z << 16) em que a água de cada unidade foi calculada; -1 = ainda não.
+        int[] _waterCells = Array.Empty<int>();
         int _limit;
 
         // The own character's view stays loaded between two maps, so the first frame of the new one shows it (FR-12, D24).
@@ -211,6 +213,8 @@ namespace Uninarok.World.View
             view.Facing = e.Facing;
             view.HeadFacing = (HeadFacing)e.Head;
             Place(view, e);
+            _waterCells[slot] = -1;
+            Water(slot, view, e);
             view.gameObject.SetActive(true);
             _hidden[slot] = EntityLookMapping.IsHidden(e);
             if (!_hidden[slot]) view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
@@ -221,8 +225,19 @@ namespace Uninarok.World.View
             Motion(slot, view, e);
         }
 
+        // SPEC-0006 FR-15: o nível da água só é refeito quando a unidade muda de célula.
+        void Water(int slot, UnitView view, in Entity e)
+        {
+            int x = (int)Math.Floor(e.PosX + 0.5f), z = (int)Math.Floor(e.PosY + 0.5f);
+            int cell = (x & 0xFFFF) | (z << 16);
+            if (_waterCells[slot] == cell) return;
+            _waterCells[slot] = cell;
+            UnitWaterTint.Update(view, _map, x, z);
+        }
+
         void Update(int slot, UnitView view, in Entity e)
         {
+            Water(slot, view, e);
             if (_versions[slot] != e.Version)
             {
                 _versions[slot] = e.Version;
@@ -487,6 +502,7 @@ namespace Uninarok.World.View
                 _keptOwn = view;
                 return;
             }
+            view.ClearWater();
             view.Clear();
             _pool.Push(view);
         }
@@ -503,6 +519,7 @@ namespace Uninarok.World.View
             Array.Resize(ref _inMotion, capacity);
             Array.Resize(ref _deathHeld, capacity);
             Array.Resize(ref _hidden, capacity);
+            Array.Resize(ref _waterCells, capacity);
         }
     }
 }

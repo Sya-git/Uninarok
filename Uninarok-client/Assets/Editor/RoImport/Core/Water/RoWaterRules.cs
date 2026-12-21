@@ -118,10 +118,10 @@ namespace Uninarok.RoImport.Core.Water
         public const float Opacity = 0.6f;
 
         /// <summary>Cor com que a água tinge a parte submersa de uma unidade (PLAN-0006 4.13, FR-15). Valor provisório: ajustar na T13.3.</summary>
-        public static readonly Color UnitTint = new Color(0.55f, 0.75f, 1f, 1f);
+        public static readonly Color UnitTint = Uninarok.Sprites.SpriteWater.UnitTint;   // o valor vive no runtime (T13.4)
 
         /// <summary>Força (0 a 1) do tingimento da parte submersa de uma unidade (PLAN-0006 4.13, FR-15). Valor provisório: ajustar na T13.3.</summary>
-        public const float UnitTintStrength = 0.6f;
+        public const float UnitTintStrength = Uninarok.Sprites.SpriteWater.UnitTintStrength;
 
         /// <summary>Os tipos de água opacos (4 e 6).</summary>
         public static bool IsOpaqueType(int type) => type == 4 || type == 6;

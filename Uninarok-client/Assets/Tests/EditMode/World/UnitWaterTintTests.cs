@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace Uninarok.World.Tests
 {
     // TASKS-0006 T13.2 (FR-15, PLAN-0006 4.13): o nível da água no SpriteActor da unidade, por célula.
-    // Ignorados até a T13.4 (UnitWaterTint) ligar a lógica.
+    // Ativos desde a T13.4 (UnitWaterTint).
     public class UnitWaterTintTests
     {
         static readonly int WaterLevelId = Shader.PropertyToID("_WaterLevel");
@@ -90,7 +90,7 @@ namespace Uninarok.World.Tests
             return _read.HasFloat(WaterLevelId) ? _read.GetFloat(WaterLevelId) : DefaultLevel;
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void ChangingCellBetweenPlanes_ChangesTheLevel()
         {
             UnitWaterTint.Update(_actor, _map, 0, 0);
@@ -103,7 +103,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(-3f, LevelOf(_actor), 1e-4f, "plane 2");
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void EveryLayerRenderer_GetsTheLevel()
         {
             var two = NewActor(2);
@@ -115,7 +115,7 @@ namespace Uninarok.World.Tests
                 Assert.AreEqual(-0.7f, LevelOf(two, i), 1e-4f, "layer " + i);
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void ACellWithoutAPlane_GoesBackToTheDefault()
         {
             UnitWaterTint.Update(_actor, _map, 0, 0);
@@ -128,7 +128,7 @@ namespace Uninarok.World.Tests
             Assert.Less(LevelOf(_actor), DefaultLevel + Tolerance, "no water: the level is the default (below any ground)");
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void UpdatingTheLevel_DoesNotAllocate()
         {
             UnitWaterTint.Update(_actor, _map, 0, 0);   // aquece o block e os caminhos
@@ -141,7 +141,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, after - before, "bytes allocated by 100 updates");
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void ACleanPalette_DoesNotEraseTheWaterLevel()
         {
             UnitWaterTint.Update(_actor, _map, 0, 0);
@@ -153,7 +153,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(-2f, LevelOf(_actor), 1e-4f, "Clear does not call SetPropertyBlock(null) over the water level");
         }
 
-        [Test, Ignore("pending T13.4")]
+        [Test]
         public void ARendererCreatedLater_GetsTheLevel()
         {
             UnitWaterTint.Update(_actor, _map, 2, 0);

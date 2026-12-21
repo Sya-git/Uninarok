@@ -69,6 +69,33 @@ namespace Uninarok.Sprites
         /// <summary>The palette set by <see cref="SpritePalette"/>, or null for the sprite's own colours (FR-7).</summary>
         internal Texture2D Palette;
         internal MaterialPropertyBlock PaletteBlock;
+        // Água (SPEC-0006 FR-15, PLAN-0006 4.13): o nível e a tinta da água em que a unidade está; WaterOn falso = sem água.
+        internal bool WaterOn;
+        internal float WaterLevel;
+        internal Color WaterTint;
+        internal float WaterStrength;
+
+        /// <summary>
+        /// Tinge a parte do sprite abaixo da altura mundial <paramref name="level"/> (o plano de água da célula; PLAN-0006 4.13).
+        /// Só escreve nos renderers quando o valor muda, e sem alocação.
+        /// </summary>
+        public void SetWater(float level, Color tint, float strength)
+        {
+            if (WaterOn && WaterLevel == level && WaterTint == tint && WaterStrength == strength) return;
+            WaterOn = true;
+            WaterLevel = level;
+            WaterTint = tint;
+            WaterStrength = strength;
+            SpritePalette.Write(this);
+        }
+
+        /// <summary>Volta ao padrão do shader: sem água.</summary>
+        public void ClearWater()
+        {
+            if (!WaterOn) return;
+            WaterOn = false;
+            SpritePalette.Write(this);
+        }
 
         public int Animation => _animation;
         public int Direction => _direction;
@@ -405,7 +432,7 @@ namespace Uninarok.Sprites
             // What the renderers hold is not known (new, or found again after a reload): everything is written once.
             _written = new Written[renderers.Length];
             for (int i = 0; i < _written.Length; i++) _written[i] = new Written { Slot = -2, Tint = new Color32(255, 255, 255, 255), Rotation = float.NaN, ScaleX = float.NaN, Position = new Vector3(float.NaN, 0f, 0f) };
-            if (Palette != null) SpritePalette.Write(this);
+            if (Palette != null || WaterOn) SpritePalette.Write(this);
         }
     }
 }

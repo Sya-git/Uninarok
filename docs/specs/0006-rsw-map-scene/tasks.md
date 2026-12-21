@@ -244,7 +244,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T13.3** [core] `RoSprite.shader` (SPEC-0007, SPEC-0009) ganha `_WaterLevel` (padrão −1e6), `_WaterTint` e `_WaterStrength`, e o fragmento abaixo do nível faz `rgb = lerp(rgb, rgb · _WaterTint.rgb, _WaterStrength)` com a altura mundial do fragmento. Tira o `Ignore` de `RoSpriteWaterShaderTests`. (FR-15)
   *Done when:* `RoSpriteWaterShaderTests` passam e os testes de shader de `RoSprite` existentes continuam passando.
 
-- [ ] **T13.4** [core] `UnitWaterTint` (`Uninarok.World.View`) atualiza `_WaterLevel` do `SpriteActor` por um `MaterialPropertyBlock` reutilizado, ao mudar de célula, com `MapSettings.TryGetWater`; célula sem plano volta ao padrão; é chamado no `Sync` do presenter. Tira o `Ignore` de `UnitWaterTintTests`. (FR-15)
+- [x] **T13.4** [core] `UnitWaterTint` (`Uninarok.World.View`) atualiza `_WaterLevel` do `SpriteActor` por um `MaterialPropertyBlock` reutilizado, ao mudar de célula, com `MapSettings.TryGetWater`; célula sem plano volta ao padrão; é chamado no `Sync` do presenter. Tira o `Ignore` de `UnitWaterTintTests`. (FR-15)
   *Done when:* `UnitWaterTintTests` passam e os testes existentes do `WorldPresenter` continuam passando.
 
 - [ ] **T13.5** [quick] Fila da água: o material da água (`RoWaterPrefabBuilder`) passa a `renderQueue` 2900 (plano §4.13), e os mapas com água são reconvertidos para que os materiais já gerados recebam a fila. (FR-15, FR-31)
