@@ -346,7 +346,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T17.7** [core] Neblina (FR-22): a neblina linear do `RenderSettings` usa a cor e as distâncias de `MapWeatherSettings`; `RoSprite` ganha `MixFog` (SPEC-0007, SPEC-0009); `Reset` restaura a neblina do mapa. Tira o `Ignore` da parte de neblina de `MapWeatherVolumeTests`. (FR-22)
   *Done when:* os testes de neblina passam e os testes de shader de `RoSprite` existentes continuam passando.
 
-- [ ] **T17.8** [core] Noite (FR-23): `MapNight` cria um `Volume` global com `Assets/Data/Map/NightProfile.asset` (`Color Adjustments`), leva o peso de 0 a 1 em `NightFadeSeconds` ao receber `NightChanged(true)` e de volta a 0 com `false`; o `Volume` só existe quando há noite. Tira o `Ignore` da parte de noite de `MapAtmosphereTests` e do teste de `MapWeatherVolumeTests` que não toca a interface. (FR-23)
+- [x] **T17.8** [core] Noite (FR-23): `MapNight` cria um `Volume` global com `Assets/Data/Map/NightProfile.asset` (`Color Adjustments`), leva o peso de 0 a 1 em `NightFadeSeconds` ao receber `NightChanged(true)` e de volta a 0 com `false`; o `Volume` só existe quando há noite. Tira o `Ignore` da parte de noite de `MapAtmosphereTests` e do teste de `MapWeatherVolumeTests` que não toca a interface. (FR-23)
   *Done when:* os testes de noite passam.
 
 - [ ] **T17.9** [core] Nuvens e fogos (FR-24): os efeitos 233 e 516 viram a camada de nuvens de runtime com a configuração padrão de `MapWeatherSettings` (plano §4.12; componente `MapCloudField`); os fogos 297, 299 e 301 tocam por `SkillMoments.StartEffect(id, SkillPlace(Unit, personagem))`, com aviso único se o id não estiver na tabela. Tira o `Ignore` das partes de nuvens e fogos de `MapAtmosphereTests`. (FR-24)

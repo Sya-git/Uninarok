@@ -73,7 +73,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // FR-23: a noite acompanha o Volume global (T17.8): o estado de noite do MapAtmosphere é o que o MapNight lê.
-        [Test, Ignore("pending T17.8")]
+        [Test]
         public void Night_DrivesGlobalVolume_AndLeavesWeatherAlone()
         {
             var a = new MapAtmosphere();

@@ -144,7 +144,7 @@ namespace Uninarok.MapLife.Tests
 
         // FR-22/FR-23, D32: o Volume global age só em câmeras cuja máscara de camadas de volume inclui a camada dele (a câmera do
         // mundo). As câmeras de miniatura e a interface (UI Toolkit, painel à parte) não a incluem e não escurecem.
-        [Test, Ignore("pending T17.8")]
+        [Test]
         public void NightVolume_AffectsOnlyWorldCamera_NotInterface()
         {
             int worldMask = 1 << MapNight.VolumeLayer;

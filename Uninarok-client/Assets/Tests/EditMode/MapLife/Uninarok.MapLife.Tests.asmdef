@@ -6,7 +6,9 @@
         "UnityEditor.TestRunner",
         "Uninarok.Map",
         "Uninarok.MapLife",
-        "Uninarok.Effects"
+        "Uninarok.Effects",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"
