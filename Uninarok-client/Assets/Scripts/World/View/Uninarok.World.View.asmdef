@@ -15,6 +15,7 @@
         "Uninarok.SkillData",
         "Uninarok.Audio",
         "Uninarok.Effects",
+        "Unity.RenderPipelines.Core.Runtime",
         "Unity.InputSystem",
         "Unity.Addressables",
         "Unity.ResourceManager"

@@ -11,6 +11,7 @@ using Uninarok.Units;
 using Uninarok.Audio;
 using Uninarok.Effects;
 using Uninarok.SkillData;
+using UnityEngine.Rendering;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Uninarok.World.View
@@ -42,6 +43,10 @@ namespace Uninarok.World.View
         public KeyBindings Keys { get; set; }
         [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
         public EffectSettings Effects;
+        [Tooltip("Valores do clima do mapa (SPEC-0006 FR-19 a FR-22; Assets/Data/Map/MapWeatherSettings.asset); sem eles o clima não aparece.")]
+        public MapWeatherSettings MapWeather;
+        [Tooltip("Perfil de pós-processamento da noite (SPEC-0006 FR-23; Assets/Data/Map/NightProfile.asset); sem ele a noite não escurece.")]
+        public VolumeProfile NightProfile;
 
         /// <summary>The skills' part of a frame: own use, timeline, effects and markers (SPEC-0015 FR-15).</summary>
         internal static readonly ProfilerMarker SkillsMarker = new ProfilerMarker("World.Skills");
@@ -60,6 +65,7 @@ namespace Uninarok.World.View
         AsyncOperationHandle<EffectCatalog> _effectLoad;
         AsyncOperationHandle<SpriteCatalog> _effectSpriteLoad;
         EffectCatalog _effectCatalog;
+        EffectMaterials _mapLifeMaterials;   // materiais dos emissores, do clima e das nuvens (SPEC-0006), com o shader no build
         SkillEffectPlayer _skillEffects;
         SkillUnitMarkers _skillMarkers;
         CastBarOverlay _castBars;
@@ -147,8 +153,25 @@ namespace Uninarok.World.View
                 }
                 _effectCatalog = catalog;
                 EffectSystem.Catalog = catalog;
+                ConfigureMapLife(catalog);
             };
         }
+
+        // SPEC-0006 (T15.8, T17.10): os emissores, o clima e as nuvens usam os materiais e as texturas do catálogo de efeitos; a
+        // Configure é o que põe o shader no build. Antes do catálogo eles usam materiais próprios e o disco macio.
+        void ConfigureMapLife(EffectCatalog catalog)
+        {
+            _mapLifeMaterials?.Dispose();
+            _mapLifeMaterials = new EffectMaterials(Effects);
+            var textures = MapEmitters.CatalogTextures(catalog);
+            MapEmitters.Configure(_mapLifeMaterials, textures);
+            MapWeatherVolume.Configure(_mapLifeMaterials, textures);
+            MapCloudField.ConfigureRuntime(_mapLifeMaterials, textures);
+        }
+
+        void OnMapEffectRequested(uint unitId, int effectId) => _presenter?.Life?.OnMapEffect(unitId, effectId);
+
+        void OnNightChanged(bool night) => _presenter?.Life?.OnNightChanged(night);
 
         internal void Connect(INetworkClient client, NetworkFlow flow, IClock clock)
         {
@@ -158,6 +181,8 @@ namespace Uninarok.World.View
             // Before this component listens: the session ends the old world first.
             Session = new WorldSession(client, flow, Clock, Settings);
             Session.UseOptions(Options);
+            Session.MapEffectRequested += OnMapEffectRequested;
+            Session.NightChanged += OnNightChanged;
             if (Combat != null)
             {
                 Session.UseCombat(Combat);
@@ -232,7 +257,10 @@ namespace Uninarok.World.View
             _skillEffects?.Dispose();
             _skillEffects = new SkillEffectPlayer(transform, stage);
             Session.UseSkillView(_skillEffects, stage);
-            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now); // SPEC-0006 FR-16: portais
+            // SPEC-0006 FR-16 (portais), FR-18 a FR-24 (clima, noite, fogos): fogo só toca se o id está na tabela de efeitos.
+            var db = _skillDb;
+            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now, db != null ? id => db.TryGetEffect(id, out _) : null);
+            _presenter.Life.UseWeather(MapWeather, NightProfile, transform, () => UnitSystem.Camera);
             var shader = Combat != null ? Combat.OverlayShader : null;
             _skillMarkers?.Dispose();
             _skillMarkers = null;
@@ -308,6 +336,7 @@ namespace Uninarok.World.View
         {
             _map = map;
             if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
+            if (_map != null) MapEmitters.Build(_map, transform); // emissores do effecttool (FR-29); o clima só nasce com pedido
             Session?.BeginMap(_map);
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();
@@ -335,7 +364,8 @@ namespace Uninarok.World.View
         {
             if (CameraRig != null) CameraRig.Follow = null;
             _presenter?.ReleaseAll();
-            _presenter?.Life?.Leave(); // SPEC-0006 FR-16: os efeitos dos portais acabam com o mapa
+            _presenter?.Life?.Leave(); // SPEC-0006 FR-16, FR-18 a FR-24: portais, clima, noite e emissores acabam com o mapa
+            MapEmitters.Clear();       // sem binder (skills ainda não carregadas) os emissores também saem
             if (_presenter != null) _presenter.Map = null;
             if (_overlay != null) _overlay.Clear();
             if (_castBars != null) _castBars.Clear();
@@ -396,11 +426,22 @@ namespace Uninarok.World.View
                     if (_map != null) _skillMarkers?.Refresh();
                 }
             }
+            if (_map != null) _presenter?.Life?.Tick(Time.deltaTime, UnitSystem.Camera, CameraRig != null ? CameraRig.Target : Vector3.zero, _map.CellSize);
         }
 
         void OnDestroy()
         {
             Options.Changed -= ApplyViewOptions;
+            if (Session != null)
+            {
+                Session.MapEffectRequested -= OnMapEffectRequested;
+                Session.NightChanged -= OnNightChanged;
+            }
+            _presenter?.Life?.Leave();
+            MapEmitters.Configure(null, null);
+            MapWeatherVolume.Configure(null, null);
+            MapCloudField.ConfigureRuntime(null, null);
+            _mapLifeMaterials?.Dispose();
             // O EffectSystem é dono do catálogo que recebe: tirar o nosso o libera (outro que o tenha trocado já o liberou).
             if (_effectCatalog != null && ReferenceEquals(EffectSystem.Catalog, _effectCatalog)) EffectSystem.Catalog = null;
             if (_effectEntities != null && ReferenceEquals(EffectSystem.Entities, _effectEntities)) EffectSystem.Entities = null;

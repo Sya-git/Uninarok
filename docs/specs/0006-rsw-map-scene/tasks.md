@@ -352,7 +352,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T17.9** [core] Nuvens e fogos (FR-24): os efeitos 233 e 516 viram a camada de nuvens de runtime com a configuração padrão de `MapWeatherSettings` (plano §4.12; componente `MapCloudField`); os fogos 297, 299 e 301 tocam por `SkillMoments.StartEffect(id, SkillPlace(Unit, personagem))`, com aviso único se o id não estiver na tabela. Tira o `Ignore` das partes de nuvens e fogos de `MapAtmosphereTests`. (FR-24)
   *Done when:* `MapAtmosphereTests` passa por completo.
 
-- [ ] **T17.10** [core] Ligação do clima e da noite: `MapLifeBinder` liga `MapEffectRequested` e `NightChanged` a `MapAtmosphere` e aos componentes; `WorldBootstrap.CompleteMap` cria o que o mapa precisa e `LeaveMap` chama `Reset` e destrói o que era do mapa; `MapNight` e os volumes só são criados quando há pedido. Testes de `MapLifeBinderTests` (criado nesta tarefa) conferem que `LeaveMap` esvazia `MapAtmosphere`. (FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24)
+- [x] **T17.10** [core] Ligação do clima e da noite: `MapLifeBinder` liga `MapEffectRequested` e `NightChanged` a `MapAtmosphere` e aos componentes; `WorldBootstrap.CompleteMap` cria o que o mapa precisa e `LeaveMap` chama `Reset` e destrói o que era do mapa; `MapNight` e os volumes só são criados quando há pedido. Testes de `MapLifeBinderTests` (criado nesta tarefa) conferem que `LeaveMap` esvazia `MapAtmosphere`. (FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-24)
   *Done when:* `MapLifeBinderTests` passam e `MapAtmosphereTests` continuam passando.
 
 ## Fase 18: Céu do `mapskydata` (FR-30, FR-34; plano §4.12, D33)

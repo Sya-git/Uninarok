@@ -20,6 +20,8 @@
         "Uninarok.SkillData",
         "Uninarok.Audio.World",
         "Uninarok.Effects",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
         "Uninarok.Units",
         "Uninarok.Units.Editor",
         "Uninarok.SpriteCatalog",
