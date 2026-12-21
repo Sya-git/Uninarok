@@ -7,9 +7,7 @@ namespace Uninarok.MapLife.Tests
     // @comando, então o pedido precisa ser idempotente; não existe pacote para desligar, o fim é a troca de mapa (Reset).
     public class MapAtmosphereTests
     {
-        const string StateReason = "pending T17.3";
-
-        [Test, Ignore(StateReason)]
+        [Test]
         public void RepeatedRequest_DoesNotDuplicate()
         {
             var a = new MapAtmosphere();
@@ -18,7 +16,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(1, a.ActiveCount);
         }
 
-        [Test, Ignore(StateReason)]
+        [Test]
         public void DifferentWeathers_Accumulate()
         {
             var a = new MapAtmosphere();
@@ -28,7 +26,7 @@ namespace Uninarok.MapLife.Tests
             Assert.IsTrue(a.IsActive(515));
         }
 
-        [Test, Ignore(StateReason)]
+        [Test]
         public void Reset_ClearsWeatherAndNight()
         {
             var a = new MapAtmosphere();
@@ -41,7 +39,7 @@ namespace Uninarok.MapLife.Tests
             Assert.IsFalse(a.Night);
         }
 
-        [Test, Ignore(StateReason)]
+        [Test]
         public void Fireworks_AreOneShot_AndNeverStayActive()
         {
             var a = new MapAtmosphere();
@@ -54,7 +52,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(0, a.ActiveCount);
         }
 
-        [Test, Ignore(StateReason)]
+        [Test]
         public void UnknownId_IsIgnored()
         {
             var a = new MapAtmosphere();
@@ -63,7 +61,7 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(0, a.ActiveCount);
         }
 
-        [Test, Ignore("pending T17.3")]
+        [Test]
         public void Night_TurnsOnAndOff()
         {
             var a = new MapAtmosphere();
