@@ -15,7 +15,7 @@ namespace Uninarok.RoImport.Core.MapLife
         /// Peso do cosseno entre a normal e a direção da luz na soma das lâmpadas do <c>RoLit</c>: 0 ignora a normal, 1 é
         /// lambertiano puro. Valor provisório: ajustar na comparação em izlude (T14.4).
         /// </summary>
-        public const float NormalWeight = 0.5f;
+        public const float NormalWeight = Uninarok.Map.MapLamps.NormalWeight;   // o valor vive no runtime (T14.4)
 
         /// <summary>
         /// Força (0 a 1) do tom que a soma das lâmpadas dá ao sprite de uma unidade (FR-26). Valor provisório: ajustar na

@@ -9,12 +9,10 @@ namespace Uninarok.RoImport.Tests
     // TASKS-0006 T14.2 (FR-25, FR-27, PLAN-0006 4.14, D29): as lâmpadas do mapa (Light pontual do URP) somam-se depois do limite
     // do sol no Uninarok/RoLit: cor = albedo · (min(1, ambiente + sol) + lâmpadas). Mesmo arranjo do RoLitShaderTests: um quad
     // (terreno) ou um cubo (modelo) virado para a câmera ortográfica, desenhado numa textura 4 × 4 e lido de volta.
-    // Ignorados até a T14.4 (o RoLit ainda soma as luzes adicionais dentro do limite).
     public class RoLitLampShaderTests
     {
         const string ShaderName = "Uninarok/RoLit";
         const string LampsOn = "_RoLampsOn";
-        const string Pending = "pending T14.4";
         const int Layer = 31;
         const int Size = 4;
 
@@ -45,6 +43,7 @@ namespace Uninarok.RoImport.Tests
             _fog = RenderSettings.fog;
             RenderSettings.fog = false;
             Shader.SetGlobalFloat(LampsOn, 1f);
+            Shader.SetGlobalFloat("_RoLampNormalWeight", RoLampRules.NormalWeight);
 
             var shader = Shader.Find(ShaderName);
             Assert.IsNotNull(shader, ShaderName);
@@ -156,7 +155,7 @@ namespace Uninarok.RoImport.Tests
             Assert.That((int)actual, Is.InRange(expected - 3, expected + 3), what);
 
         // Sol e ambiente passam de 1 (1,35): sem lâmpada a cor é o albedo; a lâmpada soma por cima do limite (FR-25).
-        [Test, Ignore(Pending)]
+        [Test]
         public void ALamp_AddsAfterTheSunLimit_OnGroundInTheSun()
         {
             Surface(PrimitiveType.Quad, new Color32(100, 100, 100, 255));
@@ -173,7 +172,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // A lâmpada tinge: só o vermelho da lâmpada soma, então o chão ao sol ganha vermelho e mantém verde e azul.
-        [Test, Ignore(Pending)]
+        [Test]
         public void ALampColour_ChangesTheColourOfTheGroundInTheSun()
         {
             Surface(PrimitiveType.Quad, new Color32(100, 100, 100, 255));
@@ -188,7 +187,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // A sombra do sol só reduz o sol (FR-8): um objeto que só projeta sombra entre o sol e o chão deixa a lâmpada intacta.
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheSunShadow_DoesNotReduceTheLamp()
         {
             Surface(PrimitiveType.Quad, new Color32(100, 100, 100, 255));
@@ -219,7 +218,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // Alcance: fora do alcance a lâmpada não soma; dentro, soma e cresce com a proximidade (posição).
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheRange_AndThePosition_DecideTheContribution()
         {
             Surface(PrimitiveType.Quad, new Color32(100, 100, 100, 255));
@@ -242,7 +241,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // FR-27: o terreno (quad) e o modelo (cubo) usam o mesmo RoLit e recebem a lâmpada.
-        [Test, Ignore(Pending)]
+        [Test]
         public void TheGround_AndAModel_BothReceiveTheLamp([Values(PrimitiveType.Quad, PrimitiveType.Cube)] PrimitiveType shape)
         {
             Surface(shape, new Color32(100, 100, 100, 255));
@@ -256,7 +255,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // Desligada (global _RoLampsOn = 0, ou sem a luz), o resultado é o de antes de haver lâmpadas.
-        [Test, Ignore(Pending)]
+        [Test]
         public void WhenOff_TheResultIsTheOneWithoutLamps()
         {
             Surface(PrimitiveType.Quad, new Color32(100, 100, 100, 255));

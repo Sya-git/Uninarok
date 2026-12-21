@@ -1,9 +1,9 @@
 // Uninarok/RoLit (PLAN-0006 4.4, D21; SPEC-0006 FR-8): o shader dos materiais do terreno e dos modelos.
 // O cliente original soma a luz por canal e a limita a 1: cor = albedo · min(1, ambiente + max(0, N·L) · sol). O URP Lit não
 // limita a soma. Este shader é o URP Simple Lit (propriedades, entrada, vértice, InputData e os passes de sombra e
-// profundidade, por include e UsePass); só o fragmento do passe de frente é nosso: ele chama a função de luz do URP
-// (UniversalFragmentBlinnPhong) com albedo branco e sem especular, o que dá a soma (ambiente, sol com a sombra em tempo real,
-// luzes adicionais), limita a 1 e multiplica pelo albedo. Escrito à mão.
+// profundidade, por include e UsePass); só o fragmento do passe de frente é nosso: ele soma ambiente e sol (com a sombra em
+// tempo real), limita a 1, soma por cima as lâmpadas (luzes adicionais do URP, PLAN-0006 4.14, D29) e multiplica pelo albedo:
+// cor = albedo · (min(1, ambiente + sol) + lâmpadas). Escrito à mão.
 Shader "Uninarok/RoLit"
 {
     // As propriedades do Simple Lit, para o mesmo CBUFFER (SRP Batcher) nos passes reaproveitados.
@@ -120,7 +120,11 @@ Shader "Uninarok/RoLit"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
 
-            // O fragmento do Simple Lit (LitPassFragmentSimple) com a luz limitada a 1 por canal antes do albedo.
+            // Globais das lâmpadas (MapLamps, runtime): _RoLampsOn liga e desliga a soma; _RoLampNormalWeight é o peso da normal.
+            float _RoLampsOn;
+            float _RoLampNormalWeight;
+
+            // O fragmento do Simple Lit (LitPassFragmentSimple): ambiente + sol limitados a 1, mais as lâmpadas, vezes o albedo.
             void RoLitFragment(
                 Varyings input
                 , out half4 outColor : SV_Target0
@@ -142,14 +146,52 @@ Shader "Uninarok/RoLit"
                 SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));
                 InitializeBakedGIData(input, inputData);
 
-                // Albedo branco: a função de luz do URP devolve só a soma da luz (ambiente + sol + adicionais).
                 half3 albedo = surfaceData.albedo;
-                surfaceData.albedo = half3(1.0, 1.0, 1.0);
-                surfaceData.emission = half3(0.0, 0.0, 0.0);
-                URP_LIGHT_ACCUM4 light = UniversalFragmentBlinnPhong(inputData, surfaceData, false, false,
-                    ReceiveShadows(), IsSurfaceTypeTransparent());
 
-                half4 color = half4(albedo * min(light.rgb, 1.0), light.a);
+                // Sol e ambiente: mesma conta do UniversalFragmentBlinnPhong (sombra, oclusão, GI misturado ao sol), limitada a 1.
+                // A sombra do sol só entra aqui, na parcela do sol (FR-8); as lâmpadas ficam de fora dela.
+                uint meshRenderingLayers = GetMeshRenderingLayer();
+                half4 shadowMask = CalculateShadowMask(inputData);
+                AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(inputData, surfaceData, IsSurfaceTypeTransparent());
+                Light mainLight = GetMainLight(inputData, shadowMask, aoFactor, ReceiveShadows(), IsSurfaceTypeTransparent());
+                MixRealtimeAndBakedGI(mainLight, inputData.normalWS, inputData.bakedGI, aoFactor);
+
+                half3 sunAndAmbient = inputData.bakedGI;
+                if (IsMatchingLightLayer(mainLight, meshRenderingLayers))
+                {
+                    half3 sunColor = mainLight.color * (mainLight.distanceAttenuation * mainLight.shadowAttenuation);
+                    sunAndAmbient += LightingLambert(sunColor, mainLight.direction, inputData.normalWS);
+                }
+                sunAndAmbient = min(sunAndAmbient, 1.0);
+
+                // Lâmpadas (D29, FR-25): soma à parte, depois do limite, pelo laço do URP (aglomerado no Forward+). Cada uma:
+                // cor · atenuação · lerp(1, saturate(N·L), peso da normal). Sem sombra (as lâmpadas não projetam). Desligadas
+                // pelo global _RoLampsOn = 0.
+                half3 lamps = half3(0.0, 0.0, 0.0);
+            #if defined(_ADDITIONAL_LIGHTS)
+                uint pixelLightCount = GetAdditionalLightsCount();
+            #if USE_CLUSTER_LIGHT_LOOP
+                [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+                {
+                    CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+                    Light dirLight = GetAdditionalLight(lightIndex, inputData.positionWS);
+                    if (IsMatchingLightLayer(dirLight, meshRenderingLayers))
+                        lamps += dirLight.color * (dirLight.distanceAttenuation
+                            * lerp(1.0, saturate(dot(inputData.normalWS, dirLight.direction)), _RoLampNormalWeight));
+                }
+            #endif
+                LIGHT_LOOP_BEGIN(pixelLightCount)
+                    Light lamp = GetAdditionalLight(lightIndex, inputData.positionWS);
+                    if (IsMatchingLightLayer(lamp, meshRenderingLayers))
+                        lamps += lamp.color * (lamp.distanceAttenuation
+                            * lerp(1.0, saturate(dot(inputData.normalWS, lamp.direction)), _RoLampNormalWeight));
+                LIGHT_LOOP_END
+            #endif
+            #if defined(_ADDITIONAL_LIGHTS_VERTEX)
+                lamps += inputData.vertexLighting;
+            #endif
+
+                half4 color = half4(albedo * (sunAndAmbient + lamps * _RoLampsOn), surfaceData.alpha);
                 color.rgb = ClampExposed(inputData.preExposureMultiplier * BlendDistanceFog(color.rgb, input.positionCS));
             #if defined(_TRANSPARENT_RECEIVE_FOG)
                 if (IsSurfaceTypeTransparent())
