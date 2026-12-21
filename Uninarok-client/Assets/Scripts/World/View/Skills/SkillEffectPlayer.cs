@@ -103,6 +103,9 @@ namespace Uninarok.World.View
                 case SkillPlaceKind.Cell:
                     h = EffectSystem.Play(asset, _stage.Cell(place.X, place.Y) + up, loop);
                     break;
+                case SkillPlaceKind.Point:
+                    h = EffectSystem.Play(asset, place.Position + up, loop);
+                    break;
                 case SkillPlaceKind.Travel:
                 {
                     if (!_stage.TryUnitPosition(place.FromId, out var from)) { Give(slot); return -1; }
@@ -148,7 +151,9 @@ namespace Uninarok.World.View
                 Debug.Log($"[Skills] effect {asset}: height offset {part.HeightOffset} is not added (the effect places itself by its own data)");
             var anchor = place.Kind == SkillPlaceKind.Cell
                 ? EffectEnd.At(_stage.Cell(place.X, place.Y))
-                : EffectEnd.Entity(place.UnitId);
+                : place.Kind == SkillPlaceKind.Point
+                    ? EffectEnd.At(place.Position)
+                    : EffectEnd.Entity(place.UnitId);
             var other = place.FromId != 0 ? EffectEnd.Entity(place.FromId) : default;
             return EffectSystem.Play(asset, new EffectContext(anchor, other, place.Hits), loop);
         }

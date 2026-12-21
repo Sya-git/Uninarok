@@ -24,8 +24,14 @@ namespace Uninarok.World
         /// <summary>Só para <see cref="SkillPlaceKind.Point"/>: o ponto no mundo (Unity) onde o efeito toca (D36).</summary>
         public readonly Vector3 Position;
 
-        /// <summary>Um ponto do mundo com a altura dele (efeitos do RSW, PLAN-0006 4.16, D36). Esqueleto da T15.2; a T15.3 implementa.</summary>
-        public static SkillPlace Point(Vector3 position) => throw new NotImplementedException();
+        /// <summary>Um ponto do mundo com a altura dele (efeitos do RSW, PLAN-0006 4.16, D36); sem unidade nem célula.</summary>
+        public static SkillPlace Point(Vector3 position) => new SkillPlace(position);
+
+        SkillPlace(Vector3 position)
+        {
+            Kind = SkillPlaceKind.Point; UnitId = 0; FromId = 0; Launches = 0; Arrives = 0; X = 0; Y = 0;
+            Hits = 1; Align = 0; Position = position;
+        }
 
         public SkillPlace(SkillPlaceKind kind, uint unitId = 0, uint fromId = 0, uint launches = 0, uint arrives = 0, short x = 0, short y = 0,
                           short hits = 1, int align = 0)
@@ -399,6 +405,9 @@ namespace Uninarok.World
             {
                 case SkillPlaceKind.Cell:
                     _sounds.PlayAt(cue, _stage.Cell(p.Place.X, p.Place.Y), category);
+                    break;
+                case SkillPlaceKind.Point:
+                    _sounds.PlayAt(cue, p.Place.Position, category);
                     break;
                 case SkillPlaceKind.Travel:
                     if (_stage.TryUnitPosition(p.Place.FromId, out var from)) _sounds.PlayAt(cue, from, category);
