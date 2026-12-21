@@ -11,7 +11,6 @@ namespace Uninarok.RoImport.Tests.MapLife
     // mesmo texto em duas execuções. Valores de zonas vêm de evidence/life-survey.md; não há contagem de lâmpadas conhecida no
     // repositório, então as lâmpadas são verificadas por estrutura e invariantes. Emissores e céu entram na T15.11.
     [Category("NeedsData")]
-    [Ignore("pending T12.11")]
     public class RoMapLifeSurveyTests
     {
         static readonly string[] GrfPaths = { @"D:\Games\Ragnarok\data.grf", @"D:\Games\Ragnarok\event.grf" };

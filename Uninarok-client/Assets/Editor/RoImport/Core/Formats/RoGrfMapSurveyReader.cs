@@ -18,6 +18,8 @@ namespace Uninarok.RoImport.Core.Formats
         public int Type, Cycle;
         public int GndZones, GndSplitW, GndSplitH;
         public int Cubes = -1, CubesUnder = -1, GndMissing;
+        /// <summary>Luzes pontuais do RSW (objetos de luz); -1 se o mapa não foi lido.</summary>
+        public int Lamps = -1;
         public string Error;
     }
 
@@ -66,6 +68,7 @@ namespace Uninarok.RoImport.Core.Formats
                     {
                         var rsw = new GrfRsw((GRF.MultiType)kv.Value.entry.GetDecompressedData());
                         row.RswVersion = $"{rsw.Header.MajorVersion}.{rsw.Header.MinorVersion}";
+                        row.Lamps = rsw.Objects?.OfType<GRF.FileFormats.RswFormat.RswObjects.Light>().Count() ?? 0;
                         var w = rsw.Water;
                         row.Level = w.Level; row.Type = w.Type; row.WaveHeight = w.WaveHeight;
                         row.WaveSpeed = w.WaveSpeed; row.WavePitch = w.WavePitch; row.Cycle = w.TextureCycling;

@@ -231,7 +231,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T12.10** [core] Testes primeiro do relatório de vida do mapa: `RoMapLifeSurveyTests` (`NeedsData`), com as verificações de lâmpadas e de zonas por mapa e o texto igual em duas execuções; emissores e céu entram na fase 15. Ignorados até a T12.11. (FR-25, FR-28, FR-33)
   *Done when:* os testes compilam e aparecem como ignorados.
 
-- [ ] **T12.11** [core] `RoMapLifeSurvey` (`Editor/Map`), que lê lâmpadas e zonas por mapa pelo `RoGrfMapSurveyReader` existente (`Core/Formats`, criado na T11.6a), com o menu `Tools/Ragnarok/Reports/Map Life Survey…` no mesmo local do relatório de água. Tira o `Ignore` de `RoMapLifeSurveyTests`. `docs/editor-tools.md` lista o menu na mesma tarefa. (FR-25, FR-28, FR-33)
+- [x] **T12.11** [core] `RoMapLifeSurvey` (`Editor/Map`), que lê lâmpadas e zonas por mapa pelo `RoGrfMapSurveyReader` existente (`Core/Formats`, criado na T11.6a), com o menu `Tools/Ragnarok/Reports/Map Life Survey…` no mesmo local do relatório de água. Tira o `Ignore` de `RoMapLifeSurveyTests`. `docs/editor-tools.md` lista o menu na mesma tarefa. (FR-25, FR-28, FR-33)
   *Done when:* `RoMapLifeSurveyTests` passam, o relatório é gerado nos dados de trabalho e `docs/editor-tools.md` lista o menu.
 
 ## Fase 13: Unidade na água (FR-15; plano §4.13, D28)
