@@ -9,7 +9,7 @@ namespace Uninarok.World
     // Efeitos e sons dos momentos de uma skill (SPEC-0015 FR-10, FR-11, FR-15; PLAN-0015 4.6). Arrays fixos; nada de List,
     // closure ou string em Advance. Thread principal.
 
-    public enum SkillPlaceKind : byte { Unit, Cell, Travel }
+    public enum SkillPlaceKind : byte { Unit, Cell, Travel, Point }
 
     /// <summary>Onde um efeito toca: numa unidade, numa célula, ou viajando de uma unidade a outra (PLAN-0015 4.6).</summary>
     public readonly struct SkillPlace
@@ -21,12 +21,17 @@ namespace Uninarok.World
         public readonly short Hits;
         /// <summary>Diferente de 0: o id de alinhamento do resultado retido (só vale para partes que usam golpes).</summary>
         public readonly int Align;
+        /// <summary>Só para <see cref="SkillPlaceKind.Point"/>: o ponto no mundo (Unity) onde o efeito toca (D36).</summary>
+        public readonly Vector3 Position;
+
+        /// <summary>Um ponto do mundo com a altura dele (efeitos do RSW, PLAN-0006 4.16, D36). Esqueleto da T15.2; a T15.3 implementa.</summary>
+        public static SkillPlace Point(Vector3 position) => throw new NotImplementedException();
 
         public SkillPlace(SkillPlaceKind kind, uint unitId = 0, uint fromId = 0, uint launches = 0, uint arrives = 0, short x = 0, short y = 0,
                           short hits = 1, int align = 0)
         {
             Kind = kind; UnitId = unitId; FromId = fromId; Launches = launches; Arrives = arrives; X = x; Y = y;
-            Hits = hits > 1 ? hits : (short)1; Align = align;
+            Hits = hits > 1 ? hits : (short)1; Align = align; Position = default;
         }
     }
 
