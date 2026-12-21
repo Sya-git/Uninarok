@@ -272,7 +272,7 @@ namespace Uninarok.MapLife
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.World;
             velocity.x = Range(s.wind.x - s.sway, s.wind.x + s.sway);
-            velocity.y = -s.fallSpeed;
+            velocity.y = Range(-s.fallSpeed, -s.fallSpeed);   // os três eixos precisam do mesmo modo de curva (senão a queda não vale)
             velocity.z = Range(s.wind.y - s.sway, s.wind.y + s.sway);
 
             renderer.renderMode = s.stretch ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;

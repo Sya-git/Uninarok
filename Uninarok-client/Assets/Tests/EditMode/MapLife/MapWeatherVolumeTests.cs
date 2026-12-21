@@ -83,6 +83,15 @@ namespace Uninarok.MapLife.Tests
                 Assert.IsTrue(MapWeatherVolume.Show(MapAtmosphere.Snow));
                 Assert.AreEqual(4, MapWeatherVolume.Count, "pedido repetido não duplica");
 
+                // a queda só vale se os três eixos da velocidade usam o mesmo modo de curva (senão o clima fica parado no alto)
+                foreach (int id in new[] { MapAtmosphere.Snow, MapAtmosphere.Rain, MapAtmosphere.Sakura, MapAtmosphere.Leaves })
+                {
+                    var v = MapWeatherVolume.SystemFor(id).velocityOverLifetime;
+                    Assert.AreEqual(v.x.mode, v.y.mode, $"clima {id}: modo de x e y iguais");
+                    Assert.AreEqual(v.x.mode, v.z.mode, $"clima {id}: modo de x e z iguais");
+                    Assert.Less(v.y.constantMax, 0f, $"clima {id}: cai");
+                }
+
                 MapWeatherVolume.UpdateFocus(_cam);
                 var snow = MapWeatherVolume.SystemFor(MapAtmosphere.Snow);
                 var area = MapWeatherVolume.AreaFor(_cam, 0f, settings.areaMargin);

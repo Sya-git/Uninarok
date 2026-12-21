@@ -824,6 +824,12 @@ namespace Uninarok.World
 
         void OnStatusChangeEnd(in STATUS_CHANGE_END p)
         {
+            // @day/@night do servidor: sem display_status_timers o ícone da noite vem por aqui (State 1 começa, 0 termina)
+            if (p.Index == STATUS_CHANGE.NightIcon)
+            {
+                if (p.UnitId == _flow.Context.AccountId) NightChanged?.Invoke(p.State != 0);
+                return;
+            }
             if (p.Index == STATUS_CHANGE.TrickDeadIcon) Model?.Feign(p.UnitId, p.State != 0);
         }
 
