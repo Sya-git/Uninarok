@@ -49,6 +49,9 @@ namespace Uninarok.World.View
         bool[] _hidden = Array.Empty<bool>();
         // SPEC-0006 FR-15: a célula (x | z << 16) em que a água de cada unidade foi calculada; -1 = ainda não.
         int[] _waterCells = Array.Empty<int>();
+        // SPEC-0006 FR-16: o id de cada slot que a ligação da vida do mapa conhece (0 = nenhum), para avisá-la quando some.
+        uint[] _lifeIds = Array.Empty<uint>();
+        MapLifeBinder _life;
         int _limit;
 
         // The own character's view stays loaded between two maps, so the first frame of the new one shows it (FR-12, D24).
@@ -79,6 +82,32 @@ namespace Uninarok.World.View
 
         /// <summary>Os sons das unidades (SPEC-0017; PLAN-0017 4.3); sem eles nada soa nem é pedido.</summary>
         public UnitSounds Sounds { get; set; }
+
+        /// <summary>
+        /// A ligação da vida do mapa (SPEC-0006 FR-16): avisada quando uma unidade aparece ou some. Ao ser trocada, a antiga
+        /// é encerrada e a nova conhece as unidades já mostradas.
+        /// </summary>
+        public MapLifeBinder Life
+        {
+            get => _life;
+            set
+            {
+                if (_life == value) return;
+                _life?.Leave();
+                for (int i = 0; i < _lifeIds.Length; i++) _lifeIds[i] = 0;
+                _life = value;
+                if (_life == null || _model == null) return;
+                for (int slot = 0; slot < _limit && slot < _lifeIds.Length; slot++)
+                    if (_generations[slot] != 0 && _generations[slot] == _model[slot].Generation && !_model[slot].IsItem) NotifyAppeared(slot, _model[slot]);
+            }
+        }
+
+        void NotifyAppeared(int slot, in Entity e)
+        {
+            if (_life == null) return;
+            _lifeIds[slot] = e.Id;
+            _life.Appeared(e);
+        }
 
         /// <summary>Units shown.</summary>
         public int ShownCount { get; private set; }
@@ -223,6 +252,7 @@ namespace Uninarok.World.View
             // It died before it came into view: it lies, it does not fall.
             if (e.State == EntityState.Dead) view.SetFrame(int.MaxValue / 2);
             Motion(slot, view, e);
+            NotifyAppeared(slot, e);
         }
 
         // SPEC-0006 FR-15: o nível da água só é refeito quando a unidade muda de célula.
@@ -478,6 +508,11 @@ namespace Uninarok.World.View
         {
             _generations[slot] = 0;
             _hidden[slot] = false;
+            if (_lifeIds[slot] != 0)
+            {
+                _life?.Disappeared(_lifeIds[slot]);
+                _lifeIds[slot] = 0;
+            }
             var item = _items[slot];
             if (!ReferenceEquals(item, null))
             {
@@ -520,6 +555,7 @@ namespace Uninarok.World.View
             Array.Resize(ref _deathHeld, capacity);
             Array.Resize(ref _hidden, capacity);
             Array.Resize(ref _waterCells, capacity);
+            Array.Resize(ref _lifeIds, capacity);
         }
     }
 }

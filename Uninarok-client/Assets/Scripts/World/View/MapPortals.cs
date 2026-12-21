@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using Uninarok.World;
 
 namespace Uninarok.World.View
@@ -6,7 +6,7 @@ namespace Uninarok.World.View
     /// <summary>
     /// Os portais do mapa (SPEC-0006 FR-16, PLAN-0006 4.17): uma entidade de job 45 toca o efeito 321 em laço na célula dela,
     /// uma vez por id; o job 139 (portal oculto) não gera nada. Quando a entidade some ou o mapa muda, o grupo do efeito acaba.
-    /// Esqueleto da T16.2: o corpo entra na T16.3.
+    /// O sprite do job 45 continua sem desenho (SPEC-0009 FR-2): só o efeito aparece. Só a thread principal.
     /// </summary>
     public sealed class MapPortals
     {
@@ -17,19 +17,41 @@ namespace Uninarok.World.View
         /// <summary>O efeito do portal na tabela da SPEC-0014.</summary>
         public const int PortalEffect = 321;
 
-        public MapPortals(SkillMoments moments) => throw new NotImplementedException("T16.3");
+        readonly SkillMoments _moments;
+        // Id da entidade -> grupo do efeito dela.
+        readonly Dictionary<uint, int> _groups = new Dictionary<uint, int>();
+
+        public MapPortals(SkillMoments moments)
+        {
+            _moments = moments ?? throw new System.ArgumentNullException(nameof(moments));
+        }
 
         /// <summary>Quantos portais têm efeito tocando agora.</summary>
-        public int Count => throw new NotImplementedException("T16.3");
+        public int Count => _groups.Count;
 
         /// <summary>A entidade <paramref name="unitId"/> está à vista na célula (<paramref name="x"/>, <paramref name="y"/>); repetir não duplica.</summary>
         /// <param name="now">O relógio do servidor, em ms, em que o efeito começa.</param>
-        public void Observe(uint unitId, int job, short x, short y, uint now) => throw new NotImplementedException("T16.3");
+        public void Observe(uint unitId, int job, short x, short y, uint now)
+        {
+            if (job != PortalJob || _groups.ContainsKey(unitId)) return;
+            int group = _moments.BeginGroup();
+            if (group < 0) return; // sem grupo livre: um laço sem quem o termine não é iniciado
+            _groups.Add(unitId, group);
+            _moments.StartEffect(PortalEffect, new SkillPlace(SkillPlaceKind.Cell, x: x, y: y), now, group, loop: true, unit: true);
+        }
 
         /// <summary>A entidade saiu da lista do servidor: termina o grupo dela (se houver).</summary>
-        public void Remove(uint unitId) => throw new NotImplementedException("T16.3");
+        public void Remove(uint unitId)
+        {
+            if (!_groups.Remove(unitId, out int group)) return;
+            _moments.EndGroup(group);
+        }
 
         /// <summary>Troca de mapa (<c>LeaveMap</c>): termina todos os grupos.</summary>
-        public void Clear() => throw new NotImplementedException("T16.3");
+        public void Clear()
+        {
+            foreach (var group in _groups.Values) _moments.EndGroup(group);
+            _groups.Clear();
+        }
     }
 }

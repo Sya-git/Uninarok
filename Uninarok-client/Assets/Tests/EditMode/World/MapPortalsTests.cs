@@ -3,11 +3,10 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0006 FR-16 (PLAN-0006 4.17). Ignorados até a T16.3 implementar MapPortals.
+    // SPEC-0006 FR-16 (PLAN-0006 4.17). 
     [TestFixture]
     public sealed class MapPortalsTests
     {
-        const string Pending = "pending T16.3";
 
         MomentsRig _rig;
         MapPortals _portals;
@@ -24,7 +23,7 @@ namespace Uninarok.World.Tests
         [TearDown]
         public void TearDown() => _rig.Dispose();
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Job45StartsLoopingEffect321AtTheCell()
         {
             _portals.Observe(10, 45, 150, 180, _rig.Now);
@@ -38,7 +37,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(started[0].Loop);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ObservingTheSameEntityTwiceKeepsOneEffect()
         {
             _portals.Observe(10, 45, 150, 180, _rig.Now);
@@ -49,7 +48,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _portals.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Job139DoesNothing()
         {
             _portals.Observe(11, 139, 150, 180, _rig.Now);
@@ -59,7 +58,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _portals.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void AnEntityThatDisappearsEndsItsGroup()
         {
             _portals.Observe(10, 45, 150, 180, _rig.Now);
@@ -74,7 +73,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _portals.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ClearOnMapChangeEndsEveryGroup()
         {
             _portals.Observe(10, 45, 150, 180, _rig.Now);

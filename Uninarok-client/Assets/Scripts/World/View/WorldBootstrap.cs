@@ -232,6 +232,7 @@ namespace Uninarok.World.View
             _skillEffects?.Dispose();
             _skillEffects = new SkillEffectPlayer(transform, stage);
             Session.UseSkillView(_skillEffects, stage);
+            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now); // SPEC-0006 FR-16: portais
             var shader = Combat != null ? Combat.OverlayShader : null;
             _skillMarkers?.Dispose();
             _skillMarkers = null;
@@ -334,6 +335,7 @@ namespace Uninarok.World.View
         {
             if (CameraRig != null) CameraRig.Follow = null;
             _presenter?.ReleaseAll();
+            _presenter?.Life?.Leave(); // SPEC-0006 FR-16: os efeitos dos portais acabam com o mapa
             if (_presenter != null) _presenter.Map = null;
             if (_overlay != null) _overlay.Clear();
             if (_castBars != null) _castBars.Clear();
