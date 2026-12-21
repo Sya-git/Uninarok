@@ -312,7 +312,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
   *Done when:* `MapEmitterTests` passam por completo (inclui o intervalo `Delay / 60` s por relógio, sem depender de quadros).
   *Desbloqueada:* depende da T15.8a (efeito 44).
 
-- [ ] **T15.10** [quick] `MapEmitterPlayTests` (PlayMode, `NeedsData`): parado em prontera com os emissores, 0 B de `GC.Alloc` por quadro, e a fumaça repete (conta-se a emissão de partículas em um intervalo). (FR-17, FR-29)
+- [x] **T15.10** [quick] `MapEmitterPlayTests` (PlayMode, `NeedsData`): parado em prontera com os emissores, 0 B de `GC.Alloc` por quadro, e a fumaça repete (conta-se a emissão de partículas em um intervalo). (FR-17, FR-29)
   *Done when:* o teste passa nos dados de trabalho.
   *Desbloqueada:* depende da T15.9.
 

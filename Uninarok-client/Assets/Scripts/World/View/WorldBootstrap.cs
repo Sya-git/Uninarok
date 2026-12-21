@@ -123,7 +123,7 @@ namespace Uninarok.World.View
         }
 
         // O EffectSystem só toca depois de receber catálogo e configurações; os efeitos de skill pedidos antes são descartados.
-        void LoadEffects()
+        internal void LoadEffects()
         {
             if (Effects == null)
             {
@@ -216,7 +216,7 @@ namespace Uninarok.World.View
         }, SpriteCatalogCategory.GroundItems);
 
         // SPEC-0015 FR-1, FR-13 (PLAN-0015 4.9): the data comes by Addressables; without it the model still runs.
-        void LoadSkills()
+        internal void LoadSkills()
         {
             if (Skills == null)
             {
@@ -360,8 +360,9 @@ namespace Uninarok.World.View
             _effectMarkers = effectMarkers;
             if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
             if (_map != null) MapEmitters.Build(_map, transform); // emissores do effecttool (FR-29); o clima só nasce com pedido
-            if (_map != null) _presenter?.Life?.OnMapLoaded(_map, _effectMarkers); // céu do mapskydata (FR-30) e efeitos do RSW (FR-17)
             Session?.BeginMap(_map);
+            // Depois do BeginMap: ele limpa os grupos de efeito do SkillTimeline, e o grupo dos efeitos do RSW nasce aqui (FR-17).
+            if (_map != null) _presenter?.Life?.OnMapLoaded(_map, _effectMarkers); // céu do mapskydata (FR-30) e efeitos do RSW (FR-17)
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();
             MapChanged?.Invoke(_map);

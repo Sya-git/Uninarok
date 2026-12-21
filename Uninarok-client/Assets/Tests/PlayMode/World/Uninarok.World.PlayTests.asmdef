@@ -10,6 +10,7 @@
         "Uninarok.Units",
         "Uninarok.CameraRig",
         "Uninarok.Map",
+        "Uninarok.MapLife",
         "Uninarok.SpriteCatalog",
         "Uninarok.Sprites",
         "Uninarok.Networking",
