@@ -293,7 +293,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T15.4** [core] Intérpretes do Lua em `Core/MapLife/`: `RoEmitterInfo` e `RoEffectToolTable.TryParse`, `RoSkyEntry` e `RoSkyTable.TryParse`, sobre o `RoLuaChunk` que o `RoLuaReader` já entrega (sem parser novo). Tira o `Ignore` de `RoEffectToolTableTests` e `RoSkyTableTests`. (FR-29, FR-30, FR-34)
   *Done when:* `RoEffectToolTableTests` e `RoSkyTableTests` passam.
 
-- [ ] **T15.5** [core] Tipos de dados em `Uninarok.Map`: `MapEmitter` (`MapEmitter.cs`), `MapSkyData` com o struct de dados `MapCloudLayer` (`MapSkyData.cs`), `MapData.emitters` e `MapData.sky`, e `MapSettings.backgroundColor` (já previsto como preto). Ver a lacuna sobre o nome `MapCloudLayer`. (FR-29, FR-30)
+- [x] **T15.5** [core] Tipos de dados em `Uninarok.Map`: `MapEmitter` (`MapEmitter.cs`), `MapSkyData` com o struct de dados `MapCloudLayer` (`MapSkyData.cs`), `MapData.emitters` e `MapData.sky`, e `MapSettings.backgroundColor` (já previsto como preto). Ver a lacuna sobre o nome `MapCloudLayer`. (FR-29, FR-30)
   *Done when:* o projeto compila e `MapDataAssemblyTests` passam.
 
 - [ ] **T15.6** [core] `RoMapDataConverter` lê `effecttool/<mapa>.lub` e `mapskydata.lub` pelo `RoLubReader` (CP949) e pelo `RoLuaReader`, converte `RoEmitterInfo` em `MapEmitter` (espaço Unity por `RoSpace`; modos de mistura D3D como códigos) e `RoSkyEntry` em `MapData.sky`, grava a `BG_Color` em `MapSettings.backgroundColor`, registra os hashes dos dois `.lub` como dependências e sobe `RulesVersion`. Ausência não é erro; ilegível dá `CorruptFile` e o mapa converte sem o dado. Tira os `Ignore` de `RoEffectToolTableDataTests` e `RoSkyTableDataTests`. (FR-29, FR-30, FR-34)

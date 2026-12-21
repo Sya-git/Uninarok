@@ -32,6 +32,39 @@ namespace Uninarok.Map.Tests
         }
 
         [Test]
+        public void TheLifeData_IsEmptyByDefault_AndSurvivesSerialization()
+        {
+            // TASKS-0006 T15.5 (FR-29, FR-30): emissores vazios e céu nulo por padrão; os dados novos passam pelo JsonUtility.
+            var data = ScriptableObject.CreateInstance<MapData>();
+            try
+            {
+                Assert.AreEqual(0, data.Emitters.Length);
+                Assert.IsNull(data.Sky);
+                Assert.AreEqual(Color.black, data.Settings.BackgroundColor);
+
+                data.AssignLife(new[] { new MapEmitter { texture = "smoke1.bmp", maxCount = 30, rate = new Vector2(3f, 5f), eternity = true, scale = new Vector2(1f, 2f) } },
+                    new MapSkyData { starEffect = true, clouds = new[] { new MapCloudLayer { num = 4, cullDist = 120f, color = Color.white } } });
+
+                var copy = ScriptableObject.CreateInstance<MapData>();
+                try
+                {
+                    JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(data), copy);
+                    Assert.AreEqual(1, copy.Emitters.Length);
+                    Assert.AreEqual("smoke1.bmp", copy.Emitters[0].texture);
+                    Assert.AreEqual(new Vector2(3f, 5f), copy.Emitters[0].rate);
+                    Assert.IsTrue(copy.Emitters[0].eternity);
+                    Assert.AreEqual(new Vector2(1f, 2f), copy.Emitters[0].scale);
+                    Assert.IsNotNull(copy.Sky);
+                    Assert.IsTrue(copy.Sky.starEffect);
+                    Assert.AreEqual(4, copy.Sky.clouds[0].num);
+                    Assert.AreEqual(120f, copy.Sky.clouds[0].cullDist);
+                }
+                finally { UnityEngine.Object.DestroyImmediate(copy); }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(data); }
+        }
+
+        [Test]
         public void TheRuntimeAssembly_ReferencesNoEditorAndNoImporterAssembly()
         {
             var references = typeof(MapData).Assembly.GetReferencedAssemblies().Select(r => r.Name).ToArray();

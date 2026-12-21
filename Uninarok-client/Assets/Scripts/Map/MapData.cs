@@ -28,6 +28,10 @@ namespace Uninarok.Map
         [SerializeField] bool hasSettings;
         [SerializeField] MapSettings settings = new MapSettings();
 
+        // emissores do effecttool e céu do mapskydata (PLAN-0006 4.12, 4.15; FR-29, FR-30)
+        [SerializeField] MapEmitter[] emitters = new MapEmitter[0];
+        [SerializeField] MapSkyData sky;
+
         public string MapName => mapName;
         /// <summary>Cells along Unity x (the GAT width).</summary>
         public int CellsX => cellsX;
@@ -43,6 +47,10 @@ namespace Uninarok.Map
         public bool DiagonalFlip => diagonalFlip;
         public bool HasSettings => hasSettings;
         public MapSettings Settings => settings;
+        /// <summary>Emissores do <c>effecttool</c> do mapa (FR-29); vazio quando não há.</summary>
+        public MapEmitter[] Emitters => emitters;
+        /// <summary>O céu do <c>mapskydata</c> (FR-30); nulo quando o mapa não tem entrada.</summary>
+        public MapSkyData Sky => sky;
 
         /// <summary>Bytes of cell data held by the asset (FR-5).</summary>
         internal long CellDataBytes => (long)heights.Length * sizeof(float) + types.Length + flags.Length + rawTypes.Length;
@@ -83,6 +91,13 @@ namespace Uninarok.Map
         {
             hasSettings = mapSettings != null;
             settings = mapSettings ?? new MapSettings();
+        }
+
+        /// <summary>Define os emissores e o céu (o importador e os testes); nulo em <paramref name="emitterList"/> vira vazio, nulo em <paramref name="skyData"/> é sem céu.</summary>
+        internal void AssignLife(MapEmitter[] emitterList, MapSkyData skyData)
+        {
+            emitters = emitterList ?? new MapEmitter[0];
+            sky = skyData;
         }
 
         // ---- queries (FR-2): no allocation, no exception ----
