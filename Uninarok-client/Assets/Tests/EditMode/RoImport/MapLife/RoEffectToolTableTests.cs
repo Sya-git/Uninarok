@@ -5,12 +5,11 @@ using Uninarok.RoImport.Core.MapLife;
 
 namespace Uninarok.RoImport.Tests.MapLife
 {
-    // TASKS-0006 T15.2 (FR-29, FR-34): o texto Lua de amostra do `effecttool` vira os dados esperados. Ignorados até a T15.4.
+    // TASKS-0006 T15.2 (FR-29, FR-34): o texto Lua de amostra do `effecttool` vira os dados esperados.
     public class RoEffectToolTableTests
     {
-        const string Pending = "pending T15.4";
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_ReadsEveryFieldOfAnEmitter()
         {
             Assert.IsTrue(RoEffectToolTable.TryParse(RoLuaSamples.Read(RoLuaSamples.EffectTool), "prontera", out var emitters, out string reason), reason);
@@ -31,7 +30,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.IsTrue(e.Eternity, "campo extra lido");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_MissingField_UsesTheDefaultAndWarns()
         {
             var warnings = new List<string>();
@@ -43,7 +42,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.That(warnings, Has.Some.Contains("zenable"));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_MapWithoutTheTable_IsNotParsedAndGivesAReason()
         {
             Assert.IsFalse(RoEffectToolTable.TryParse(RoLuaSamples.Read(RoLuaSamples.EffectTool), "izlude", out var emitters, out string reason));
@@ -51,7 +50,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.That(reason, Is.Not.Empty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_MapNameWithAt_DropsTheAtInTheTableName()
         {
             const string lua = "_14cdn_emitterInfo = { [0] = { pos = { 1, 2, 3 }, texture = \"a.bmp\" } }";

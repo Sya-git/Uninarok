@@ -290,7 +290,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T15.3a** [core] `RoLuaReader` aceita strings longas `[[...]]` (resultado T15.1 do plano: `1@def03.lub` é o único dos 184 `effecttool` recusado, com 28 textos `texture = [[smoke2.bmp]]`): `RoLuaLexer` e `RoLuaReader` reconhecem `[[...]]` (e `[=[...]=]`) como string, sem mudar o que já lê. Testes novos em `RoLuaReaderTests`. (FR-29)
   *Done when:* `RoLuaReaderTests` passam e `1@def03.lub` lê sem recusa.
 
-- [ ] **T15.4** [core] Intérpretes do Lua em `Core/MapLife/`: `RoEmitterInfo` e `RoEffectToolTable.TryParse`, `RoSkyEntry` e `RoSkyTable.TryParse`, sobre o `RoLuaChunk` que o `RoLuaReader` já entrega (sem parser novo). Tira o `Ignore` de `RoEffectToolTableTests` e `RoSkyTableTests`. (FR-29, FR-30, FR-34)
+- [x] **T15.4** [core] Intérpretes do Lua em `Core/MapLife/`: `RoEmitterInfo` e `RoEffectToolTable.TryParse`, `RoSkyEntry` e `RoSkyTable.TryParse`, sobre o `RoLuaChunk` que o `RoLuaReader` já entrega (sem parser novo). Tira o `Ignore` de `RoEffectToolTableTests` e `RoSkyTableTests`. (FR-29, FR-30, FR-34)
   *Done when:* `RoEffectToolTableTests` e `RoSkyTableTests` passam.
 
 - [ ] **T15.5** [core] Tipos de dados em `Uninarok.Map`: `MapEmitter` (`MapEmitter.cs`), `MapSkyData` com o struct de dados `MapCloudLayer` (`MapSkyData.cs`), `MapData.emitters` e `MapData.sky`, e `MapSettings.backgroundColor` (já previsto como preto). Ver a lacuna sobre o nome `MapCloudLayer`. (FR-29, FR-30)

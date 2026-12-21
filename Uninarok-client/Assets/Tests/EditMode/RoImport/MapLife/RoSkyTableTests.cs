@@ -5,12 +5,11 @@ using Uninarok.RoImport.Core.MapLife;
 
 namespace Uninarok.RoImport.Tests.MapLife
 {
-    // TASKS-0006 T15.2 (FR-30, FR-34): o texto Lua de amostra do `mapskydata` vira os dados esperados, com `BG_Color`. Ignorados até a T15.4.
+    // TASKS-0006 T15.2 (FR-30, FR-34): o texto Lua de amostra do `mapskydata` vira os dados esperados, com `BG_Color`.
     public class RoSkyTableTests
     {
-        const string Pending = "pending T15.4";
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_ReadsFlagsBackgroundColorAndCloudLayers()
         {
             Assert.IsTrue(RoSkyTable.TryParse(RoLuaSamples.Read(RoLuaSamples.SkyData), "mapa_a", out var entry, out string reason), reason);
@@ -25,7 +24,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(new Vector3(1f, 2f, 3f), entry.Clouds[1].Color);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_BgColor_IsReadAs0To255()
         {
             Assert.IsTrue(RoSkyTable.TryParse(RoLuaSamples.Read(RoLuaSamples.SkyData), "mapa_a", out var a, out _));
@@ -33,7 +32,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.AreEqual(new Vector3(10f, 20f, 30f), a.BackgroundColor);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_EntryWithOnlyBgColor_HasNoStarsFogOrClouds_AndIgnoresOldCloudEffect()
         {
             Assert.IsTrue(RoSkyTable.TryParse(RoLuaSamples.Read(RoLuaSamples.SkyData), "mapa_b", out var b, out _));
@@ -44,7 +43,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.IsEmpty(b.Clouds);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_MapWithoutAnEntry_IsOkWithANullEntryAndNoWarning()
         {
             var warnings = new List<string>();
@@ -53,7 +52,7 @@ namespace Uninarok.RoImport.Tests.MapLife
             Assert.IsEmpty(warnings);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryParse_CloudLayerMissingAField_UsesTheDefaultAndWarns()
         {
             const string lua = "MapSkyData = { [\"x.rsw\"] = { Cloud_Effect = { [1] = { Num = 2 } } } }";
