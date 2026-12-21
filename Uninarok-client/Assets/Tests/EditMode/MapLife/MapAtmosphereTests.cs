@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -84,7 +85,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // FR-24: 233 e 516 são camadas de nuvens (MapCloudField) e ficam ativas como os demais climas.
-        [Test, Ignore("pending T17.9")]
+        [Test]
         public void CloudEffects_233And516_CreateCloudLayer()
         {
             var a = new MapAtmosphere();
@@ -99,8 +100,67 @@ namespace Uninarok.MapLife.Tests
                     Assert.AreEqual(id, field.EffectId);
                     Assert.Greater(field.CloudCount, 0);
                 }
+                Assert.AreEqual(160, MapCloudField.Create(root.transform, 233).CloudCount, "rustnarok: tipo 2 com 160 nuvens");
+                Assert.AreEqual(320, MapCloudField.Create(root.transform, 516).CloudCount, "rustnarok: tipo 4 com 320 nuvens");
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        // FR-24: o campo também aceita os parâmetros de um MapCloudLayer do mapskydata (T18.3).
+        [Test]
+        public void CloudField_ConfiguresFromMapCloudLayer()
+        {
+            var root = new GameObject("clouds-layer-test");
+            try
+            {
+                var layer = new Uninarok.Map.MapCloudLayer
+                {
+                    num = 40, size = 50f, sizeExtra = 25f, height = 100f, heightExtra = 50f, cullDist = 500f,
+                    alphaIncSpeed = 5f, alphaDecSpeed = 5f, alphaIncTime = 50f, alphaDecTime = 200f, alphaDecTimeExtra = 50f,
+                    color = Color.white,
+                };
+                var field = MapCloudField.Create(root.transform, layer);
+                Assert.AreEqual(40, field.CloudCount);
+                Assert.IsNotNull(field.System);
+                Assert.AreEqual(40, field.System.main.maxParticles);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        // FR-24: cada pedido de fogo toca de novo, pelo delegate de MapLife (SkillMoments fica do lado do mundo).
+        [Test]
+        public void Fireworks_PlayOncePerRequest()
+        {
+            var played = new List<(int id, uint unit)>();
+            var warnings = new List<string>();
+            var fw = new MapFireworks(id => true, (id, unit) => played.Add((id, unit)), warnings.Add);
+            var a = new MapAtmosphere();
+            foreach (var id in new[] { 297, 299, 301, 297 })
+            {
+                Assert.AreEqual(WeatherRequestResult.OneShot, a.Request(id));
+                Assert.IsTrue(fw.Play(id, 2000001u));
+            }
+            Assert.AreEqual(4, played.Count);
+            Assert.AreEqual((297, 2000001u), played[0]);
+            Assert.AreEqual((297, 2000001u), played[3]);
+            Assert.AreEqual(0, warnings.Count);
+        }
+
+        [Test]
+        public void Fireworks_IdMissingFromTable_WarnsOnce()
+        {
+            int plays = 0;
+            var warnings = new List<string>();
+            var fw = new MapFireworks(id => id != 299, (id, unit) => plays++, warnings.Add);
+            Assert.IsFalse(fw.Play(299, 1u));
+            Assert.IsFalse(fw.Play(299, 1u));
+            Assert.IsTrue(fw.Play(297, 1u));
+            Assert.AreEqual(1, plays);
+            Assert.AreEqual(1, warnings.Count, "aviso único por id");
+            StringAssert.Contains("299", warnings[0]);
+            fw.Reset();
+            fw.Play(299, 1u);
+            Assert.AreEqual(2, warnings.Count, "depois do Reset (troca de mapa) avisa de novo");
         }
     }
 }
