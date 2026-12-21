@@ -25,7 +25,7 @@ namespace Uninarok.World.PlayTests
         const string EffectSettingsPath = "Assets/Settings/Effects/EffectSettings.asset";
         const int WarmUpFrames = 30;
         const int AllocFrames = 60;
-        const float Window = 16f;   // s do relógio do jogo: o ciclo da fumaça é 7200 ms e o primeiro lançamento atrasa até 7200 ms (InitialOffset)
+        const float Window = 16f;   // s do relógio do jogo: o ciclo da fumaça é 7200 ms; dois ciclos
 
         WorldBootstrapPlayTests.Rig _rig;
         int _noCarrierWarnings;
@@ -90,6 +90,19 @@ namespace Uninarok.World.PlayTests
             Assert.Greater(MapEmitters.Count, 0, "emissores do effecttool em prontera");
             Assert.Greater(MapEmitters.EffectCount, 0, "efeitos do RSW (a fumaça) em prontera");
             for (int f = 0; f < WarmUpFrames; f++) yield return Frame();
+            // (depois do aquecimento: o primeiro Tick do binder põe o foco na origem e sobrescreveria este)
+            // D43: o raio é de 26 células do foco; o foco do teste vai para a fumaça (44) mais perto do centro, onde o cliente tocaria
+            var smoke = Vector3.zero;
+            float nearest = float.MaxValue;
+            foreach (var marker in UnityEngine.Object.FindObjectsByType<Uninarok.Map.MapEffectMarker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (marker.preset != 44) continue;
+                float d = new Vector2(marker.transform.position.x, marker.transform.position.z).sqrMagnitude;
+                if (d < nearest) { nearest = d; smoke = marker.transform.position; }
+            }
+            Assert.Less(nearest, float.MaxValue, "há marcador da fumaça (44) em prontera");
+            MapEmitters.UpdateFocus(smoke, world.Map.CellSize);
+            for (int f = 0; f < 5; f++) yield return Frame();
 
             // Repetição: pelo relógio do jogo, conta quantas vezes um ponto que já tocou volta a tocar (a instância acabou e outra nasceu,
             // ou a idade voltou ao começo). Só a lista de dev do EffectSystem mostra isso, então o trecho é dev-only como ela.

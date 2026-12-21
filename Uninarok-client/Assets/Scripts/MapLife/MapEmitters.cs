@@ -22,10 +22,10 @@ namespace Uninarok.MapLife
         public const int ActiveCells = 25;
 
         /// <summary>
-        /// Raio (em células, no plano do mapa) do foco da câmera dentro do qual os marcadores de efeito do RSW relançam (D43; o roBrowser usa
-        /// 130). Fora dele o marcador não lança nem gasta carrier do <c>SkillEffectPlayer</c>. Ajustável aqui.
+        /// Raio (em células, no plano do mapa) do foco da câmera dentro do qual os marcadores de efeito do RSW relançam (D43; o cliente original usa 130 unidades
+        /// de mundo = 26 células, medido em rustnarok <c>map_effects.rs</c>). Fora dele o marcador não lança nem gasta carrier do <c>SkillEffectPlayer</c>. Ajustável aqui.
         /// </summary>
-        public const int EffectCells = 130;
+        public const int EffectCells = 26;
 
         /// <summary>Espera (ms) até conferir de novo um marcador fora do raio, para não conferi-lo a cada quadro (D43).</summary>
         const uint OutOfRangeRecheckMs = 250u;
@@ -59,8 +59,6 @@ namespace Uninarok.MapLife
         static IMapEffectPlayer effectPlayer;
         static Vector3 effectFocus;
         static float effectCellSize;
-        /// <summary>Liga o atraso inicial por posição (<see cref="InitialOffset"/>); os testes o desligam para ter horários exatos.</summary>
-        public static bool StaggerStart = true;
         static bool hasEffectFocus;
 
         static readonly List<Entry> Entries = new List<Entry>();
@@ -271,26 +269,13 @@ namespace Uninarok.MapLife
                 var position = m.transform.position;
                 launches[launchCount++] = new Launch
                 {
-                    preset = m.preset, position = position, due = now + (StaggerStart ? InitialOffset(position, wait > 0u ? wait : (uint)interval) : 0u),
+                    preset = m.preset, position = position, due = now,
                     wait = wait,
                 };
             }
             effectPlayer = effects;
             effectGroup = group;
             return launchCount;
-        }
-
-        /// <summary>
-        /// Atraso do primeiro lançamento de um marcador, de 0 a <paramref name="period"/> ms, derivado da posição (determinístico, sem sorteio
-        /// em tempo de execução): marcadores vizinhos não soltam o efeito juntos. Posição na origem dá 0.
-        /// </summary>
-        public static uint InitialOffset(Vector3 position, uint period)
-        {
-            if (period == 0u) return 0u;
-            int x = Mathf.RoundToInt(position.x * 100f), y = Mathf.RoundToInt(position.y * 100f), z = Mathf.RoundToInt(position.z * 100f);
-            uint h = unchecked((uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(z * 83492791));
-            h ^= h >> 15; h = unchecked(h * 2246822519u); h ^= h >> 13;
-            return h % period;
         }
 
         /// <summary>

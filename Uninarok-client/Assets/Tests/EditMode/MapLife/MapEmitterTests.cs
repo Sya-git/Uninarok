@@ -42,14 +42,12 @@ namespace Uninarok.MapLife.Tests
         public void SetUp()
         {
             _root = new GameObject("emitters-test");
-            MapEmitters.StaggerStart = false;   // horários exatos; o teste do atraso inicial a liga
         }
 
         [TearDown]
         public void TearDown()
         {
             MapEmitters.ClearEffects();
-            MapEmitters.StaggerStart = true;
             Object.DestroyImmediate(_root);
         }
 
@@ -200,24 +198,6 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(2, player.Plays.Count, "lançamentos em 0 e 7200 ms");
         }
 
-        // Marcadores em posições diferentes não lançam juntos: o primeiro lançamento tem atraso derivado da posição (0 a 7200 ms)
-        [Test]
-        public void Effects_MarkersAtDifferentPositions_StartAtDifferentTimes()
-        {
-            var player = new FakePlayer();
-            player.Known.Add(44);
-            player.Durations[44] = 7200;
-            var markers = new[] { Marker(44, 40f, new Vector3(3f, 0f, 5f)), Marker(44, 40f, new Vector3(9f, 0f, 1f)), Marker(44, 40f, new Vector3(20f, 2f, 7f)) };
-            MapEmitters.StaggerStart = true;
-            MapEmitters.BuildEffects("prontera", markers, player, 0u);
-            var first = new System.Collections.Generic.HashSet<uint>();
-            for (var i = 0; i < markers.Length; i++) first.Add(MapEmitters.InitialOffset(markers[i].transform.position, 7200u));
-            Assert.Greater(first.Count, 1, "os atrasos iniciais diferem");
-            foreach (var o in first) Assert.Less(o, 7200u);
-            Assert.AreEqual(0u, MapEmitters.InitialOffset(Vector3.zero, 7200u));
-            Assert.AreEqual(MapEmitters.InitialOffset(markers[0].transform.position, 7200u), MapEmitters.InitialOffset(markers[0].transform.position, 7200u));
-        }
-
         [Test]
         public void Effects_WithoutDuration_AreLaunchedOnlyOnce()
         {
@@ -239,7 +219,7 @@ namespace Uninarok.MapLife.Tests
             player.Durations[94] = 100;
             var near = new Vector3(0f, 5f, 0f);
             var far = new Vector3(reach + 10f, 5f, 0f);
-            Assert.AreEqual(130, MapEmitters.EffectCells);
+            Assert.AreEqual(26, MapEmitters.EffectCells);
             MapEmitters.BuildEffects("prontera", new[] { Marker(94, 60f, near), Marker(94, 60f, far) }, player, 0u);
             MapEmitters.UpdateFocus(Vector3.zero, cell);
             for (uint t = 0u; t <= 5000u; t += 50u) MapEmitters.TickEffects(t);
