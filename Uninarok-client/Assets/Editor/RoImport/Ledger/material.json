@@ -1,6 +1,15 @@
 {
     "entries": [
         {
+            "Source": "texture/backside.bmp__opaque",
+            "SourceHash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/backside__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/backside.bmp__opaque_ground",
             "SourceHash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4",
             "Rules": 2,
@@ -51,6 +60,186 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/event/3rd_pilar01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_1.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_1__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_2.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_2__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_3.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_3__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_1.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_1__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_2.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_2__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_3.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_3__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot05.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot05__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall04__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall05.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall05__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall04__opaque_ground.mat"
             ],
             "Dependencies": []
         },

@@ -110,9 +110,8 @@ namespace Uninarok.RoImport.Tests.Rsw
             Assert.IsFalse(AssetDatabase.LoadAssetAtPath<GameObject>(RoOutputPaths.WaterPrefab(_bed.Roots, "sample")));
         }
 
-        // TASKS-0006 T12.2 (FR-33, PLAN-0006 4.11, D27): a água por plano. Ignorados até a T12.8. O terreno de teste fica em 0
+        // TASKS-0006 T12.2, T12.8 (FR-33, PLAN-0006 4.11, D27): a água por plano. O terreno de teste fica em 0
         // (y = 0); os níveis negativos do Ragnarok ficam acima dele, então todo cubo está sob a água.
-        const string PendingWater = "pending T12.8";
 
         static RoRsw Rsw26()
         {
@@ -125,7 +124,7 @@ namespace Uninarok.RoImport.Tests.Rsw
 
         static string[] ChildNames(Transform t) => Enumerable.Range(0, t.childCount).Select(i => t.GetChild(i).name).ToArray();
 
-        [Test, Ignore(PendingWater)]
+        [Test]
         public void AGridMap_HasWater_WithOneChildPerMaterialGroup_FR33()
         {
             _bed.WriteSources(Rsw26(), RswTestFiles.GndWithWater(RoMapTestBed.Width, RoMapTestBed.Height, 2, 1, new[]
@@ -146,7 +145,23 @@ namespace Uninarok.RoImport.Tests.Rsw
             foreach (Transform child in water) Assert.IsNotNull(child.GetComponent<MeshRenderer>(), child.name);
         }
 
-        [Test, Ignore(PendingWater)]
+        [Test]
+        public void AGroupWhoseTypeHasNoFrames_IsOmittedAlone_WithWaterTextureMissing_FR33()
+        {
+            _bed.WriteSources(Rsw26(), RswTestFiles.GndWithWater(RoMapTestBed.Width, RoMapTestBed.Height, 2, 1, new[]
+            {
+                new RoGndWaterZone(-20f, 0, 1f, 2f, 50f, 3),
+                new RoGndWaterZone(-30f, 1, 1f, 2f, 50f, 3),
+            }));
+            _bed.WriteWaterFrames(0);   // o tipo 1 fica sem quadros
+
+            var root = ConvertAndOpen();
+
+            CollectionAssert.AreEqual(new[] { "Water_0" }, ChildNames(root.transform.Find(RoMapNames.Water)));
+            Assert.IsTrue(_bed.LastReport.Issues.Any(i => i.Code == RoIssueCode.WaterTextureMissing));
+        }
+
+        [Test]
         public void ASinglePlaneGndMap_HasWater_WithOneChild_FR33()
         {
             _bed.WriteSources(Rsw26(), RswTestFiles.GndWithWater(RoMapTestBed.Width, RoMapTestBed.Height, 1, 1,
@@ -158,7 +173,7 @@ namespace Uninarok.RoImport.Tests.Rsw
             CollectionAssert.AreEqual(new[] { "Water_0" }, ChildNames(root.transform.Find(RoMapNames.Water)));
         }
 
-        [Test, Ignore(PendingWater)]
+        [Test]
         public void ARsw26MapWithoutZones_HasNoWater_AndWarnsOnce_FR33()
         {
             _bed.WriteSources(Rsw26());   // o GND de teste é 1.7, sem bloco de água

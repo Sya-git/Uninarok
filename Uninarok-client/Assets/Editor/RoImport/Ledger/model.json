@@ -1295,6 +1295,21 @@
             ]
         },
         {
+            "Source": "model/블랙박스.rsm",
+            "SourceHash": "660b8f7d28641489bbffe78e340bb689b9449e5f5f3ae834e5fe2d509f9ee0ba",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/블랙박스.prefab",
+                "Assets/Art/Imported/model/블랙박스/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/backside.bmp",
+                    "Hash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4"
+                }
+            ]
+        },
+        {
             "Source": "model/사막도시/게시판.rsm",
             "SourceHash": "d26d986a011ba4b46f289dd1d9d138837fab53a962443e49dcae122261161ea9",
             "Rules": 1,

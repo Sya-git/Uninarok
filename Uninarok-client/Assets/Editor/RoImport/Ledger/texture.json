@@ -1,6 +1,15 @@
 {
     "entries": [
         {
+            "Source": "texture/backside.bmp",
+            "SourceHash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/backside.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/black.bmp",
             "SourceHash": "b490ee72f23ba9f601d0c3c788e99c21a672433a10b764e482587168e6f55cc7",
             "Rules": 2,
