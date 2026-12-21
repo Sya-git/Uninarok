@@ -43,6 +43,8 @@ namespace Uninarok.MapLife.Tests
         [TearDown]
         public void TearDown()
         {
+            MapEmitters.Configure(null, null);
+            MapEmitters.Clear();
             if (root != null) UnityEngine.Object.DestroyImmediate(root);
             MapCloudField.ConfigureRuntime(null, null);
             MapCloudField.ClearStatics();
@@ -95,6 +97,32 @@ namespace Uninarok.MapLife.Tests
             var renderer = field.System.GetComponent<ParticleSystemRenderer>();
             Assert.IsNotNull(renderer.sharedMaterial.mainTexture);
             Assert.AreNotEqual("MapCloudDisc", renderer.sharedMaterial.mainTexture.name);
+        }
+
+        // Emissores do effecttool: pedem "effect\smoke1.bmp" (sem o prefixo texture\); o catálogo acha a textura convertida.
+        [TestCase("effect\\smoke1.bmp")]
+        [TestCase("data\\texture\\effect\\smoke1.bmp")]
+        [TestCase("texture/effect/smoke1.bmp")]
+        public void Catalog_ResolvesSmoke1(string path)
+        {
+            Assert.IsTrue(catalog.TryResolve(path, out _), path);
+            Assert.AreSame(Converted("smoke1.bmp"), MapEmitters.CatalogTextures(catalog)(path), path);
+        }
+
+        // MapEmitters: a fumaça do emissor usa a smoke1 convertida e não o disco macio.
+        [Test]
+        public void MapEmitters_Smoke_UsesCatalogTexture_NotSoftDisc()
+        {
+            MapEmitters.Configure(null, MapEmitters.CatalogTextures(catalog));
+            var emitter = new MapEmitter
+            {
+                position = Vector3.zero, radius = Vector3.one, rate = new Vector2(3f, 5f), life = new Vector2(2f, 3f), size = new Vector2(0.2f, 0.4f),
+                speed = 1f, color = Color.white, texture = @"effect\smoke1.bmp", srcMode = 5, destMode = 2, maxCount = 30, zEnable = true,
+            };
+            var ps = MapEmitters.Create(emitter, root.transform);
+            var texture = ps.GetComponent<ParticleSystemRenderer>().sharedMaterial.mainTexture;
+            Assert.AreSame(Converted("smoke1.bmp"), texture);
+            Assert.AreNotEqual("MapEmitterDisc", texture.name);
         }
     }
 }
