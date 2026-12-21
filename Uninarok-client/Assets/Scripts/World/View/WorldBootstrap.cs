@@ -261,6 +261,7 @@ namespace Uninarok.World.View
             var db = _skillDb;
             _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now, db != null ? id => db.TryGetEffect(id, out _) : null);
             _presenter.Life.UseWeather(MapWeather, NightProfile, transform, () => UnitSystem.Camera);
+            if (_map != null) _presenter.Life.OnMapLoaded(_map); // o mapa chegou antes das skills: o céu nasce agora
             var shader = Combat != null ? Combat.OverlayShader : null;
             _skillMarkers?.Dispose();
             _skillMarkers = null;
@@ -337,6 +338,7 @@ namespace Uninarok.World.View
             _map = map;
             if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
             if (_map != null) MapEmitters.Build(_map, transform); // emissores do effecttool (FR-29); o clima só nasce com pedido
+            if (_map != null) _presenter?.Life?.OnMapLoaded(_map); // céu do mapskydata (FR-30); sem entrada, nada
             Session?.BeginMap(_map);
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();

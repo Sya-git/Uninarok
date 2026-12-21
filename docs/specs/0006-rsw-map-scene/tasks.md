@@ -365,7 +365,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T18.3** [core] `MapSky` (`Uninarok.MapLife`): uma camada de nuvens por `MapCloudLayer` de dados (quantidade, tamanho e crescimento, alfa pelos tempos de subida e descida, altura, distância de corte), estrelas numa esfera distante que segue a câmera só quando `Stars`; `BG_Fog` não é desenhada; textura ausente dá um aviso por arquivo e um disco macio. Tira o `Ignore` de `MapSkyTests`. (FR-30)
   *Done when:* `MapSkyTests` passam por completo.
 
-- [ ] **T18.4** [core] Ligação do céu: `MapLifeBinder` cria `MapSky` ao carregar um mapa com entrada em `MapData.sky` e o destrói em `LeaveMap`; `MapBackdrop` usa a `backgroundColor` vinda da `BG_Color` (gravada na T15.6). (FR-30, FR-34)
+- [x] **T18.4** [core] Ligação do céu: `MapLifeBinder` cria `MapSky` ao carregar um mapa com entrada em `MapData.sky` e o destrói em `LeaveMap`; `MapBackdrop` usa a `backgroundColor` vinda da `BG_Color` (gravada na T15.6). (FR-30, FR-34)
   *Done when:* `MapSkyTests` passam e `MapLifeBinderTests` confere que um mapa sem entrada não cria `MapSky`.
 
 ## Verificação de cobertura (FR → tarefas)

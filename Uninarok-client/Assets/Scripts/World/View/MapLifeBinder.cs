@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Uninarok.Map;
 using Uninarok.MapLife;
 
 namespace Uninarok.World.View
@@ -29,6 +30,7 @@ namespace Uninarok.World.View
         bool _noSettingsWarned;
         bool _noNightProfileWarned;
         MapNight _night;
+        MapSky _sky;
         bool _hasEmitterFocus;
         Vector3 _lastEmitterFocus;
 
@@ -55,6 +57,9 @@ namespace Uninarok.World.View
         /// <summary>A noite; nula até chegar o primeiro <c>NightChanged(true)</c>.</summary>
         public MapNight Night => _night;
 
+        /// <summary>O céu do mapa (FR-30); nulo quando o mapa não tem entrada em <c>MapData.Sky</c>.</summary>
+        public MapSky Sky => _sky;
+
         /// <summary>Quantos campos de nuvens (233, 516) existem.</summary>
         public int CloudFieldCount => _clouds.Count;
 
@@ -69,6 +74,16 @@ namespace Uninarok.World.View
             _nightProfile = nightProfile;
             _parent = parent;
             _worldCamera = worldCamera;
+        }
+
+        /// <summary>
+        /// O mapa carregou (FR-30): cria o <see cref="MapSky"/> sob o pai do <see cref="UseWeather"/> quando <c>map.Sky</c> existe;
+        /// sem entrada não cria nada. Repetir para o mesmo mapa não duplica; <see cref="Leave"/> o destrói.
+        /// </summary>
+        public void OnMapLoaded(MapData map)
+        {
+            if (map == null || _sky != null) return;
+            _sky = MapSky.Create(_parent, map.Sky);
         }
 
         /// <summary>A entidade <paramref name="e"/> passou a ser mostrada.</summary>
@@ -147,6 +162,7 @@ namespace Uninarok.World.View
         public void Tick(float deltaSeconds, Camera camera, Vector3 focus, float cellSize)
         {
             _night?.Tick(deltaSeconds);
+            _sky?.UpdateFocus(camera);
             if (_weatherStarted && camera != null) MapWeatherVolume.UpdateFocus(camera);
             if (MapEmitters.Count == 0 || cellSize <= 0f) return;
             if (_hasEmitterFocus && (focus - _lastEmitterFocus).sqrMagnitude < cellSize * cellSize) return;
@@ -171,6 +187,8 @@ namespace Uninarok.World.View
             _clouds.Clear();
             MapCloudField.ClearStatics();
             MapEmitters.Clear();
+            _sky?.Destroy();
+            _sky = null;
             _hasEmitterFocus = false;
             _noSettingsWarned = false;
             _noNightProfileWarned = false;

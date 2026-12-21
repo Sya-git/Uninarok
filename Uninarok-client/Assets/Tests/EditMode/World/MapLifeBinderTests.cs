@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
+using Uninarok.Map;
 using Uninarok.MapLife;
 using Uninarok.World.View;
 
@@ -189,6 +190,70 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual(0, MapWeatherVolume.Count);
             Assert.AreEqual(2, _binder.Atmosphere.ActiveCount);
+        }
+
+        static MapData MapWith(MapSkyData sky, Color? background = null)
+        {
+            var map = ScriptableObject.CreateInstance<MapData>();
+            var settings = new MapSettings();
+            if (background.HasValue) settings.AssignBackground(background.Value);
+            map.AssignSettings(settings);
+            map.AssignLife(null, sky);
+            return map;
+        }
+
+        // FR-30: mapa sem entrada em MapData.sky não cria MapSky.
+        [Test]
+        public void MapWithoutSky_CreatesNoSky()
+        {
+            var map = MapWith(null);
+            try
+            {
+                _binder.OnMapLoaded(map);
+
+                Assert.IsNull(_binder.Sky);
+                Assert.AreEqual(0, _parent.transform.childCount);
+            }
+            finally { Object.DestroyImmediate(map); }
+        }
+
+        // FR-30: mapa com entrada cria o céu sob o pai; Leave o destrói; carregar duas vezes não duplica.
+        [Test]
+        public void MapWithSky_CreatesSky_AndLeaveDestroysIt()
+        {
+            var map = MapWith(new MapSkyData { starEffect = true });
+            try
+            {
+                _binder.OnMapLoaded(map);
+                _binder.OnMapLoaded(map);
+
+                Assert.IsNotNull(_binder.Sky);
+                Assert.IsTrue(_binder.Sky.HasStars);
+                Assert.AreEqual(1, _parent.transform.childCount);
+
+                _binder.Leave();
+
+                Assert.IsNull(_binder.Sky);
+                Assert.AreEqual(0, _parent.transform.childCount);
+            }
+            finally { Object.DestroyImmediate(map); }
+        }
+
+        // FR-34: o fundo da câmera vem da BG_Color gravada no MapData.
+        [Test]
+        public void Backdrop_UsesTheBgColorOfTheMap()
+        {
+            var colour = new Color(0.1f, 0.2f, 0.4f, 1f);
+            var map = MapWith(null, colour);
+            var camera = _cameraObject.GetComponent<Camera>();
+            try
+            {
+                MapBackdrop.Apply(camera, map.Settings);
+
+                Assert.AreEqual(CameraClearFlags.SolidColor, camera.clearFlags);
+                Assert.AreEqual(colour, camera.backgroundColor);
+            }
+            finally { MapBackdrop.Reset(camera); Object.DestroyImmediate(map); }
         }
     }
 }
