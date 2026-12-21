@@ -104,7 +104,7 @@ namespace Uninarok.MapLife.Tests
             }
         }
 
-        [Test, Ignore("pending T17.7")]
+        [Test]
         public void Fog_TurnsOnAndRestores()
         {
             var prevEnabled = RenderSettings.fog;

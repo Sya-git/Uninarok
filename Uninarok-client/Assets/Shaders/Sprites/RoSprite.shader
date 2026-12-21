@@ -48,7 +48,10 @@ Shader "Uninarok/RoSprite"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _LIGHT_FALLOFF_QUADRATIC
+            // Neblina (SPEC-0006 FR-22): as variantes do URP 17 (FOG_LINEAR/EXP/EXP2), como no RoLit.
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
 
             struct Attributes
             {
@@ -172,6 +175,8 @@ Shader "Uninarok/RoSprite"
                 half k = saturate(peak) * _RoLampTintStrength;
                 half3 tone = lerp(half3(1.0, 1.0, 1.0), lamps / max(peak, 1e-4), k);
                 c.rgb *= tone;
+                // Neblina do RenderSettings (FR-22), o MixFog do URP 17: sem neblina o resultado é o mesmo.
+                c.rgb = BlendDistanceFog(c.rgb, input.positionCS);
                 return c;
             }
             ENDHLSL

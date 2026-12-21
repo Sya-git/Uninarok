@@ -13,7 +13,7 @@ namespace Uninarok.MapLife
     /// Sem alocação por quadro: nada aqui roda em <c>Update</c>; quem liga (T17.10) chama <see cref="UpdateFocus"/>.
     /// <para>Material: o do <see cref="EffectMaterials"/> (shader <c>Uninarok/RoEffect</c>), sem teste de profundidade (como o roBrowser).
     /// Textura: pelo catálogo de efeitos (<see cref="Configure"/>); sem ela, disco macio (risco, na chuva) gerado, com um aviso por arquivo.</para>
-    /// <para>A neblina (T17.7) fica na mesma classe e ainda não existe.</para>
+    /// <para>A neblina (FR-22, <see cref="ApplyFog"/> e <see cref="RestoreFog"/>) fica na mesma classe e usa o <c>RenderSettings</c>; não afeta a interface (UI Toolkit).</para>
     /// </summary>
     public static class MapWeatherVolume
     {
@@ -45,6 +45,14 @@ namespace Uninarok.MapLife
         static Texture2D streak;
         static MapWeatherSettings settingsInUse;
         static GameObject holder;
+
+        // neblina do mapa guardada por ApplyFog, devolvida por RestoreFog
+        static bool savedFogValid;
+        static bool savedFog;
+        static FogMode savedFogMode;
+        static Color savedFogColor;
+        static float savedFogStart;
+        static float savedFogEnd;
 
         /// <summary>Caixa sobre o chão (y = <paramref name="groundY"/>) que cobre o frustum da câmera, com <paramref name="margin"/> de folga em x e z.</summary>
         public static Bounds AreaFor(Camera camera, float groundY = 0f, float margin = 0f)
@@ -167,10 +175,37 @@ namespace Uninarok.MapLife
         }
 
         /// <summary>Liga a neblina linear do <c>RenderSettings</c> com a cor e as distâncias da configuração; guarda a do mapa.</summary>
-        public static void ApplyFog(MapWeatherSettings settings) => throw new NotImplementedException("T17.7");
+        public static void ApplyFog(MapWeatherSettings settings)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            if (!savedFogValid)
+            {
+                // só na primeira chamada: chamar de novo não sobrescreve a neblina do mapa
+                savedFogValid = true;
+                savedFog = RenderSettings.fog;
+                savedFogMode = RenderSettings.fogMode;
+                savedFogColor = RenderSettings.fogColor;
+                savedFogStart = RenderSettings.fogStartDistance;
+                savedFogEnd = RenderSettings.fogEndDistance;
+            }
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = settings.fogColor;
+            RenderSettings.fogStartDistance = settings.fogStart;
+            RenderSettings.fogEndDistance = settings.fogEnd;
+        }
 
-        /// <summary>Restaura a neblina que o mapa tinha antes de <see cref="ApplyFog"/>.</summary>
-        public static void RestoreFog() => throw new NotImplementedException("T17.7");
+        /// <summary>Restaura a neblina que o mapa tinha antes de <see cref="ApplyFog"/>. Sem efeito se não houve <see cref="ApplyFog"/>.</summary>
+        public static void RestoreFog()
+        {
+            if (!savedFogValid) return;
+            savedFogValid = false;
+            RenderSettings.fog = savedFog;
+            RenderSettings.fogMode = savedFogMode;
+            RenderSettings.fogColor = savedFogColor;
+            RenderSettings.fogStartDistance = savedFogStart;
+            RenderSettings.fogEndDistance = savedFogEnd;
+        }
 
         static Layer Find(int effectId)
         {
