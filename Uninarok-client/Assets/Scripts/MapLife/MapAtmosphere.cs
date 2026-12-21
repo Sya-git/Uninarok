@@ -12,11 +12,13 @@ namespace Uninarok.MapLife
     /// </summary>
     public sealed class MapAtmosphere
     {
-        public const int Sakura = 161;
+        // Ids do efeito sobre o personagem (resultado T17.1 do plano): chuva 161, neve 162, sakura 163,
+        // folhas 333, neblina 515, nuvens 233 e 516.
+        public const int Rain = 161;
         public const int Snow = 162;
-        public const int Rain = 163;
-        public const int Fog = 333;
-        public const int Maple = 515;
+        public const int Sakura = 163;
+        public const int Leaves = 333;
+        public const int Fog = 515;
         public const int Clouds = 233;
         public const int CloudsDense = 516;
 
@@ -24,7 +26,7 @@ namespace Uninarok.MapLife
         public const int FireworkB = 299;
         public const int FireworkC = 301;
 
-        static readonly HashSet<int> WeatherIds = new HashSet<int> { Sakura, Snow, Rain, Fog, Maple, Clouds, CloudsDense };
+        static readonly HashSet<int> WeatherIds = new HashSet<int> { Rain, Snow, Sakura, Leaves, Fog, Clouds, CloudsDense };
         static readonly HashSet<int> OneShotIds = new HashSet<int> { FireworkA, FireworkB, FireworkC };
 
         readonly HashSet<int> active = new HashSet<int>();
