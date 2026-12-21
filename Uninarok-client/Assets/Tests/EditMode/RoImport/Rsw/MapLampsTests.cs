@@ -15,7 +15,7 @@ using Uninarok.RoImport.Editor.Map;
 namespace Uninarok.RoImport.Tests.Rsw
 {
     // TASKS-0006 T14.2 (FR-25, FR-28, PLAN-0006 4.14, D29): o builder acrescenta a cada objeto do grupo Lights um Light pontual
-    // com a cor e o alcance do marcador, sem sombra, em tempo real. A chave MapLampSwitch e o comando /lamps ficam para a T14.7.
+    // com a cor e o alcance do marcador, sem sombra, em tempo real. A chave MapLampSwitch e o comando /lamps têm os testes em MapLampSwitchTests e MapDevCommandTests (T14.7).
     public class MapLampsTests
     {
         const float Eps = 1e-4f;

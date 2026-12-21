@@ -6,6 +6,7 @@
         "Uninarok.World.View",
         "Uninarok.SkillData",
         "Uninarok.Map",
+        "Uninarok.MapLife",
         "Uninarok.Effects",
         "Uninarok.Audio",
         "Uninarok.SpriteCatalog",

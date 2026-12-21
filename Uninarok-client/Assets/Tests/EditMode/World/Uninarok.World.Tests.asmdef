@@ -9,6 +9,7 @@
         "Uninarok.Networking.Core",
         "Uninarok.Networking.Tests",
         "Uninarok.Map",
+        "Uninarok.MapLife",
         "Uninarok.World",
         "Uninarok.World.View",
         "Uninarok.World.UI",
