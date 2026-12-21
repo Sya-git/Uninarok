@@ -287,6 +287,9 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [ ] **T15.3** [core] `SkillPlace.Point(Vector3)` (`Uninarok.World`, D36): novo tipo de lugar aceito por `SkillMoments.StartEffect`, sem mudar os tipos de célula e de unidade. Tira o `Ignore` do teste de `SkillPlace.Point`. (FR-17)
   *Done when:* o teste do ponto passa e os testes de `SkillMoments` das specs 0014 e 0015 continuam passando.
 
+- [ ] **T15.3a** [core] `RoLuaReader` aceita strings longas `[[...]]` (resultado T15.1 do plano: `1@def03.lub` é o único dos 184 `effecttool` recusado, com 28 textos `texture = [[smoke2.bmp]]`): `RoLuaLexer` e `RoLuaReader` reconhecem `[[...]]` (e `[=[...]=]`) como string, sem mudar o que já lê. Testes novos em `RoLuaReaderTests`. (FR-29)
+  *Done when:* `RoLuaReaderTests` passam e `1@def03.lub` lê sem recusa.
+
 - [ ] **T15.4** [core] Intérpretes do Lua em `Core/MapLife/`: `RoEmitterInfo` e `RoEffectToolTable.TryParse`, `RoSkyEntry` e `RoSkyTable.TryParse`, sobre o `RoLuaChunk` que o `RoLuaReader` já entrega (sem parser novo). Tira o `Ignore` de `RoEffectToolTableTests` e `RoSkyTableTests`. (FR-29, FR-30, FR-34)
   *Done when:* `RoEffectToolTableTests` e `RoSkyTableTests` passam.
 
