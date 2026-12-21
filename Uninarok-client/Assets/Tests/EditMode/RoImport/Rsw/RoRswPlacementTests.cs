@@ -49,12 +49,14 @@ namespace Uninarok.RoImport.Tests.Rsw
         }
 
         [Test]
-        public void RulesTable_HasOnlyTheVerifiedVersion()
+        public void RulesTable_AcceptsEveryRsw2x_AndRefusesTheOthers_D37()
         {
             Assert.IsTrue(RoRswRules.TryGet(2, 1, out var rules));
             Assert.AreEqual(RoRswRules.V1.RotationOrder, rules.RotationOrder);
-            Assert.IsFalse(RoRswRules.TryGet(2, 6, out _), "no row is guessed");
+            Assert.IsTrue(RoRswRules.TryGet(2, 6, out var rules26));
+            Assert.AreEqual(RoRswRules.V1.ScaleYSign, rules26.ScaleYSign);
             Assert.IsFalse(RoRswRules.TryGet(1, 9, out _));
+            Assert.IsFalse(RoRswRules.TryGet(3, 0, out _));
         }
 
         [Test]

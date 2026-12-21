@@ -57,6 +57,21 @@ namespace Uninarok.RoImport.Tests.Rsw
             CollectionAssert.AreEqual(new[] { "Ground", "Models (7)", "Lights (1)", "Sounds (1)", "Effects (1)", "Sun" }, children);
         }
 
+        // TASKS-0006 T12.7a (FR-33, D37): todo RSW 2.x usa as regras V1; um RSW 2.6 sintético converte.
+        [Test]
+        public void ARsw26Map_ConvertsWithoutUnsupportedRswVersion_FR33()
+        {
+            var rsw = RoMapTestBed.Sample();
+            rsw.VersionMajor = 2;
+            rsw.VersionMinor = 6;
+            _bed.WriteSources(rsw);
+
+            var result = _bed.Convert();
+
+            Assert.AreNotEqual(RoStatus.Failed, result.Status, result.Failure?.Message);
+            Assert.IsFalse(_bed.LastReport.Issues.Any(i => i.Code == RoIssueCode.UnsupportedRswVersion));
+        }
+
         // TASKS-0006 T11.2, T11.7 (FR-14, plan 4.10): a água é uma instância de prefab chamada RoMapNames.Water sob a raiz,
         // entre Effects e Sun, sem flags estáticas; sem cubo sob o nível não há Water. O nível de teste (-10, o terreno de
         // teste fica em 0) põe todos os cubos sob a água; o tipo 0 precisa dos 32 quadros, que o teste grava.

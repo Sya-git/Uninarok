@@ -11,6 +11,21 @@ namespace Uninarok.RoImport.Tests.Rsw
     public class RswTestFilesTests
     {
         [Test]
+        public void Rsw26_RoundTripsThroughTheReader_WithItsVersion()
+        {
+            var source = RswTestMaps.Full().Rsw;
+            source.VersionMinor = 6;
+            bool ok = RoRswReader.TryRead(RoPath.Parse("test_26.rsw"), RswTestFiles.Rsw(source), out var rsw, out var reason);
+
+            Assert.IsTrue(ok, reason);
+            Assert.AreEqual((2, 6), (rsw.VersionMajor, rsw.VersionMinor));
+            Assert.AreEqual(source.GndFile, rsw.GndFile);
+            Assert.AreEqual(source.Light.Longitude, rsw.Light.Longitude);
+            CollectionAssert.AreEqual(source.Models.Select(m => m.File), rsw.Models.Select(m => m.File));
+            Assert.AreEqual(source.Effects[0].Preset, rsw.Effects[0].Preset);
+        }
+
+        [Test]
         public void FullMap_RoundTripsThroughTheReader()
         {
             var source = RswTestMaps.Full().Rsw;

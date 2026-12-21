@@ -558,6 +558,8 @@ Revisão de 2026-12-20 (spec aprovada pelo owner nesse dia; FR-15 a FR-30, FR-33
 | D35 | O "PC de referência" do FR-28 é o PC do owner (a SPEC-0012 FR-9 mede no PC do owner); o pior mapa em lâmpadas sai do relatório `Map Life Survey` | Escolher um mapa sem medir |
 | D36 | Efeitos do RSW tocam por `SkillMoments.StartEffect` com um novo tipo `SkillPlace.Point(Vector3)`, para guardar a altura do marcador | Usar a célula (a fumaça sairia no chão); chamar `EffectSystem.Play` por parte e refazer atrasos, cópias e "uma vez" (duplica o `SkillMoments`) |
 
+| D37 | `RoRswRules.TryGet` devolve `V1` para toda versão RSW 2.x (2.0 a 2.7), sem conferir o posicionamento por versão (decisão do dono, 2026-12-20). Versões 1.x e 3.x seguem recusadas com `UnsupportedRswVersion` | Linha só para 2.6/2.7 conferida em icecastle ou 1@iwp (mais lenta); uma linha por versão |
+
 Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime. **Revisão de 2026-12-20:** aprovar D26 a D36, em especial D29 (Forward+), D32 (pós-processamento na câmera), D34 (decodificação dos pacotes dentro desta spec) e D36 (mudança em `SkillPlace`); as respostas vão para §8, sem tabela à parte.
 
 ## 9. Riscos

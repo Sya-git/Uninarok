@@ -218,6 +218,8 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T12.7** [quick] Texturas dos tipos 10 e 11: `RoWaterTextureConverter.TypeCount` passa de 10 para 12, e o tipo 12 fica recusado. Tira o `Ignore` dos casos de tipo em `RoWaterTextureTests`. (FR-32, FR-33)
   *Done when:* `RoWaterTextureTests` passam com os tipos 0 a 11 e o tipo 12 é recusado.
 
+- [x] **T12.7a** [core] Regras V1 para todo RSW 2.x (plano D37): `RoRswRules.TryGet` devolve `V1` para versão maior 2 e menor 0 a 7 (1.x e 3.x seguem recusadas); `RswTestFiles.Rsw` passa a gravar a versão pedida (padrão 2.1); `RoRswPlacementTests.RulesTable_HasOnlyTheVerifiedVersion` vira teste da tabela 2.x (2.6 aceita, 1.9 e 3.0 recusadas) e o comentário de `TryGet` cita D37. Atualiza a linha 23 de `BACKLOG.md` (posicionamento 2.2 a 2.7 não conferido). (FR-33)
+  **Done when:** os testes de `RoRswPlacementTests` e `RoMapConverter` passam e um RSW sintético 2.6 converte sem `UnsupportedRswVersion`.
 - [ ] **T12.8** [core] Prefab e material por grupo: `RoWaterPrefabBuilder` grava `<mapa>.<n>.mesh.asset` e `water_<mapa>_<n>.mat` por grupo, e `<mapa>.prefab` com raiz vazia e um filho `Water_<n>` por grupo; um tipo sem quadros omite só o seu grupo, com `WaterTextureMissing`; `RoMapSceneBuilder` mantém `Water` entre `Effects` e `Sun`; `RoMapConverter.RulesVersion` sobe (D27). Tira o `Ignore` dos casos de grade em `RoMapSceneTests`. (FR-33)
   *Done when:* `RoMapSceneTests`, `RoMapIdempotencyTests`, `RoMapAdditiveTests` e `RoMapBatchTests` passam, e icecastle, jor_back3 e 1@iwp reconvertem sem falha, com `Water` e um filho por grupo.
 
