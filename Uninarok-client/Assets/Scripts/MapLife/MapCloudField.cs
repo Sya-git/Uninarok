@@ -200,13 +200,25 @@ namespace Uninarok.MapLife
             return ownMaterials;
         }
 
-        static Texture2D ResolveTexture(string path)
+        /// <summary>
+        /// Material de efeito para outro sistema do céu (as estrelas do <c>MapSky</c>), pela mesma busca de textura e o mesmo
+        /// disco macio de reserva; <paramref name="what"/> entra no aviso único por arquivo.
+        /// </summary>
+        internal static Material PuffMaterial(string path, byte srcBlend, byte dstBlend, string what)
+        {
+            Texture2D texture = ResolveTexture(path, what);
+            var pool = materials ?? OwnMaterials();
+            if (pool == null) return null;
+            return pool.Get(texture, srcBlend, dstBlend, EffectFacing.Ground, false, 0f, out _, overlay: false);
+        }
+
+        static Texture2D ResolveTexture(string path, string what = "nuvem")
         {
             Texture2D found = textureLookup != null && !string.IsNullOrEmpty(path) ? textureLookup(path) : null;
             if (found != null) return found;
             // um aviso por arquivo (não por campo)
             if (WarnedTextures.Add(path ?? string.Empty))
-                Debug.LogWarning($"[MapCloudField] Textura de nuvem ausente: '{path}'; usando um disco macio.");
+                Debug.LogWarning($"[MapCloudField] Textura de {what} ausente: '{path}'; usando um disco macio.");
             return SoftDisc();
         }
 

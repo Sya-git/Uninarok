@@ -5,10 +5,9 @@ using Uninarok.Map;
 
 namespace Uninarok.MapLife.Tests
 {
-    // TASKS-0006 T18.2 (FR-30): o céu do mapskydata. Ignorados até a T18.3 (MapSky).
+    // TASKS-0006 T18.2 (FR-30): o céu do mapskydata. Cobrem o MapSky (T18.3).
     public class MapSkyTests
     {
-        const string Pending = "pending T18.3";
 
         GameObject root;
 
@@ -37,7 +36,7 @@ namespace Uninarok.MapLife.Tests
             new MapSkyData { starEffect = stars, backgroundFog = fog, clouds = layers };
 
         // Cada camada de dados cria um sistema com a quantidade e a vida esperadas (as conversões são as do CloudLayerSettings.From).
-        [Test, Ignore(Pending)]
+        [Test]
         public void EachCloudLayer_CreatesOneSystem_WithExpectedCountAndLife()
         {
             var layers = new[] { Layer(40), Layer(25, 10f, 10f) };
@@ -61,7 +60,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // Mapa sem entrada no mapskydata (MapData.Sky nulo): não cria nada.
-        [Test, Ignore(Pending)]
+        [Test]
         public void MapWithoutEntry_CreatesNothing()
         {
             Assert.IsNull(MapSky.Create(root.transform, null));
@@ -69,7 +68,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // Entrada sem nuvens e sem estrelas também não cria nada.
-        [Test, Ignore(Pending)]
+        [Test]
         public void EmptyEntry_CreatesNothing()
         {
             Assert.IsNull(MapSky.Create(root.transform, Sky(false, false)));
@@ -77,7 +76,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // Estrelas só existem com starEffect, e seguem a câmera.
-        [Test, Ignore(Pending)]
+        [Test]
         public void Stars_OnlyWhenStarEffect_AndFollowCamera()
         {
             var without = MapSky.Create(root.transform, Sky(false, false, Layer(10)));
@@ -98,7 +97,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // Só estrelas, sem nuvens: o céu existe, com zero sistemas de nuvens.
-        [Test, Ignore(Pending)]
+        [Test]
         public void StarsOnly_HasNoCloudSystem()
         {
             var sky = MapSky.Create(root.transform, Sky(true, false));
@@ -108,7 +107,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // BG_Fog não é desenhada: backgroundFog não acrescenta sistema nem estrelas.
-        [Test, Ignore(Pending)]
+        [Test]
         public void BackgroundFog_IsNotDrawn()
         {
             var sky = MapSky.Create(root.transform, Sky(false, true, Layer(10)));
@@ -118,7 +117,7 @@ namespace Uninarok.MapLife.Tests
         }
 
         // Textura ausente: um aviso por arquivo (não por camada) e cai no disco macio.
-        [Test, Ignore(Pending)]
+        [Test]
         public void MissingTexture_WarnsOncePerFile_AndFallsBackToSoftDisc()
         {
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[MapCloudField\] Textura de nuvem ausente"));

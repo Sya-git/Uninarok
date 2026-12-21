@@ -108,10 +108,14 @@ namespace Uninarok.MapLife
             s.color = new Color(layer.color.r, layer.color.g, layer.color.b, 1f);
             s.maxAlpha = Mathf.Clamp01(layer.color.a > 0f ? layer.color.a : 1f);
             s.expandRate = Mathf.Max(0f, layer.expandRate);
-            // a subida e a descida levam 255 / velocidade ticks; a permanência é o que sobra entre o início da subida e o da descida
-            s.fadeIn = layer.alphaIncSpeed > 0f ? Mathf.Max(0.01f, 255f / layer.alphaIncSpeed * TickSeconds) : s.fadeIn;
+            // rustnarok (sky.rs, tick_field): o alfa sobe alphaIncSpeed por tick durante alphaIncTime ticks (até 255), a nuvem vive
+            // alphaDecTime ticks (mais o sorteio de alphaDecTimeExtra) e depois perde alphaDecSpeed por tick até zerar;
+            // a permanência é a vida menos a subida
+            float riseTicks = layer.alphaIncSpeed > 0f ? 255f / layer.alphaIncSpeed : 0f;
+            if (layer.alphaIncTime > 0f && riseTicks > 0f) riseTicks = Mathf.Min(riseTicks, layer.alphaIncTime);
+            s.fadeIn = riseTicks > 0f ? Mathf.Max(0.01f, riseTicks * TickSeconds) : s.fadeIn;
             s.fadeOut = layer.alphaDecSpeed > 0f ? Mathf.Max(0.01f, 255f / layer.alphaDecSpeed * TickSeconds) : s.fadeOut;
-            float holdMin = Mathf.Max(0f, (layer.alphaDecTime - layer.alphaIncTime) * TickSeconds - s.fadeIn);
+            float holdMin = Mathf.Max(0f, layer.alphaDecTime * TickSeconds - s.fadeIn);
             s.hold = new Vector2(holdMin, holdMin + Mathf.Max(0f, layer.alphaDecTimeExtra) * TickSeconds);
             return s;
         }
