@@ -5,8 +5,8 @@ namespace Uninarok.Map
     /// <summary>
     /// Os globais de shader das lâmpadas do mapa (SPEC-0006 FR-25, FR-27, PLAN-0006 4.14, D29): <c>_RoLampsOn</c> liga e
     /// desliga a soma das lâmpadas no <c>Uninarok/RoLit</c> e <c>_RoLampNormalWeight</c> é o peso do cosseno da normal.
-    /// Um global de shader nunca definido vale 0, então o padrão (lâmpadas ligadas) é escrito aqui, uma vez, ao carregar o
-    /// editor e antes da primeira cena do jogo; quem desliga as lâmpadas (<c>MapLampSwitch</c>, T14.7) usa <see cref="SetOn"/>.
+    /// Um global de shader nunca definido vale 0, então o padrão (lâmpadas ligadas) é escrito aqui, uma vez, antes da primeira
+    /// cena do jogo (no editor, <c>MapLampsEditorInit</c> também o escreve ao carregar); quem desliga as lâmpadas (<c>MapLampSwitch</c>, T14.7) usa <see cref="SetOn"/>.
     /// </summary>
     public static class MapLamps
     {
@@ -34,11 +34,5 @@ namespace Uninarok.Map
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void InitializeAtRuntime() => ApplyDefaults();
-
-#if UNITY_EDITOR
-        // No editor (fora do Play Mode, nas cenas abertas e nos testes) o global também precisa do padrão.
-        [UnityEditor.InitializeOnLoadMethod]
-        static void InitializeInEditor() => ApplyDefaults();
-#endif
     }
 }
