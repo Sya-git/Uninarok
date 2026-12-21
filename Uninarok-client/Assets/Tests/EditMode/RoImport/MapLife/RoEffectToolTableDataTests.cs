@@ -11,7 +11,7 @@ using GrfHolder = GRF.Core.GrfHolder;
 
 namespace Uninarok.RoImport.Tests.MapLife
 {
-    // TASKS-0006 T15.2 (FR-29): o `effecttool` do cliente completo (data.grf). Ignorados até a T15.6 (e a T15.3a para 1@def03.lub).
+    // TASKS-0006 T15.2 (FR-29): o `effecttool` do cliente completo (data.grf). O teste de Prontera fica ignorado até a T15.6.
     [Category("NeedsData")]
     public class RoEffectToolTableDataTests
     {
@@ -57,7 +57,7 @@ namespace Uninarok.RoImport.Tests.MapLife
         }
 
         // A contagem do plano 4.15 (T15.1): 184 .lub; os "189" da pasta incluem 5 .wav. Vale depois da T15.3a (long strings de 1@def03.lub).
-        [Test, Ignore("pending T15.3a")]
+        [Test]
         public void All184LubFiles_AreFoundAndReadable()
         {
             var files = LubFiles();
