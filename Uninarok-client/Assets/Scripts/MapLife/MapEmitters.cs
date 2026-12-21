@@ -21,6 +21,15 @@ namespace Uninarok.MapLife
         /// <summary>Distância (em células, no plano do mapa) do foco até onde os emissores seguem tocando; além disso ficam parados (spec §6).</summary>
         public const int ActiveCells = 25;
 
+        /// <summary>
+        /// Raio (em células, no plano do mapa) do foco da câmera dentro do qual os marcadores de efeito do RSW relançam (D43; o roBrowser usa
+        /// 130). Fora dele o marcador não lança nem gasta carrier do <c>SkillEffectPlayer</c>. Ajustável aqui.
+        /// </summary>
+        public const int EffectCells = 130;
+
+        /// <summary>Espera (ms) até conferir de novo um marcador fora do raio, para não conferi-lo a cada quadro (D43).</summary>
+        const uint OutOfRangeRecheckMs = 250u;
+
         const string ShaderName = "Uninarok/RoEffect";
         const int DiscSize = 32;
 
@@ -48,6 +57,9 @@ namespace Uninarok.MapLife
         static int launchCount;
         static int effectGroup = -1;
         static IMapEffectPlayer effectPlayer;
+        static Vector3 effectFocus;
+        static float effectCellSize;
+        static bool hasEffectFocus;
 
         static readonly List<Entry> Entries = new List<Entry>();
         static readonly HashSet<string> WarnedTextures = new HashSet<string>(StringComparer.Ordinal);
@@ -117,6 +129,9 @@ namespace Uninarok.MapLife
         /// <summary>Chamado quando a célula do foco muda: pausa os emissores longe e retoma os perto. Só troca o estado de quem mudou, sem alocar.</summary>
         public static void UpdateFocus(Vector3 focus, float cellSize)
         {
+            effectFocus = focus;
+            effectCellSize = cellSize;
+            hasEffectFocus = cellSize > 0f;
             for (int i = 0; i < Entries.Count; i++)
             {
                 var e = Entries[i];
@@ -127,6 +142,14 @@ namespace Uninarok.MapLife
                 if (active) e.system.Play();
                 else e.system.Pause();
             }
+        }
+
+        /// <summary>Regra pura de <see cref="EffectCells"/> (D43): o marcador em <paramref name="marker"/> está a no máximo <see cref="EffectCells"/> células do foco, no plano x/z.</summary>
+        public static bool InEffectRange(Vector3 marker, Vector3 focus, float cellSize)
+        {
+            float dx = marker.x - focus.x, dz = marker.z - focus.z;
+            float reach = EffectCells * cellSize;
+            return dx * dx + dz * dz <= reach * reach;
         }
 
         /// <summary>Quantos emissores <see cref="Build"/> criou.</summary>
@@ -212,7 +235,7 @@ namespace Uninarok.MapLife
 
         /// <summary>
         /// Começa os efeitos do RSW (FR-17): cada <see cref="MapEffectMarker"/> com preset na tabela toca em laço no ponto dele, e a
-        /// cada <c>Delay / 60</c> s do relógio do jogo é relançado (<see cref="TickEffects"/>). Preset ausente: um aviso por id, nomeando o mapa.
+        /// cada <c>Delay / 60</c> s do relógio do jogo é relançado (<see cref="TickEffects"/>), só dentro de <see cref="EffectCells"/> do foco (D43). Preset ausente: um aviso por id, nomeando o mapa.
         /// Os parâmetros A a D do marcador não são repassados: <c>SkillMoments.StartEffect</c> não os aceita e o efeito autorado 44 não os lê
         /// (campo novo na família seria da SPEC-0012). Devolve quantos marcadores tocam. Chama <see cref="ClearEffects"/> antes.
         /// </summary>
@@ -263,6 +286,13 @@ namespace Uninarok.MapLife
                 ref var l = ref launches[i];
                 if (l.wait == 0 && l.started) continue;
                 if ((int)(now - l.due) < 0) continue;
+                // D43: só relança dentro do raio do foco; fora, espera e confere de novo (sem foco conhecido, todos tocam).
+                // O efeito já lançado que ficou fora do raio termina sozinho pela duração.
+                if (hasEffectFocus && !InEffectRange(l.position, effectFocus, effectCellSize))
+                {
+                    l.due = now + OutOfRangeRecheckMs;
+                    continue;
+                }
                 effectPlayer.Play(l.preset, l.position, effectGroup, now);
                 l.started = true;
                 l.due = now + (l.wait == 0 ? 0u : l.wait);
@@ -278,6 +308,7 @@ namespace Uninarok.MapLife
             if (effectPlayer != null && effectGroup >= 0) effectPlayer.EndGroup(effectGroup);
             effectPlayer = null;
             effectGroup = -1;
+            hasEffectFocus = false;
             launchCount = 0;
         }
 

@@ -174,13 +174,16 @@ namespace Uninarok.World.View
         {
             _night?.Tick(deltaSeconds);
             _sky?.UpdateFocus(camera);
-            MapEmitters.TickEffects(_now());
             if (_weatherStarted && camera != null) MapWeatherVolume.UpdateFocus(camera);
-            if (MapEmitters.Count == 0 || cellSize <= 0f) return;
-            if (_hasEmitterFocus && (focus - _lastEmitterFocus).sqrMagnitude < cellSize * cellSize) return;
-            _hasEmitterFocus = true;
-            _lastEmitterFocus = focus;
-            MapEmitters.UpdateFocus(focus, cellSize);
+            // o foco dos emissores e dos efeitos do RSW (D43) é posto antes de lançar, para o primeiro quadro já respeitar o raio
+            if ((MapEmitters.Count > 0 || MapEmitters.EffectCount > 0) && cellSize > 0f
+                && !(_hasEmitterFocus && (focus - _lastEmitterFocus).sqrMagnitude < cellSize * cellSize))
+            {
+                _hasEmitterFocus = true;
+                _lastEmitterFocus = focus;
+                MapEmitters.UpdateFocus(focus, cellSize);
+            }
+            MapEmitters.TickEffects(_now());
         }
 
         /// <summary>Troca de mapa ou fim da sessão (<c>LeaveMap</c>): termina e destrói tudo o que era do mapa.</summary>

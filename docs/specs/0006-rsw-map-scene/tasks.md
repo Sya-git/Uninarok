@@ -319,6 +319,9 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T15.11** [core] `RoMapLifeSurvey` ganha as colunas de emissores (`effecttool`) e de céu (`mapskydata`) por mapa, e as verificações correspondentes são acrescentadas a `RoMapLifeSurveyTests` (FR-29 e FR-30; texto igual em duas execuções). `docs/editor-tools.md` não muda, pois o menu é o mesmo. (FR-29, FR-30)
   *Done when:* `RoMapLifeSurveyTests` passam por completo nos dados de trabalho e o relatório lista emissores e céu por mapa.
 
+- [x] **T15.12** [core] Marcadores do RSW por raio do foco (D43): `MapEmitters` só relança o marcador de efeito a até `EffectCells` (130) células do foco da câmera (`UpdateFocus`; `MapLifeBinder.Tick` põe o foco antes de lançar); fora do raio não lança nem gasta carrier, e volta a tocar quando o foco se aproxima. `MapEmitterTests` ganham dentro/fora/aproximar/relógio e `MapEmitterPlayTests` confere que prontera não dá o aviso "no free effect carriers". (FR-17)
+  *Done when:* `MapEmitterTests`, `MapLifeBinderTests` e `MapEmitterPlayTests` passam.
+
 ## Fase 16: Portais de warp (FR-16; plano §4.17)
 
 *Pendência de planejamento (não é tarefa):* a verificação T16.1 do plano (efeito 321 na tabela da SPEC-0014 e os ids de preset do RSW de prontera) fecha antes desta fase.
@@ -398,7 +401,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 | FR-32 | T11.5, T11.8, T12.7 |
 | FR-15 | T13.2, T13.3, T13.4, T13.5 |
 | FR-16 | T16.2, T16.3 |
-| FR-17 | T15.2, T15.3, T15.7, T15.8, T15.8a, T15.9, T15.10 |
+| FR-17 | T15.2, T15.3, T15.7, T15.8, T15.8a, T15.9, T15.10, T15.12 |
 | FR-18 | T17.2, T17.3, T17.4, T17.5, T17.10 |
 | FR-19 | T17.2, T17.6, T17.10 |
 | FR-20 | T17.2, T17.6, T17.10 |

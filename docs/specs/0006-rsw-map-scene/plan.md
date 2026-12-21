@@ -581,6 +581,7 @@ Revisão de 2026-12-20 (spec aprovada pelo owner nesse dia; FR-15 a FR-30, FR-33
 | D40 | O efeito 44 (`EF_SMOKE`, fumaça das chaminés: 151 de 180 marcadores em prontera, 10 de 35 em izlude) é criado como efeito **autorado/procedural** da SPEC-0012 (`Data/Effects/Authored/.../*.proc.asset`) e entra na `EffectTable` da SPEC-0014 (Dados de skills), usada pelo `SkillMoments`; textura `effect\smoke1.bmp`, partículas subindo; `A` a `D` do marcador são os parâmetros de lançamento. O 974 segue sem efeito, como no cliente (decisão do dono, 2026-12-21) | Esperar a SPEC-0012 ter um tipo novo; tratar o 44 como emissor do `effecttool` |
 | D41 | `Delay` do marcador RSW é o intervalo de relançamento em ticks de 60 Hz (`EmitSpeed`), convertido em segundos reais (`Delay / 60`); a repetição usa o relógio do jogo, não a contagem de quadros, e não depende dos FPS. Substitui `max(Delay, duração)`: relança a cada `Delay / 60` s e, se o efeito ainda toca, o intervalo mínimo é a duração do efeito (não empilha) (decisão do dono, 2026-12-21) | `max(Delay, duração)` com `Delay` lido como duração; contar quadros |
 | D42 | A escala de `size` e `speed` dos emissores do `effecttool` mantém `RoUnits.Scale`; o ajuste fica na comparação visual do dono (lista de aceitação) (decisão do dono, 2026-12-21) | Fator próprio antes da comparação |
+| D43 | Os efeitos dos marcadores do RSW só relançam dentro de um raio do foco da câmera (`MapEmitters.EffectCells`, 130 células como no roBrowser, constante ajustável); fora dele o marcador não lança nem gasta carrier do `SkillEffectPlayer` (152 marcadores de prontera a cada 2400 ms esgotavam os 256). O efeito em laço já lançado que ficou fora termina sozinho pela duração (decisão do dono, 2026-12-21) | Lançar todos e subir o limite de carriers; atrasar o relançamento dos de fora |
 
 Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime. **Revisão de 2026-12-20:** aprovar D26 a D36, em especial D29 (Forward+), D32 (pós-processamento na câmera), D34 (decodificação dos pacotes dentro desta spec) e D36 (mudança em `SkillPlace`); as respostas vão para §8, sem tabela à parte.
 
@@ -631,7 +632,7 @@ Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de 
 | FR-14 | 4.5, 4.6, 4.10, 6, D22, D24 | `RoWaterMeshTests`, `RoWaterRulesTests`, `RoMapSceneTests` (ampliado); comparação do owner T11.8 |
 | FR-15 | 4.13, 6, D28 | `RoSpriteWaterShaderTests`, `UnitWaterTintTests`; comparação do owner em izlude (fase 13) |
 | FR-16 | 4.17, 6 | `MapPortalsTests`; comparação do owner em prontera (fase 16) |
-| FR-17 | 4.15, 4.16, 6, D30, D31, D36 | `RoEffectToolTableTests` (preset e parâmetros), `MapEmitterTests`, `MapEmitterPlayTests`; comparação em prontera (fase 16) |
+| FR-17 | 4.15, 4.16, 6, D30, D31, D36, D43 | `RoEffectToolTableTests` (preset e parâmetros), `MapEmitterTests`, `MapEmitterPlayTests`; comparação em prontera (fase 16) |
 | FR-18 | 4.18, 6, D34 | `MapAtmosphereTests`, decodificação dos pacotes; Hercules local (fase 17) |
 | FR-19 | 4.18, 6, D31 | `MapWeatherVolumeTests`, `MapAtmosphereTests`; `@snow` (fase 17) |
 | FR-20 | 4.18, 6, D31 | `MapWeatherVolumeTests`, `MapAtmosphereTests`; efeito 161 (fase 17) |

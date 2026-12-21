@@ -205,6 +205,50 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(1, player.Plays.Count);
         }
 
+        // D43: só os marcadores a até EffectCells do foco lançam; os de fora não gastam carrier e voltam a tocar quando o foco chega
+        [Test]
+        public void Effects_OutsideTheFocusRadius_DoNotLaunch_AndPlayWhenTheFocusApproaches()
+        {
+            const float cell = 0.5f;
+            float reach = MapEmitters.EffectCells * cell;
+            var player = new FakePlayer();
+            player.Known.Add(94);
+            player.Durations[94] = 100;
+            var near = new Vector3(0f, 5f, 0f);
+            var far = new Vector3(reach + 10f, 5f, 0f);
+            Assert.AreEqual(130, MapEmitters.EffectCells);
+            MapEmitters.BuildEffects("prontera", new[] { Marker(94, 60f, near), Marker(94, 60f, far) }, player, 0u);
+            MapEmitters.UpdateFocus(Vector3.zero, cell);
+            for (uint t = 0u; t <= 5000u; t += 50u) MapEmitters.TickEffects(t);
+            Assert.IsTrue(player.Plays.TrueForAll(p => p.position == near), "o de fora não lançou nenhuma vez");
+            Assert.AreEqual(6, player.Plays.Count, "o de dentro relança a cada 1 s: 0, 1000, ... 5000 ms");
+
+            MapEmitters.UpdateFocus(new Vector3(reach, 0f, 0f), cell);   // o foco se aproxima do que estava fora
+            int before = player.Plays.Count;
+            for (uint t = 5050u; t <= 5400u; t += 50u) MapEmitters.TickEffects(t);
+            Assert.IsTrue(player.Plays.GetRange(before, player.Plays.Count - before).Exists(p => p.position == far));
+        }
+
+        [Test]
+        public void InEffectRange_UsesThePlaneAndTheEffectCellsRadius()
+        {
+            const float cell = 2f;
+            float edge = MapEmitters.EffectCells * cell;
+            Assert.IsTrue(MapEmitters.InEffectRange(new Vector3(edge, 99f, 0f), Vector3.zero, cell));
+            Assert.IsFalse(MapEmitters.InEffectRange(new Vector3(0f, 0f, edge + 0.01f), Vector3.zero, cell));
+        }
+
+        [Test]
+        public void Effects_OutsideTheRadius_CostNoLaunchAndAreCheckedByTheClockNotFrames()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(94);
+            MapEmitters.BuildEffects("prontera", new[] { Marker(94, 60f, new Vector3(1000f, 0f, 0f)) }, player, 0u);
+            MapEmitters.UpdateFocus(Vector3.zero, 1f);
+            for (uint t = 0u; t < 60000u; t += 16u) MapEmitters.TickEffects(t);
+            Assert.AreEqual(0, player.Plays.Count);
+        }
+
         [Test]
         public void Effects_MissingPreset_WarnsOncePerIdAndIsSkipped()
         {

@@ -28,11 +28,18 @@ namespace Uninarok.World.PlayTests
         const float Window = 7f;   // s do relógio do jogo: quase três ciclos de 2400 ms da fumaça
 
         WorldBootstrapPlayTests.Rig _rig;
+        int _noCarrierWarnings;
+
+        void OnLog(string message, string stack, LogType type)
+        {
+            if (type == LogType.Warning && message.Contains("no free effect carriers")) _noCarrierWarnings++;
+        }
         AddressablesUnitAssetSource _source;
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            Application.logMessageReceived -= OnLog;
             _rig?.Dispose();
             _rig = null;
             EffectSystem.ResetForTests();
@@ -58,6 +65,8 @@ namespace Uninarok.World.PlayTests
                 Assert.Ignore("o catálogo de sprites não foi importado");
 
             EffectSystem.ResetForTests();
+            _noCarrierWarnings = 0;
+            Application.logMessageReceived += OnLog;
             _rig = new WorldBootstrapPlayTests.Rig();
             var world = _rig.World;
             world.Skills = skills;
@@ -124,6 +133,9 @@ namespace Uninarok.World.PlayTests
             }
             Debug.Log($"[MapEmitterPlay] {Map}: alocação máxima por quadro {maxDelta} B");
             Assert.AreEqual(0, maxDelta, $"{Map}: alocação por quadro parado é 0 (FR-29)");
+            // D43: parado no centro, só os marcadores dentro do raio do foco lançam, e os 256 carriers bastam
+            Debug.Log($"[MapEmitterPlay] {Map}: avisos de carriers esgotados {_noCarrierWarnings}");
+            Assert.AreEqual(0, _noCarrierWarnings, $"{Map}: sem o aviso \"no free effect carriers\" (FR-17, D43)");
         }
     }
 }
