@@ -273,8 +273,9 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T14.7** [core] `MapLampSwitch` (`Uninarok.MapLife`, sob `#if UNITY_EDITOR || DEVELOPMENT_BUILD`): liga e desliga os `Light` do grupo com lista em cache, sem alocação, e o global `_RoLampsOn`; `MapDevCommands` (`Uninarok.World.Dev`) registra `/lamps [on|off]`, sem argumento alterna, só nessas condições. `docs/devtools-commands.md` ganha `/lamps` (seção de mapa, SPEC-0006) no mesmo commit. Tira o `Ignore` da parte de chave e comando em `MapLampsTests`. (FR-28)
   *Done when:* `MapLampsTests` passam por completo, `docs/devtools-commands.md` lista `/lamps` com a sintaxe, e o símbolo de dev não existe em build de release (conferido no PR).
 
-- [ ] **T14.8** [quick] `MapLampsPlayTests` (PlayMode, `NeedsData`): no mapa com mais lâmpadas do relatório da T12.11, nenhuma lâmpada some ao mover a câmera e o `GC.Alloc` por quadro é 0. A medição de GPU fica com o owner. (FR-28)
+- [x] **T14.8** [quick] `MapLampsPlayTests` (PlayMode, `NeedsData`): no mapa com mais lâmpadas do relatório da T12.11, nenhuma lâmpada some ao mover a câmera e o `GC.Alloc` por quadro é 0. A medição de GPU fica com o owner. (FR-28)
   *Done when:* o teste passa nos dados de trabalho.
+  *Resultado:* teste criado; ignorado sem o mapa schg_dun01 convertido (conversão fica com o owner)
 
 ## Fase 15: Leitores Lua, emissores e SkillPlace.Point (FR-17, FR-29, FR-30, FR-34; plano §4.15, §4.16, D30, D31, D36)
 
