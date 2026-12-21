@@ -228,7 +228,7 @@ Pré-requisito do owner: as texturas de `texture/워터` (`water{tipo}{NN}.jpg`,
 - [x] **T12.9** [core] Fundo preto: `Uninarok.MapLife.asmdef` (referencia `Uninarok.Map`), `MapBackdrop` com `Apply(Camera, MapSettings)` e `Reset(Camera)` (plano §4.12), `WorldBootstrap.CompleteMap` aplica o fundo na câmera das unidades e `LeaveMap` restaura, `RoMapSceneBuilder` põe `RenderSettings.skybox = null`, e `MapSettings.backgroundColor` vale preto por padrão. Tira o `Ignore` de `MapBackdropTests`. (FR-34)
   *Done when:* `MapBackdropTests` passam e `RoMapSceneTests` continuam passando.
 
-- [ ] **T12.10** [core] Testes primeiro do relatório de vida do mapa: `RoMapLifeSurveyTests` (`NeedsData`), com as verificações de lâmpadas e de zonas por mapa e o texto igual em duas execuções; emissores e céu entram na fase 15. Ignorados até a T12.11. (FR-25, FR-28, FR-33)
+- [x] **T12.10** [core] Testes primeiro do relatório de vida do mapa: `RoMapLifeSurveyTests` (`NeedsData`), com as verificações de lâmpadas e de zonas por mapa e o texto igual em duas execuções; emissores e céu entram na fase 15. Ignorados até a T12.11. (FR-25, FR-28, FR-33)
   *Done when:* os testes compilam e aparecem como ignorados.
 
 - [ ] **T12.11** [core] `RoMapLifeSurvey` (`Editor/Map`), que lê lâmpadas e zonas por mapa pelo `RoGrfMapSurveyReader` existente (`Core/Formats`, criado na T11.6a), com o menu `Tools/Ragnarok/Reports/Map Life Survey…` no mesmo local do relatório de água. Tira o `Ignore` de `RoMapLifeSurveyTests`. `docs/editor-tools.md` lista o menu na mesma tarefa. (FR-25, FR-28, FR-33)
