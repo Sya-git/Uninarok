@@ -59,6 +59,8 @@ namespace Uninarok.MapLife
         static IMapEffectPlayer effectPlayer;
         static Vector3 effectFocus;
         static float effectCellSize;
+        /// <summary>Liga o atraso inicial por posição (<see cref="InitialOffset"/>); os testes o desligam para ter horários exatos.</summary>
+        public static bool StaggerStart = true;
         static bool hasEffectFocus;
 
         static readonly List<Entry> Entries = new List<Entry>();
@@ -107,6 +109,7 @@ namespace Uninarok.MapLife
         public static void Clear()
         {
             ClearEffects();
+            MapTexturePending.Clear();
             for (int i = 0; i < Entries.Count; i++)
                 if (Entries[i].system != null) DestroyObject(Entries[i].system.gameObject);
             Entries.Clear();
@@ -208,6 +211,8 @@ namespace Uninarok.MapLife
 
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.sharedMaterial = MaterialFor(emitter);
+            var copy = emitter;   // a textura pode chegar depois (carregamento assíncrono): o material é refeito com ela
+            MapTexturePending.Watch(() => textureLookup, emitter.texture, renderer, tex => MaterialWith(copy, tex));
 
             go.SetActive(true);
             return ps;
@@ -262,15 +267,30 @@ namespace Uninarok.MapLife
                 if (m == null || !effects.Has(m.preset)) continue;
                 if (!durations.TryGetValue(m.preset, out int duration)) durations[m.preset] = duration = effects.DurationMs(m.preset);
                 int interval = IntervalMs(m.delay);
+                uint wait = duration > 0 ? (uint)Mathf.Max(interval, duration) : 0u;
+                var position = m.transform.position;
                 launches[launchCount++] = new Launch
                 {
-                    preset = m.preset, position = m.transform.position, due = now,
-                    wait = duration > 0 ? (uint)Mathf.Max(interval, duration) : 0u,
+                    preset = m.preset, position = position, due = now + (StaggerStart ? InitialOffset(position, wait > 0u ? wait : (uint)interval) : 0u),
+                    wait = wait,
                 };
             }
             effectPlayer = effects;
             effectGroup = group;
             return launchCount;
+        }
+
+        /// <summary>
+        /// Atraso do primeiro lançamento de um marcador, de 0 a <paramref name="period"/> ms, derivado da posição (determinístico, sem sorteio
+        /// em tempo de execução): marcadores vizinhos não soltam o efeito juntos. Posição na origem dá 0.
+        /// </summary>
+        public static uint InitialOffset(Vector3 position, uint period)
+        {
+            if (period == 0u) return 0u;
+            int x = Mathf.RoundToInt(position.x * 100f), y = Mathf.RoundToInt(position.y * 100f), z = Mathf.RoundToInt(position.z * 100f);
+            uint h = unchecked((uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(z * 83492791));
+            h ^= h >> 15; h = unchecked(h * 2246822519u); h ^= h >> 13;
+            return h % period;
         }
 
         /// <summary>
@@ -320,9 +340,10 @@ namespace Uninarok.MapLife
             return curve;
         }
 
-        static Material MaterialFor(in MapEmitter emitter)
+        static Material MaterialFor(in MapEmitter emitter) => MaterialWith(emitter, ResolveTexture(emitter.texture));
+
+        static Material MaterialWith(in MapEmitter emitter, Texture2D texture)
         {
-            Texture2D texture = ResolveTexture(emitter.texture);
             var pool = materials ?? OwnMaterials();
             if (pool == null) return null;
             return pool.Get(texture, (byte)emitter.srcMode, (byte)emitter.destMode, EffectFacing.Ground, false, 0f, out _, overlay: !emitter.zEnable);

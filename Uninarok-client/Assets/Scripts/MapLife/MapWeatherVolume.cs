@@ -282,6 +282,9 @@ namespace Uninarok.MapLife
                 renderer.velocityScale = 0f;
             }
             renderer.sharedMaterial = MaterialFor(s, effectId);
+            var layer = s;   // a textura pode chegar depois (carregamento assíncrono)
+            if (!(effectId == MapAtmosphere.Rain && string.IsNullOrEmpty(layer.texturePath)))
+                MapTexturePending.Watch(() => textureLookup, layer.texturePath, renderer, tex => MaterialWith(layer, tex));
 
             go.SetActive(true);
             return ps;
@@ -292,9 +295,10 @@ namespace Uninarok.MapLife
         static ParticleSystem.MinMaxCurve Range(float min, float max) =>
             new ParticleSystem.MinMaxCurve { mode = ParticleSystemCurveMode.TwoConstants, constantMin = min, constantMax = max };
 
-        static Material MaterialFor(WeatherLayerSettings s, int effectId)
+        static Material MaterialFor(WeatherLayerSettings s, int effectId) => MaterialWith(s, ResolveTexture(s, effectId));
+
+        static Material MaterialWith(WeatherLayerSettings s, Texture2D texture)
         {
-            Texture2D texture = ResolveTexture(s, effectId);
             var pool = materials ?? OwnMaterials();
             if (pool == null) return null;
             return pool.Get(texture, (byte)s.blend.x, (byte)s.blend.y, EffectFacing.Ground, false, 0f, out _, overlay: true);

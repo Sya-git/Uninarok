@@ -108,6 +108,7 @@ namespace Uninarok.MapLife
 
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.sharedMaterial = MapCloudField.PuffMaterial(StarTexturePath, 5, 2, "estrela");   // aditivo
+            MapCloudField.WatchPuff(StarTexturePath, renderer, 5, 2);
 
             go.SetActive(true);
             system.Play();

@@ -39,12 +39,17 @@ namespace Uninarok.MapLife.Tests
         }
 
         [SetUp]
-        public void SetUp() => _root = new GameObject("emitters-test");
+        public void SetUp()
+        {
+            _root = new GameObject("emitters-test");
+            MapEmitters.StaggerStart = false;   // horários exatos; o teste do atraso inicial a liga
+        }
 
         [TearDown]
         public void TearDown()
         {
             MapEmitters.ClearEffects();
+            MapEmitters.StaggerStart = true;
             Object.DestroyImmediate(_root);
         }
 
@@ -182,17 +187,35 @@ namespace Uninarok.MapLife.Tests
             Assert.AreEqual(2, player.Plays.Count);
         }
 
-        // FR-17: a fumaça das chaminés (44) tem 150 ticks de 16 ms = 2400 ms na tabela (SkillDataReferenceTests prova o valor);
-        // com ela o efeito relança a cada 2400 ms, pois Delay 40 / 60 s = 667 ms é menor que a duração
+        // FR-17: a fumaça das chaminés (44) tem 450 ticks de 16 ms = 7200 ms na tabela (SkillDataReferenceTests prova o valor);
+        // com ela o efeito relança a cada 7200 ms, pois Delay 40 / 60 s = 667 ms é menor que a duração
         [Test]
         public void Effects_ChimneySmokeWithItsRealDuration_RepeatsEveryDuration()
         {
             var player = new FakePlayer();
             player.Known.Add(44);
-            player.Durations[44] = 2400;
+            player.Durations[44] = 7200;
             MapEmitters.BuildEffects("prontera", new[] { Marker(44, 40f, Vector3.zero) }, player, 0u);
             for (uint t = 0u; t <= 12000u; t += 100u) MapEmitters.TickEffects(t);
-            Assert.AreEqual(6, player.Plays.Count, "lançamentos em 0, 2400, 4800, 7200, 9600 e 12000 ms");
+            Assert.AreEqual(2, player.Plays.Count, "lançamentos em 0 e 7200 ms");
+        }
+
+        // Marcadores em posições diferentes não lançam juntos: o primeiro lançamento tem atraso derivado da posição (0 a 7200 ms)
+        [Test]
+        public void Effects_MarkersAtDifferentPositions_StartAtDifferentTimes()
+        {
+            var player = new FakePlayer();
+            player.Known.Add(44);
+            player.Durations[44] = 7200;
+            var markers = new[] { Marker(44, 40f, new Vector3(3f, 0f, 5f)), Marker(44, 40f, new Vector3(9f, 0f, 1f)), Marker(44, 40f, new Vector3(20f, 2f, 7f)) };
+            MapEmitters.StaggerStart = true;
+            MapEmitters.BuildEffects("prontera", markers, player, 0u);
+            var first = new System.Collections.Generic.HashSet<uint>();
+            for (var i = 0; i < markers.Length; i++) first.Add(MapEmitters.InitialOffset(markers[i].transform.position, 7200u));
+            Assert.Greater(first.Count, 1, "os atrasos iniciais diferem");
+            foreach (var o in first) Assert.Less(o, 7200u);
+            Assert.AreEqual(0u, MapEmitters.InitialOffset(Vector3.zero, 7200u));
+            Assert.AreEqual(MapEmitters.InitialOffset(markers[0].transform.position, 7200u), MapEmitters.InitialOffset(markers[0].transform.position, 7200u));
         }
 
         [Test]

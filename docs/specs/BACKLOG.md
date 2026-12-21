@@ -220,7 +220,6 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0006 FR-29) `RoEmitterDedupe` não está ligado ao runtime: nenhum emissor foi descartado em prontera; ligar quando houver um caso de duplicata real.
 - (SPEC-0006 FR-17, SPEC-0012 Efeitos) Os parâmetros A a D do marcador de efeito do RSW não chegam ao efeito: pede um campo novo na família de efeitos.
 - (SPEC-0006 FR-29) Campos do emissor do `effecttool` ainda ignorados: `billboardOff`, `rotateAngle`, `scale` e `eternity`.
-- (SPEC-0006 FR-17) Os marcadores do RSW não sorteiam atraso inicial: todos disparam juntos ao entrar no raio.
 - (SPEC-0006 FR-30) As 6 texturas de estrela não cintilam como no original.
 - (SPEC-0006 FR-30) `BG_Fog` do `mapskydata` não é desenhada.
 - (SPEC-0006) Mapas convertidos antes das regras atuais, fora de prontera, izlude, iz_int, icecastle, jor_back3, 1@iwp, prt_fild08 e schg_dun01, estão com `RulesVersion` desatualizado: reconverter com `Convert All Maps` quando quiser.

@@ -183,7 +183,9 @@ namespace Uninarok.World.View
                 _lastEmitterFocus = focus;
                 MapEmitters.UpdateFocus(focus, cellSize);
             }
-            MapEmitters.TickEffects(_now());
+            uint now = _now();
+            MapEmitters.TickEffects(now);
+            MapTexturePending.Tick(now);
         }
 
         /// <summary>Troca de mapa ou fim da sessão (<c>LeaveMap</c>): termina e destrói tudo o que era do mapa.</summary>

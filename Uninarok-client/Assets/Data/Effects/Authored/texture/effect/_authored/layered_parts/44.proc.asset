@@ -18,10 +18,8 @@ MonoBehaviour:
   FrameCount: 0
   Layers: []
   Keys: []
-  TextureNames:
-  - texture/effect/smoke1.bmp
-  Textures:
-  - {fileID: 2800000, guid: c3a6273b357cbcd45b6b68f893444ecf, type: 3}
+  TextureNames: []
+  Textures: []
   Authored:
     Facing: 0
     Texture: -1
@@ -84,9 +82,9 @@ MonoBehaviour:
   SpriteAction: 0
   Model: {fileID: 0}
   Doubtful:
-  - 'LengthTicks: 150, fumaca da chamine (EF_SMOKE, 44): valores proprios, roBrowser so da a textura smoke1.bmp, a verificar'
-  - 'Parts[0]: particulas de textura smoke1.bmp, alpha misturado, sobem 0,08 a 0,14 RO por tick, a verificar'
-  - 'Marcador A a D do RSW: nao lidos (o efeito autorado nao recebe parametros), a verificar'
+  - 'Parts[0]: rustnarok 5f860af prims/map_looks.rs (EF_SMOKE): sprite \uAD74\uB69D\uC5F0\uAE30, ciclo de 50 ticks medido no video do cliente (0,80 s)'
+  - 'Parts[0].Count: 2 fixo; o cliente sorteia 1 a 4 baforadas por ciclo (media 2,1), a verificar'
+  - 'Marcador A a D do RSW: nao lidos (o cliente nao os usa no EF_SMOKE, rustnarok map_looks.rs)'
   Row:
     Space: 0
     AttachedEntity: 0
@@ -230,30 +228,30 @@ MonoBehaviour:
     - rid: 3320686967181803618
       type: {class: LayeredPartsParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
       data:
-        LengthTicks: 150
+        LengthTicks: 450
         FollowsAnchor: 0
         Parts:
         - Kind: 4
-          Texture: 0
-          SpriteName: 
+          Texture: -1
+          SpriteName: "\uAD74\uB69D\uC5F0\uAE30"
           FrameMs: 0
           PulseTicks: 0
           FirstTick: 0
-          EveryTicks: 20
-          LastTick: 100
-          Count: 1
-          LifeTicks: 90
+          EveryTicks: 50
+          LastTick: 400
+          Count: 2
+          LifeTicks: 50
           Alpha:
-            Step: 10
-            Max: 110
-            FallStep: 2
-            RiseTicks: 11
-            FallFrom: 40
-          Color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+            Step: 255
+            Max: 255
+            FallStep: 15
+            RiseTicks: 1
+            FallFrom: 34
+          Color: {r: 1, g: 1, b: 1, a: 1}
           Additive: 0
           Overlay: 0
           Screen: 0
-          Lift: 0
+          Lift: 9
           LiftSpeed: 0
           LiftCurve: 0
           Half: {x: 0, y: 0}
@@ -283,23 +281,23 @@ MonoBehaviour:
           TurnPerTick: 0
           Around:
             Min: 0
-            Max: 1
+            Max: 0
           Tilt:
             Min: 0
             Max: 0
           Run:
             Min: 0
-            Max: 0.02
+            Max: 0.13
           Rise:
-            Min: 0.08
-            Max: 0.14
+            Min: 0.29
+            Max: 0.5
           Scale:
             Min: 1.5
-            Max: 2.5
+            Max: 1.5
           RunDragTicks: 0
           RiseDragTicks: 0
           Bounce: 0
           ShrinkTicks: 0
-          SpinPerTick: 0.5
+          SpinPerTick: 0.75
           ColorB: {r: 0, g: 0, b: 0, a: 0}
           ColorTicks: 0

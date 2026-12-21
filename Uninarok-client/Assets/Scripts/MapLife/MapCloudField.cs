@@ -162,6 +162,8 @@ namespace Uninarok.MapLife
 
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.sharedMaterial = MaterialFor(s);
+            var layer = s;   // a textura pode chegar depois (carregamento assíncrono)
+            MapTexturePending.Watch(() => textureLookup, layer.texturePath, renderer, tex => MaterialWith(layer, tex));
 
             go.SetActive(true);
             system.Play();
@@ -180,9 +182,10 @@ namespace Uninarok.MapLife
         static ParticleSystem.MinMaxCurve Range(float min, float max) =>
             new ParticleSystem.MinMaxCurve { mode = ParticleSystemCurveMode.TwoConstants, constantMin = min, constantMax = max };
 
-        static Material MaterialFor(CloudLayerSettings s)
+        static Material MaterialFor(CloudLayerSettings s) => MaterialWith(s, ResolveTexture(s.texturePath));
+
+        static Material MaterialWith(CloudLayerSettings s, Texture2D texture)
         {
-            Texture2D texture = ResolveTexture(s.texturePath);
             var pool = materials ?? OwnMaterials();
             if (pool == null) return null;
             return pool.Get(texture, (byte)s.blend.x, (byte)s.blend.y, EffectFacing.Ground, false, 0f, out _, overlay: false);
@@ -204,13 +207,20 @@ namespace Uninarok.MapLife
         /// Material de efeito para outro sistema do céu (as estrelas do <c>MapSky</c>), pela mesma busca de textura e o mesmo
         /// disco macio de reserva; <paramref name="what"/> entra no aviso único por arquivo.
         /// </summary>
-        internal static Material PuffMaterial(string path, byte srcBlend, byte dstBlend, string what)
+        internal static Material PuffMaterial(string path, byte srcBlend, byte dstBlend, string what) =>
+            PuffMaterialWith(ResolveTexture(path, what), srcBlend, dstBlend);
+
+        /// <summary>O mesmo material de <see cref="PuffMaterial"/> com a textura já em mãos (a que chegou depois).</summary>
+        internal static Material PuffMaterialWith(Texture2D texture, byte srcBlend, byte dstBlend)
         {
-            Texture2D texture = ResolveTexture(path, what);
             var pool = materials ?? OwnMaterials();
             if (pool == null) return null;
             return pool.Get(texture, srcBlend, dstBlend, EffectFacing.Ground, false, 0f, out _, overlay: false);
         }
+
+        /// <summary>Registra o renderer para trocar o material quando a textura de <paramref name="path"/> chegar (carregamento assíncrono).</summary>
+        internal static void WatchPuff(string path, Renderer renderer, byte srcBlend, byte dstBlend) =>
+            MapTexturePending.Watch(() => textureLookup, path, renderer, tex => PuffMaterialWith(tex, srcBlend, dstBlend));
 
         static Texture2D ResolveTexture(string path, string what = "nuvem")
         {

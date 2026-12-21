@@ -25,7 +25,7 @@ namespace Uninarok.World.PlayTests
         const string EffectSettingsPath = "Assets/Settings/Effects/EffectSettings.asset";
         const int WarmUpFrames = 30;
         const int AllocFrames = 60;
-        const float Window = 7f;   // s do relógio do jogo: quase três ciclos de 2400 ms da fumaça
+        const float Window = 16f;   // s do relógio do jogo: o ciclo da fumaça é 7200 ms e o primeiro lançamento atrasa até 7200 ms (InitialOffset)
 
         WorldBootstrapPlayTests.Rig _rig;
         int _noCarrierWarnings;
@@ -118,8 +118,11 @@ namespace Uninarok.World.PlayTests
             }
             Debug.Log($"[MapEmitterPlay] {Map}: emissores {MapEmitters.Count}, marcadores de efeito {MapEmitters.EffectCount}, pontos que tocaram {lastAge.Count}, repetições em {Window} s: {repeats}");
             Assert.Greater(lastAge.Count, 0, "a fumaça toca em prontera");
-            Assert.Greater(repeats, 0, "a fumaça repete dentro do intervalo (três ciclos do efeito 44)");
+            Assert.Greater(repeats, 0, "a fumaça repete dentro do intervalo (dois ciclos do efeito 44)");
 #endif
+
+            // as texturas dos emissores chegam do catálogo (assíncrono): depois da janela nenhuma espera mais, e a smoke1.bmp não ficou no disco macio
+            Assert.AreEqual(0, MapTexturePending.Count, "nenhuma textura de efeito ficou pendente");
 
             // Parado, depois do aquecimento: GC.GetAllocatedBytesForCurrentThread por quadro tem de ser 0.
             long maxDelta = 0;
