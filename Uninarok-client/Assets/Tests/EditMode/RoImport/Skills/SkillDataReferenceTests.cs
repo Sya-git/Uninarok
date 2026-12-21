@@ -209,6 +209,16 @@ namespace Uninarok.RoImport.Tests
             Assert.That(Data.Report.Problems("effect part paths without an asset"), Is.Empty);
         }
 
+        // SPEC-0006 FR-17 (D40): a fumaça das chaminés (44, EF_SMOKE) é autorada; o 974 segue sem efeito
+        [Test]
+        public void Fr17_ChimneySmoke44_HasAnAuthoredRow_And974DoesNot()
+        {
+            Assert.IsTrue(Db.TryGetEffect(44, out EffectEntry entry), "id 44 has a row");
+            Assert.AreEqual(1, entry.PartCount);
+            Assert.IsFalse(Db.TryGetEffect(974, out _), "id 974 has no effect");
+            Assert.That(Data.Report.Problems("effect part paths without an asset"), Is.Empty);
+        }
+
         [Test]
         public void Fr4_TwoIds_ThatShareAnStr_ReferenceTheSamePath()
         {
