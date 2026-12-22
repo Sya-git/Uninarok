@@ -49,6 +49,9 @@ namespace Uninarok.World.Tests
 
         public void Stop(int token) => Stopped.Add(token);
 
+        public readonly List<(int Token, float Seconds)> Sought = new List<(int, float)>();
+        public void Seek(int token, float seconds) => Sought.Add((token, seconds));
+
         public bool UsesHits(string asset) => asset != null && HitAssets.Contains(asset);
 
         public bool TryGetHitTime(int token, int hit, out float seconds)

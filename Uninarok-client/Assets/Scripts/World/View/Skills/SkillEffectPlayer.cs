@@ -181,6 +181,11 @@ namespace Uninarok.World.View
             return TryResolve(token, out int slot) && EffectSystem.TryGetHitTime(_slots[slot].Handle, hit, out seconds);
         }
 
+        public void Seek(int token, float seconds)
+        {
+            if (TryResolve(token, out int slot)) EffectSystem.Seek(_slots[slot].Handle, seconds);
+        }
+
         public void Stop(int token)
         {
             if (!TryResolve(token, out int slot)) return;

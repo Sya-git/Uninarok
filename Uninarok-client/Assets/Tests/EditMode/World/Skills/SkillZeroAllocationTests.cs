@@ -36,6 +36,8 @@ namespace Uninarok.World.Tests
             public readonly int[] ByMode = new int[Modes];
             int _hitStarts;
 
+            public void Seek(int token, float seconds) { }
+
             public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop)
             {
                 Starts++;

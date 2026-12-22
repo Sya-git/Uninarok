@@ -49,6 +49,25 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
+        public void ThePortalIsBornWithItsCopiesAlreadyAged()
+        {
+            _rig.Dispose();
+            var db = new EffectDbBuilder()
+                .Effect(MapPortals.PortalEffect, EffectDbBuilder.Part("ring", duration: 4000, duplicates: 4, interval: 1000)).Build();
+            _rig = new MomentsRig(db);
+            _portals = new MapPortals(_rig.Moments);
+
+            _portals.Observe(10, 45, 150, 180, _rig.Now);
+            _rig.Step(32);
+
+            Assert.AreEqual(4, _rig.Fx.Of("ring").Count, "as quatro cópias no primeiro quadro");
+            Assert.AreEqual(4, _rig.Fx.Sought.Count);
+            Assert.AreEqual(3.03f, _rig.Fx.Sought[0].Seconds, 0.05f);
+            Assert.AreEqual(1.03f, _rig.Fx.Sought[2].Seconds, 0.05f);
+            Assert.AreEqual(0.03f, _rig.Fx.Sought[3].Seconds, 0.05f, "a última nasce nova");
+        }
+
+        [Test]
         public void Job139DoesNothing()
         {
             _portals.Observe(11, 139, 150, 180, _rig.Now);

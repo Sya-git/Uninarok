@@ -5,7 +5,7 @@ namespace Uninarok.World.View
 {
     /// <summary>
     /// Os portais do mapa (SPEC-0006 FR-16, PLAN-0006 4.17): uma entidade de job 45 toca o efeito 321 em laço na célula dela,
-    /// uma vez por id; o job 139 (portal oculto) não gera nada. Quando a entidade some ou o mapa muda, o grupo do efeito acaba.
+    /// uma vez por id, já completo (como no cliente, sem esperar os anéis entrarem um a um); o job 139 (portal oculto) não gera nada. Quando a entidade some ou o mapa muda, o grupo do efeito acaba.
     /// O sprite do job 45 continua sem desenho (SPEC-0009 FR-2): só o efeito aparece. Só a thread principal.
     /// </summary>
     public sealed class MapPortals
@@ -37,7 +37,7 @@ namespace Uninarok.World.View
             int group = _moments.BeginGroup();
             if (group < 0) return; // sem grupo livre: um laço sem quem o termine não é iniciado
             _groups.Add(unitId, group);
-            _moments.StartEffect(PortalEffect, new SkillPlace(SkillPlaceKind.Cell, x: x, y: y), now, group, loop: true, unit: true);
+            _moments.StartEffect(PortalEffect, new SkillPlace(SkillPlaceKind.Cell, x: x, y: y), now, group, loop: true, unit: true, warm: true);
         }
 
         /// <summary>A entidade saiu da lista do servidor: termina o grupo dela (se houver).</summary>
