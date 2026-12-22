@@ -182,8 +182,8 @@ namespace Uninarok.Effects.Tests
                 EffectVertex b = vb[2 * i], t = vb[2 * i + 1];
                 Assert.AreEqual(i / 20f, b.Uv.x, 1e-6f, "bottom u " + i);
                 Assert.AreEqual(i / 20f, t.Uv.x, 1e-6f, "top u " + i);
-                Assert.AreEqual(1f, b.Uv.y, "bottom v");
-                Assert.AreEqual(0f, t.Uv.y, "top v");
+                Assert.AreEqual(0f, b.Uv.y, "bottom v: base da imagem");
+                Assert.AreEqual(1f, t.Uv.y, "top v: topo da imagem");
                 Assert.AreEqual(0f, b.Position.y, 1e-6f, "bottom ring y 0");
                 Assert.AreEqual(0.55f, t.Position.y, 1e-6f, "top ring at Height");
                 Assert.AreEqual(1f, new Vector2(b.Position.x, b.Position.z).magnitude, 1e-5f, "bottom radius");

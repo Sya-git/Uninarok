@@ -87,8 +87,8 @@ MonoBehaviour:
       m_RotationOrder: 4
     StartMin: {x: -1.2, y: -1.2, z: 0}
     StartMax: {x: 1.2, y: 1.2, z: 0}
-    EndMin: {x: 0, y: 0, z: 0}
-    EndMax: {x: 0, y: 0, z: 1.8}
+    EndMin: {x: 0, y: 0, z: 2}
+    EndMax: {x: 0, y: 0, z: 4}
     Motion:
       serializedVersion: 2
       m_Curve:
@@ -143,7 +143,7 @@ MonoBehaviour:
   - 'MaxAlpha: 1, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'Alpha: 0 at t 0, 1 at t 0.25, 1 at t 0.75, 0 at t 1, linear segments, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'StartMin/StartMax: x and y in [-1.2, 1.2] cells, z 0 (lead had [-3, 3]); estimate: the glow stays inside the smaller disc (owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
-  - 'EndMin/EndMax: x and y 0, z in [0, 1.8] cells (lead had [0, 4]: poszEndRandMiddle 2 +- poszEndRand 2, posxEnd/posyEnd unset = 0); the sparks rise while closing in on the centre; estimate: the longest tracks in the owner video of the original client (2026-12-21) rise about 1.5 times the start spread, so 1.5 x 1.2 cells; [0, 0.4] kept them on the ground (owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
+  - 'EndMin/EndMax: x and y 0, z in [2, 4] cells: every spark rises while closing in; upper bound from the lead (poszEnd 2 +- 2), lower bound fitted to the owner review in game (2026-12-22; PLAN-0006 4.17) (lead)'
   - 'Motion: linear, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'Length: 1 s, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'SrcBlend/DstBlend: SrcAlpha / One (5 / 2), the lead''s blendMode 2 converted by hand, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'

@@ -358,8 +358,8 @@ namespace Uninarok.Effects
         /// Writes a cylinder strip from <paramref name="c"/> (units, object space, plan 4.5): vertex 2i is bottom ring
         /// point i (y 0, radius Bottom), 2i + 1 the top point i (y Height, radius Top), i = 0..Sides (the last repeats
         /// the first position with u = RepeatU); point i at angle 2πi / Sides − AngleDegrees, so a positive angle turns
-        /// the strip like <c>Quaternion.Euler(0, angle, 0)</c>; u = i / Sides × <paramref name="repeatU"/>, v 1 at the
-        /// bottom and 0 at the top.
+        /// the strip like <c>Quaternion.Euler(0, angle, 0)</c>; u = i / Sides × <paramref name="repeatU"/>, v 0 at the
+        /// anel de baixo e 1 no de cima (no Unity v 0 é a base da imagem: a base da chama do <c>ring_blue</c> fica embaixo).
         /// </summary>
         public void WriteCylinder(int submesh, in CylinderSample c, float repeatU)
         {
@@ -372,8 +372,8 @@ namespace Uninarok.Effects
             {
                 float a = start + i * step, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
                 float u = (float)i / sides * repeatU;
-                vertices[v] = new EffectVertex(new Vector3(cos * c.Bottom, 0f, sin * c.Bottom), color, new Vector2(u, 1f));
-                vertices[v + 1] = new EffectVertex(new Vector3(cos * c.Top, c.Height, sin * c.Top), color, new Vector2(u, 0f));
+                vertices[v] = new EffectVertex(new Vector3(cos * c.Bottom, 0f, sin * c.Bottom), color, new Vector2(u, 0f));
+                vertices[v + 1] = new EffectVertex(new Vector3(cos * c.Top, c.Height, sin * c.Top), color, new Vector2(u, 1f));
             }
         }
 
