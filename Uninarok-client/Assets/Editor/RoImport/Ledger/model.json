@@ -1,6 +1,21 @@
 {
     "entries": [
         {
+            "Source": "model/comodo/lava_s_01.rsm",
+            "SourceHash": "df6c35603771959fc450bba10fafd244c4c774549567d74919f9c20d8ab08ae1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/comodo/lava_s_01.prefab",
+                "Assets/Art/Imported/model/comodo/lava_s_01/lava_s_01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/comodo/comodo_s_02.bmp",
+                    "Hash": "316f3bfb3c402a62c458d357be35a1a584fbfeaae98491042f05b1dafb23dd3e"
+                }
+            ]
+        },
+        {
             "Source": "model/dewata/다약화로01.rsm",
             "SourceHash": "56e79720aae20cd83aa3bc3b3db431d4bb8e7e357bf2d5321887916a97bbdfaf",
             "Rules": 1,
@@ -21,6 +36,21 @@
             ]
         },
         {
+            "Source": "model/eclage/타워_퀼트천.rsm",
+            "SourceHash": "d7174d81df59204a6e552d2ebf12b0700cc6069a2ad8491529a98c2d3b8a221a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/eclage/타워_퀼트천.prefab",
+                "Assets/Art/Imported/model/eclage/타워_퀼트천/Line01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/eclage/ecl_wood04.bmp",
+                    "Hash": "5890ae6b6b63418a6841a2efbdcfab14b79df1e6ee2e6e3aa01b393450b6d2aa"
+                }
+            ]
+        },
+        {
             "Source": "model/event/3차전직_기둥01.rsm",
             "SourceHash": "0b258a53bdc6ab4551de3c611f8ba80228ffd809f730dfb4a491c96f406e4be0",
             "Rules": 1,
@@ -32,6 +62,30 @@
                 {
                     "Source": "texture/event/3rd_pilar01.bmp",
                     "Hash": "4dd3f08f38ed5f91bd97878c8b2ad2d4b619d9b67937cccbd42579a2c0565e57"
+                }
+            ]
+        },
+        {
+            "Source": "model/event/comotent.rsm",
+            "SourceHash": "3acb1de23dbed1a0e25986878077559f884295832edb07daab3affc10dc6b540",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/event/comotent.prefab",
+                "Assets/Art/Imported/model/event/comotent/Object001.asset",
+                "Assets/Art/Imported/model/event/comotent/camp_mtent.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/camp/camp_mtent01.bmp",
+                    "Hash": "0e162a0af4224b7892d8a1ef1e3b198542c785e0edd643bb25f05821f49e32e8"
+                },
+                {
+                    "Source": "texture/camp/camp_mtent02.bmp",
+                    "Hash": "59070b5d2e78d632bb6fcb4c9de7b2ee87141f2013b944477f3cf6ea59f18ee0"
+                },
+                {
+                    "Source": "texture/event/fa_day.bmp",
+                    "Hash": "70ced50edb70461853cf4f492958a0ce4852921eb6ff21e69af6bc741bad247f"
                 }
             ]
         },
@@ -436,6 +490,44 @@
             ]
         },
         {
+            "Source": "model/나무잡초꽃/나무06.rsm",
+            "SourceHash": "8f030f79923bc6bd918cec27566c25f3aafc0891d8646a8dd5495697e4155cea",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/나무06.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/나무06/Object01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/pron-leaf_2.bmp",
+                    "Hash": "a324bdf8e27c4febf4c202da6d38e4769c3b4e935afa26bdb87193c7c1268f7e"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/나무07.rsm",
+            "SourceHash": "f3a8cbf7b42fdfeec985be901fe054294d7a25a4478eea59cdb59cd6560e5955",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/나무07.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/나무07/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/ge_tree1_01.bmp",
+                    "Hash": "265a60ae0b215e7123854cb9419edee065d133591ae895ac4cacfc28ee6c8a7f"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/ge_tree1_02.bmp",
+                    "Hash": "d7f9a5263a171ddcd6db09d169988b85bac0d66619ca8f9381d9be2dea2ea870"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/ge_tree1_04.bmp",
+                    "Hash": "2b37c7f3118892b31e662d40e1ad41711a42e6d8a48834b436cd3cb1e93e8348"
+                }
+            ]
+        },
+        {
             "Source": "model/나무잡초꽃/나무기둥01.rsm",
             "SourceHash": "aeee618b482056b74c1115f12a4f28f00229e1ec01173d39980825f3cfda2925",
             "Rules": 1,
@@ -481,6 +573,21 @@
                 {
                     "Source": "texture/나무잡초꽃/mo-tree-block.bmp",
                     "Hash": "ab4ee6dff9258a36105afb7a495b0d03c6f016cd5f951075818784bfecfea44c"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/나무조각01.rsm",
+            "SourceHash": "5c946fa0f77707998ac066a6db453a1176bdb7a00f15bada256345c6f11fe3c1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/나무조각01.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/나무조각01/Cylinder02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/prt-fie-tree1.bmp",
+                    "Hash": "a0134988b2315971607d4474008fa78a8181cb3f815ac0435ff6596dcbc328e2"
                 }
             ]
         },
@@ -534,6 +641,36 @@
                 {
                     "Source": "texture/나무잡초꽃/mo-v-1.bmp",
                     "Hash": "c8090d612e367e5544e1b4f2b0900b6e9f891c635dd29fe94f9def297a6cb6e7"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/넝쿨02.rsm",
+            "SourceHash": "ebebe7875d77aa97c6a1806c79bd5c39388a3898b2bbe7ed5c3237907fb13477",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/넝쿨02.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/넝쿨02/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/mo-v-2.bmp",
+                    "Hash": "14c44011a56c3b6eef4330a207d9eb095de5b9d769d436223b2f83e542ac8bd8"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/넝쿨03.rsm",
+            "SourceHash": "52a447654dd223e32ebb3242c83479f1f1b09f8b64a8ae3e6fd311d8e1dd14a9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/넝쿨03.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/넝쿨03/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/mo-v-3.bmp",
+                    "Hash": "9a0321e576d1c44db9b5af5e82e5a64bd1d5aca8102185fd84bf76f5f0bc6758"
                 }
             ]
         },
@@ -636,6 +773,21 @@
             ]
         },
         {
+            "Source": "model/나무잡초꽃/버섯03.rsm",
+            "SourceHash": "7131de34b5e7b276492d0b0577f26d30243dc68181a79a54d22fd9f6583f917d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/버섯03.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/버섯03/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/p-ba.bmp",
+                    "Hash": "ad62dc92a1f25aa0ce8201d42534b548eab0d93289ba2e8cfcf55a9e386a224e"
+                }
+            ]
+        },
+        {
             "Source": "model/나무잡초꽃/선인장01.rsm",
             "SourceHash": "f172471c82d16dbf975faa775853a087cba1d22d5154211b1eb4c55c4051de44",
             "Rules": 1,
@@ -697,6 +849,169 @@
                 {
                     "Source": "texture/나무잡초꽃/moro_tree1_03.bmp",
                     "Hash": "fefdc244b61ad275caec856d204f82df3a50714f2514d61bde5ce93498cb75de"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/야자수02.rsm",
+            "SourceHash": "0a3655ef6acd8c34d290ed21e1fbab3e4da19e6b80fb1ae61aaffed61997dbbd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/야자수02.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/야자수02/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/mo-tree-leaf.bmp",
+                    "Hash": "a0cb9fc2c11c9a0f766e37e95f1bc659a27c6f1d89f5083e94982dd28e99d888"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/mo-tree.bmp",
+                    "Hash": "0a6cf2572f7b88e69fcc668a34558129515f27995850c739521526bd7f4e788f"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/해변마을 나무01.rsm",
+            "SourceHash": "d052070f9adcf8af7e421780dc2ebbe7d297a15e4432fa51a72acf79ec2f4945",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Cylinder02.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object19.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object20.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object24.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object42.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object43.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object44.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object45.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object46.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object47.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object48.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object49.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object50.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object51.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object52.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object53.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/Object54.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/해변마을 나무01.anim",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무01/해변마을 나무01.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/tree_01.bmp",
+                    "Hash": "693bf7bfb2c24556e028064bc54bfb7dee2424a417a2b3ead237061ab600cd47"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree_02.bmp",
+                    "Hash": "b60e6f001c57d82b8648bbeb52c4f61cfc8f4c59fa71d045da33729a4bec6cd6"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/해변마을 나무02.rsm",
+            "SourceHash": "7bdc7498d024f05a3bac36321c9c2fdc575bde925e5a351709f6bc81b906c069",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Cylinder02.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object05.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object06.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object19.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object20.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object21.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object22.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/Object23.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/해변마을 나무02.anim",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무02/해변마을 나무02.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/tree3_1.bmp",
+                    "Hash": "175bba1fa4088b34a5a54943835215edb7f908055cc737665095f38df62e1b58"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree3_3.bmp",
+                    "Hash": "40adf1fa8c51a6210d064620f81121b8e3db1eb9039528438f609b7cee54373c"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree3_4.bmp",
+                    "Hash": "2dfa1f60d9778a18b2dd9642a6c7e9d0be2c7db4a83ea8e55d1f9c348551513d"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree_02.bmp",
+                    "Hash": "b60e6f001c57d82b8648bbeb52c4f61cfc8f4c59fa71d045da33729a4bec6cd6"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/해변마을 나무03.rsm",
+            "SourceHash": "dd93fdc7f34897e9f5dfee143a9f4abb6792540e4a6db06bd87a2c8960a6d6c3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Cylinder02.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object02.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object03.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object04.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object05.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object06.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object07.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object08.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object09.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object10.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object11.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object12.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/Object13.asset",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/해변마을 나무03.anim",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을 나무03/해변마을 나무03.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/tree4_1.bmp",
+                    "Hash": "a9ebfb94b51d31b7e1c6361c057df047cdd28f16163134761047008dcf7199a5"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree4_2.bmp",
+                    "Hash": "2a2f9956fbcdb828e90563b682eced1e7fb126ef1b40b0e29df5474603b51182"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree4_3.bmp",
+                    "Hash": "e4703f108ad19cd70f9eb6b176c8eac6845b252ba8e8aa03fe9ca1dd12843a15"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/tree4_4.bmp",
+                    "Hash": "e6480ba879a81f83663c9712f56c71282a10bc09138fb58f2486d8216bbf6b3a"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/해변마을-넝쿨01.rsm",
+            "SourceHash": "739f2da345def68a976cd98fa45c20603ef730edb52af8784a63631a0af491bb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을-넝쿨01.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을-넝쿨01/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/tro_undbr01.bmp",
+                    "Hash": "8bdd86e2ae097b7cd6e0d7f71f87bd6ea36d97eaf447fa8da7f4265288619b2a"
+                }
+            ]
+        },
+        {
+            "Source": "model/나무잡초꽃/해변마을-덤불01.rsm",
+            "SourceHash": "8546963986460b6926b307269f65b2e95e356dc9c232be9b6f585629884d825b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을-덤불01.prefab",
+                "Assets/Art/Imported/model/나무잡초꽃/해변마을-덤불01/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/tro_undbr01.bmp",
+                    "Hash": "8bdd86e2ae097b7cd6e0d7f71f87bd6ea36d97eaf447fa8da7f4265288619b2a"
                 }
             ]
         },
@@ -853,6 +1168,21 @@
             ]
         },
         {
+            "Source": "model/내부소품/나무기둥2.rsm",
+            "SourceHash": "0b28c96143ee5efc80d593544b2e276945ca466ca254f13f46ff17703fb8b7a1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/나무기둥2.prefab",
+                "Assets/Art/Imported/model/내부소품/나무기둥2/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/tr3-side1.bmp",
+                    "Hash": "4209ec7b99fdb957ea81a1fb8022b1e1b172b394faff480cb54c4ffabea77914"
+                }
+            ]
+        },
+        {
             "Source": "model/내부소품/나무상자01.rsm",
             "SourceHash": "1dee79cbedd90d4296fcfed5225bdcd08978f67688b054ea27bbe2da8c322026",
             "Rules": 1,
@@ -996,6 +1326,27 @@
             ]
         },
         {
+            "Source": "model/내부소품/산호01.rsm",
+            "SourceHash": "0f9f3d1d0a39d129302ba6637284f1f4b12092b8623824d55e3fd17d09259b57",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/산호01.prefab",
+                "Assets/Art/Imported/model/내부소품/산호01/Cylinder01.asset",
+                "Assets/Art/Imported/model/내부소품/산호01/산호01.anim",
+                "Assets/Art/Imported/model/내부소품/산호01/산호01.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/trea-coral1.bmp",
+                    "Hash": "f058836ca9db5d8d04c1b5c0b254b356e1e145e537b1b360e6c8523997e81509"
+                },
+                {
+                    "Source": "texture/내부소품/trea-coral2.bmp",
+                    "Hash": "a49ba81811372095518bacef08cae749dbf32f53bd6249a5bf17a94b2053960d"
+                }
+            ]
+        },
+        {
             "Source": "model/내부소품/쇠사슬01.rsm",
             "SourceHash": "89eed0d5e169e4296ce15188b727d7921c0f531e1946c4cfb8ddde0887d57e65",
             "Rules": 1,
@@ -1045,6 +1396,21 @@
             ]
         },
         {
+            "Source": "model/내부소품/술통02.rsm",
+            "SourceHash": "2b1d1bd04ddfa6c15f4847937095cce164e9838c8bcf04a6562fc832435fc5eb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/술통02.prefab",
+                "Assets/Art/Imported/model/내부소품/술통02/Object03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/alde_para01.bmp",
+                    "Hash": "4d2fff8d049b410bd542d28bef38f2d1f23cbcd674e3297a9feb071c718507d8"
+                }
+            ]
+        },
+        {
             "Source": "model/내부소품/실내등6.rsm",
             "SourceHash": "aba7d03c0a846e5675eab1020e105d17db89dc81e0f3ee81d620199cd2ab6ede",
             "Rules": 1,
@@ -1079,6 +1445,29 @@
             ]
         },
         {
+            "Source": "model/내부소품/오크테이블.rsm",
+            "SourceHash": "06c9b99c730d31bdc528378d402a4cd861b9a79d23b80635feb2879cb16f621b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/오크테이블.prefab",
+                "Assets/Art/Imported/model/내부소품/오크테이블/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/okt-1.bmp",
+                    "Hash": "7c8b5b4f294f25871d679ddc414243042a24c4641ecc9b3afc9a3796d0f36047"
+                },
+                {
+                    "Source": "texture/내부소품/okt-2.bmp",
+                    "Hash": "d3ac3e7648026312059001a2794dee25b0b54cf40df3c9485476b49f7767bc32"
+                },
+                {
+                    "Source": "texture/내부소품/okt-3.bmp",
+                    "Hash": "86b1fbef4ee012c0d0e2a8544f49910dbe8aa6ede2b14bad4ddfeec37bd00440"
+                }
+            ]
+        },
+        {
             "Source": "model/내부소품/유리컵1.rsm",
             "SourceHash": "c13441894adfcbc5213e9bd21e8b9ebd9312c9ddc8822aa6c676d8e61463e819",
             "Rules": 1,
@@ -1094,6 +1483,29 @@
                 {
                     "Source": "texture/내부소품/cup1-side2.bmp",
                     "Hash": "f0fcf8d152dd38b57831c15f426bc5f90b5e0fb265ab74d84bdd2dbdb83c8cdd"
+                }
+            ]
+        },
+        {
+            "Source": "model/내부소품/의자3.rsm",
+            "SourceHash": "16e25206ea5ea29fd49a76e5e7396f5fbb85b343a447710c51d84f48cbcdf6bb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/의자3.prefab",
+                "Assets/Art/Imported/model/내부소품/의자3/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/ch3-side1.bmp",
+                    "Hash": "a9b8fe742dae8390ad7208744f236dc7139753d3a808b1e5712cff722ceba904"
+                },
+                {
+                    "Source": "texture/내부소품/ch3-side2.bmp",
+                    "Hash": "e742c01f0a97ecac3deee660c3da22721133efdf8c248d4eb0200b05218bb50c"
+                },
+                {
+                    "Source": "texture/내부소품/ch3-up.bmp",
+                    "Hash": "bafd19c2ecfe797fafb1e93f7230f9efd5ac7ccf4b4bd32c0863bc519b5ad95f"
                 }
             ]
         },
@@ -1144,6 +1556,79 @@
                 {
                     "Source": "texture/내부소품/ju-up.bmp",
                     "Hash": "c7eefc7b8b371dd88fe136be5914660d2691f42664e603a6f336fc628a88d8ef"
+                }
+            ]
+        },
+        {
+            "Source": "model/내부소품/테이블2.rsm",
+            "SourceHash": "1e5a035254fd30d62158b8aba90f1eb946ea08d1c533e694f2618fd9c228c037",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/테이블2.prefab",
+                "Assets/Art/Imported/model/내부소품/테이블2/Box04.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/mdesk1.bmp",
+                    "Hash": "e5eef8de7683505c338f149afae0d215a0db413f99ab8f65aa3c15721ce5509a"
+                },
+                {
+                    "Source": "texture/내부소품/mdesk2.bmp",
+                    "Hash": "60e1c273fdfcf276f1cbb57b5bc33c088b9bc5374b36cfa93f0ee3d37583e672"
+                },
+                {
+                    "Source": "texture/내부소품/mdesk3.bmp",
+                    "Hash": "ffa85ee69f1f3130ea17a4602532c164450b5fd5617d1ce2f10fcc132c3ec6aa"
+                }
+            ]
+        },
+        {
+            "Source": "model/내부소품/테이블3.rsm",
+            "SourceHash": "6fb8b5a2c879ea1ef65c3911bf05e5e85400e67d02ce72afa8537e83e3510b41",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/테이블3.prefab",
+                "Assets/Art/Imported/model/내부소품/테이블3/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/one2_01.bmp",
+                    "Hash": "45126bc681f33951da0d1dfc3d9283450043d3ac9f07fa53c60643fa0330ba1e"
+                },
+                {
+                    "Source": "texture/내부소품/one2_02.bmp",
+                    "Hash": "142ce51ff73490f8a95ffa4a3ab94a7afcca70f87aa369e4321b5e34ddf34d77"
+                },
+                {
+                    "Source": "texture/내부소품/one2_03.bmp",
+                    "Hash": "e8c4d5a4808c6e3270556d7d9d661055de1a377324badbff8da9a1d6610c068d"
+                }
+            ]
+        },
+        {
+            "Source": "model/내부소품/화분1.rsm",
+            "SourceHash": "0ce42480d83b2efb5d17c75d65f579fa4051388ee78a2f1f5d7baeaa4920dc94",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/내부소품/화분1.prefab",
+                "Assets/Art/Imported/model/내부소품/화분1/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/f-n1.bmp",
+                    "Hash": "96fb88a7fb68b5cb0719d08f1ea8d11fe06fb254f112a56f3f802b2a4a452859"
+                },
+                {
+                    "Source": "texture/내부소품/f-nan1.bmp",
+                    "Hash": "5b66f129d377c811ab3b44fdb672360d1016840dc763ae237d3ab8cacbbdbfd8"
+                },
+                {
+                    "Source": "texture/내부소품/f-side1.bmp",
+                    "Hash": "b6538b89830e52b3ec17cd40d3737a3230e1b838b0b7070aaf865174be2b9f61"
+                },
+                {
+                    "Source": "texture/내부소품/f-up.bmp",
+                    "Hash": "36789103f520ffb257acfa15d785d4e500764c5fcf2017b5e8574782a055b5c2"
                 }
             ]
         },
@@ -1591,6 +2076,21 @@
             ]
         },
         {
+            "Source": "model/외부소품/광산_레임버팀목.rsm",
+            "SourceHash": "f0d1b66061aaf58f852b6a51be721707e319d1f3636ddfaf0f3d30500c36c2e6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/광산_레임버팀목.prefab",
+                "Assets/Art/Imported/model/외부소품/광산_레임버팀목/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/m_rail01.bmp",
+                    "Hash": "5e60ddf510fb5003e3a8ec59e82fd3d171d53ebf13c21c3daab724715807b140"
+                }
+            ]
+        },
+        {
             "Source": "model/외부소품/나무다리01.rsm",
             "SourceHash": "9360a11af409f7c7e2a336a48300df5de4e20fa161be6793a75799749fcc203c",
             "Rules": 1,
@@ -1610,6 +2110,21 @@
                 {
                     "Source": "texture/외부소품/pron-b.bmp",
                     "Hash": "ec563c884bc47d57e1e35def491d03b9f39d6620023e1f84e10df0a5c4042aff"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/동굴리얼기둥.rsm",
+            "SourceHash": "ab6b054c06439db9ac7b99f462ffad410ee182e73c5654e168e2018e9254d3da",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/동굴리얼기둥.prefab",
+                "Assets/Art/Imported/model/외부소품/동굴리얼기둥/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/필드바닥/dong-ki.bmp",
+                    "Hash": "8bf9c1c4ffad801108b2bcd2b29ab1ee832f44338ad0715397a406c6299e74c1"
                 }
             ]
         },
@@ -1644,6 +2159,21 @@
                 {
                     "Source": "texture/외부소품/statue-support.bmp",
                     "Hash": "dc440ff2cd50723d62a14f49736a511b8d4cfc6aa9c797037ba96601e90b5f8e"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/만국기.rsm",
+            "SourceHash": "79e2d6d7228ed207fd7b6d5506e853fd11bc7e9f9c58e057328dff77b4d9f77b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/만국기.prefab",
+                "Assets/Art/Imported/model/외부소품/만국기/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/alde_entrance03.bmp",
+                    "Hash": "c64692adb3152b851dd585fd175ccfeb28a15c174515f9207548893b290ba958"
                 }
             ]
         },
@@ -1686,6 +2216,25 @@
             ]
         },
         {
+            "Source": "model/외부소품/버섯바위.rsm",
+            "SourceHash": "4bab9472419b7f935b28bab1dce301c93b2eece709e3c5e94b3baf81081df4e5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/버섯바위.prefab",
+                "Assets/Art/Imported/model/외부소품/버섯바위/Cylinder03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/du-ston-00.bmp",
+                    "Hash": "47f35ad474cd56aeb2a2b8213877eed365091a0733ecad4057a8e5388f369c47"
+                },
+                {
+                    "Source": "texture/외부소품/du-ston.bmp",
+                    "Hash": "617596be67e320ca7644eae0feb4c7e2199487a3859771e0322a7e068cfedefe"
+                }
+            ]
+        },
+        {
             "Source": "model/외부소품/벤치01.rsm",
             "SourceHash": "14f911e701bd424f486f7dc64ce450cd56b956a984f7e72bc952c165b7d8e566",
             "Rules": 1,
@@ -1705,6 +2254,85 @@
                 {
                     "Source": "texture/외부소품/pron-bench3.bmp",
                     "Hash": "cf3ea0d8786300df087168274c183944101987f77b88d333b48f085070a1f918"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/봉화대장작.rsm",
+            "SourceHash": "8f00cd5a2b11879527719dfa66be2e69a72fe8464f9040240c93813166544f94",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/봉화대장작.prefab",
+                "Assets/Art/Imported/model/외부소품/봉화대장작/Cylinder04.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/myo-orc4.bmp",
+                    "Hash": "ae074af66430a12423f62ceacf9685b1f9e759b0984b7f3a6fd15063d305eeb7"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/빨랫줄.rsm",
+            "SourceHash": "3c1771e7136356599f1dbc02b6d1d64aa29071fe9dcf38b74f2205601be1fe6c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/빨랫줄.prefab",
+                "Assets/Art/Imported/model/외부소품/빨랫줄/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/mo0-line.bmp",
+                    "Hash": "dd6c2c0c42bbb14780c28b123ab05791d397ce0285f171a054e59efc75add8db"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/빨랫줄2.rsm",
+            "SourceHash": "d17658f34d85c2fafc7799155f899806e4c9ca10501491b57d239f7fe63b57f7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/빨랫줄2.prefab",
+                "Assets/Art/Imported/model/외부소품/빨랫줄2/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/mo0-line2.bmp",
+                    "Hash": "354d5e5496bcb1dd27cf4b8f94ed28869a433210b4cfc5cb466e96bb4b9687fb"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/사막유적03.rsm",
+            "SourceHash": "9f72360959762f5ee924d99a2f8a1c5a9cb6721761390c94e042d9d584eaf616",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/사막유적03.prefab",
+                "Assets/Art/Imported/model/외부소품/사막유적03/Box06.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/mo-fie02.bmp",
+                    "Hash": "ed3bd7d53ec4af54b1d1aa98326e7480ffcd87466f71db8e65eadd66fdacaba7"
+                },
+                {
+                    "Source": "texture/외부소품/mo-fie03.bmp",
+                    "Hash": "b8ea73dff518c737ee06a3f3ba3c4f3215a0b3bfcddb6552646fdc57605ae6bc"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/사막유적기둥04.rsm",
+            "SourceHash": "76f98d4e81b6af7a45e2b9de6005085277616a760061f5ed6d53a1e23c6a09cd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/사막유적기둥04.prefab",
+                "Assets/Art/Imported/model/외부소품/사막유적기둥04/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/mo-fie02.bmp",
+                    "Hash": "ed3bd7d53ec4af54b1d1aa98326e7480ffcd87466f71db8e65eadd66fdacaba7"
                 }
             ]
         },
@@ -1747,6 +2375,139 @@
                 {
                     "Source": "texture/외부소품/pron-wag3.bmp",
                     "Hash": "75720e0f88f6a11d5505ad7445cb229c953616962157c6add05fc9e27aa6987a"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/알데바란보트상점.rsm",
+            "SourceHash": "05bd1e448088ceb02fb88bc5a90d6ac1aaa5dfed54b5a6cc699c7ec95562176c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/알데바란보트상점.prefab",
+                "Assets/Art/Imported/model/외부소품/알데바란보트상점/boat.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/boat_shop02.bmp",
+                    "Hash": "1a06f9c8f480e3532963771eb4e2c67d8424692a40fce4db3afd4acc8653fd41"
+                },
+                {
+                    "Source": "texture/외부소품/boat_shop03.bmp",
+                    "Hash": "2bbfecf3eacc4fab7ce131a977d0df0d2c66ed13c41206a12d0872cea3af3c13"
+                },
+                {
+                    "Source": "texture/외부소품/boat_shop04.bmp",
+                    "Hash": "94357b32c864a2b63041f1c3e485cc5f4c81c0154cdf4ea4d0e998a0c4990787"
+                },
+                {
+                    "Source": "texture/외부소품/boat_shop05.bmp",
+                    "Hash": "aa93fda693fb0ec0e8812b3c5a2bfc44cc0763b5f7904fa2704ee2024e2fbcf4"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/알데바란보트카펫.rsm",
+            "SourceHash": "bcc3a36389afd118523831a9f08ef909fca862c1c6d21968d9df0322822f6e93",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/알데바란보트카펫.prefab",
+                "Assets/Art/Imported/model/외부소품/알데바란보트카펫/Object04.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/boat_shop01.bmp",
+                    "Hash": "38eddeb3d3fafe49854d16f63a990e97a44f0abf3909b4da577c19e73eacdae5"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/오크울타리.rsm",
+            "SourceHash": "82f39fc1752273f5f48eabb499e9a85d9f4c18285c6968ec6224392c6c38913d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/오크울타리.prefab",
+                "Assets/Art/Imported/model/외부소품/오크울타리/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/myo-orc6.bmp",
+                    "Hash": "d068a45f30089a202776a4796b0668854ecd9a18cd0a0b99a4378c781eaed705"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/오크장작.rsm",
+            "SourceHash": "73845bcd6b4eb995b6489c8e61c963edc581da80c95dbbcc4e9129babc3c813b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/오크장작.prefab",
+                "Assets/Art/Imported/model/외부소품/오크장작/Cylinder04.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/myo-orc4.bmp",
+                    "Hash": "ae074af66430a12423f62ceacf9685b1f9e759b0984b7f3a6fd15063d305eeb7"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/우물.rsm",
+            "SourceHash": "5f29b2dc435eb8c05cf596c41c5ad5645eb15184538058c43a9934178c09e8de",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/우물.prefab",
+                "Assets/Art/Imported/model/외부소품/우물/Object01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/black.bmp",
+                    "Hash": "b490ee72f23ba9f601d0c3c788e99c21a672433a10b764e482587168e6f55cc7"
+                },
+                {
+                    "Source": "texture/외부소품/fil-well.bmp",
+                    "Hash": "a78676483e8aee9d644728dd9a2e92d7e9b51786db17738be47ec7e993269871"
+                },
+                {
+                    "Source": "texture/외부소품/fil-well2.bmp",
+                    "Hash": "47833db23c858de18ceaaab74692fe00052e56022a9ac8de52fb9abc638a725d"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/우물양동이.rsm",
+            "SourceHash": "5166f96685e78190253b84d526bb64094eff9b207708d13c74c9fc5d22803cb0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/우물양동이.prefab",
+                "Assets/Art/Imported/model/외부소품/우물양동이/Cylinder02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/fil-well.bmp",
+                    "Hash": "a78676483e8aee9d644728dd9a2e92d7e9b51786db17738be47ec7e993269871"
+                },
+                {
+                    "Source": "texture/외부소품/fil-well2.bmp",
+                    "Hash": "47833db23c858de18ceaaab74692fe00052e56022a9ac8de52fb9abc638a725d"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/원통.rsm",
+            "SourceHash": "3fbd8ac636db43d4cb8d49a53924535692e5d1a46d6e96f93aea3aa4fd3031e5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/원통.prefab",
+                "Assets/Art/Imported/model/외부소품/원통/Object03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/alde_para01.bmp",
+                    "Hash": "4d2fff8d049b410bd542d28bef38f2d1f23cbcd674e3297a9feb071c718507d8"
+                },
+                {
+                    "Source": "texture/외부소품/alde_para02.bmp",
+                    "Hash": "d4c745772ffa67645d654929b491c64ca5e03bee4d5a113ff434f660d4022e75"
                 }
             ]
         },
@@ -1896,6 +2657,51 @@
             ]
         },
         {
+            "Source": "model/외부소품/전망대난간.rsm",
+            "SourceHash": "58ba5085ca2c8adb7f1555b648dd4eba08c2b5eb06b34daea95b9ffcce775798",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/전망대난간.prefab",
+                "Assets/Art/Imported/model/외부소품/전망대난간/Object01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/gef-tlsc9.bmp",
+                    "Hash": "5644fc1d246536f6767f3b9f5f31691fc77c1c108f6a5df64c9ebe13d77298e8"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/전망대난간기둥.rsm",
+            "SourceHash": "cc85941b0069f554f840968f30976a91225f7710ebfd9429ed333df109e42ff7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/전망대난간기둥.prefab",
+                "Assets/Art/Imported/model/외부소품/전망대난간기둥/Object03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/gef-tlsc5.bmp",
+                    "Hash": "93d8825edd74addb13f6b07b3717bb7218feeb7344f16bd99898bff4a299ef8c"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/줄.rsm",
+            "SourceHash": "39d7491fa3f58f7f9378cda4a9431acb79efc98c9b8a81ccadbb8ba252b0eabb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/줄.prefab",
+                "Assets/Art/Imported/model/외부소품/줄/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/al_toolshop_07.bmp",
+                    "Hash": "95e2a7af84cec1e934cab08ef4800449449931acba602b72318c9ed0b76e91d6"
+                }
+            ]
+        },
+        {
             "Source": "model/외부소품/퀴즈경기장.rsm",
             "SourceHash": "f75f419b4db293978b8dbaa032d13d78c8b829ccc09e1aee555c017ad897d777",
             "Rules": 1,
@@ -2013,6 +2819,59 @@
             ]
         },
         {
+            "Source": "model/외부소품/해골_대가리.rsm",
+            "SourceHash": "f3dea00322a4f00440fbb78244cd82ed3a536edea9d4fe5f554939a3af334b14",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/해골_대가리.prefab",
+                "Assets/Art/Imported/model/외부소품/해골_대가리/Object06.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/skel-1.bmp",
+                    "Hash": "16d5177b3dd838c0619fee0197667333e7ace14ec6adeedb72f3a4b6d5af4611"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/호리병01.rsm",
+            "SourceHash": "85ffd47da3477ac55653def247409de7473f7f9493747285b6f17165caf9ee33",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/호리병01.prefab",
+                "Assets/Art/Imported/model/외부소품/호리병01/Cylinder07.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/ma_ha_01.bmp",
+                    "Hash": "0d0add9c2277066cc88a4ba0ddf1a03bed2ef8f7b5079c2993bb9b8b4ba4d9b7"
+                },
+                {
+                    "Source": "texture/외부소품/ma_ha_02.bmp",
+                    "Hash": "317e74d46e5225570133e022a3063d538c8b5ac8ac0d048b4ee1c1fa071db4dd"
+                }
+            ]
+        },
+        {
+            "Source": "model/외부소품/호리병02.rsm",
+            "SourceHash": "05550d1839509b95948b063a92b3fc7cf645a2f4f8cd715011fa61555ba06c67",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/외부소품/호리병02.prefab",
+                "Assets/Art/Imported/model/외부소품/호리병02/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/ma_ho2_01.bmp",
+                    "Hash": "4f85d3ed5fcfc5368b1a69fb29c82efb3689bdc38555a176f85fe7ab12258439"
+                },
+                {
+                    "Source": "texture/외부소품/ma_ho2_02.bmp",
+                    "Hash": "ef3f31a736ad398b3fa48155be11e3e5b9238340cdb332c47f9cb47c6975af0a"
+                }
+            ]
+        },
+        {
             "Source": "model/중국/중국-무기장02.rsm",
             "SourceHash": "ce85d13f472eeebd5e3d73ae110bd5db1d71136158a46fc78fe5ecf50ba574ff",
             "Rules": 1,
@@ -2073,6 +2932,29 @@
                 {
                     "Source": "texture/기타마을내부/xmas_bread.bmp",
                     "Hash": "f0622302f7d1d9ba8032b5afaca85f3702e6a1bfd88f6f35afe789f641a7dc34"
+                }
+            ]
+        },
+        {
+            "Source": "model/페이욘/화로.rsm",
+            "SourceHash": "c938013b0b3cd10746bae2c900fd420ad4c7007940a165970bbf546e1d82db5c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/페이욘/화로.prefab",
+                "Assets/Art/Imported/model/페이욘/화로/Box07.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/페이욘/fire_01.bmp",
+                    "Hash": "2d4f270da73ab342693614599dd8334627770001a702a142c628e10b256dfbe7"
+                },
+                {
+                    "Source": "texture/페이욘/fire_02.bmp",
+                    "Hash": "52e9fb23c3567f56588048ef8295d055ef65b8cd20cc168b67871d347b89a912"
+                },
+                {
+                    "Source": "texture/페이욘/fire_03.bmp",
+                    "Hash": "b893bb8ba26b5ec48fe2907ee211116e398fd3a4cfc0473148dccbc549878599"
                 }
             ]
         },
@@ -3391,6 +4273,996 @@
                 {
                     "Source": "texture/프론테라/up.bmp",
                     "Hash": "a845e0785928ed8ee2fb2d3bba9ca4d558efa29b67f042a8089da5e75698829b"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_도구점.rsm",
+            "SourceHash": "630fe2e2c183c14249ae65bd1dfcc9f25839f4095ae63357b46ba4b7e36a21d3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_도구점.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_도구점/Box01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_도구점/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_도구점/간판_도구점.anim",
+                "Assets/Art/Imported/model/해변마을/간판_도구점/간판_도구점.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_tosign.bmp",
+                    "Hash": "b6bc04d564f19020a3927713f573c3e3e689edb21ef19b14e23fc28d15c7f233"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_무기점.rsm",
+            "SourceHash": "22c4098a7ada1da4c8cde030152a5754efa46d5b7ece7c18a29e84668a105626",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_무기점.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_무기점/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_무기점/Plane04.asset",
+                "Assets/Art/Imported/model/해변마을/간판_무기점/간판_무기점.anim",
+                "Assets/Art/Imported/model/해변마을/간판_무기점/간판_무기점.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_andsign.bmp",
+                    "Hash": "c991f6b62456b784e50e6505d0489f38d075234a3772a5f1641f5774890788aa"
+                },
+                {
+                    "Source": "texture/외부소품/be_wesign.bmp",
+                    "Hash": "1e9ea30ad320446d8c83049f0f0d7c4888eaee21f2883f698c85c7f310ffb7ab"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_상점.rsm",
+            "SourceHash": "937e73a7a14a83e26fd12f991c9d09e1ea051a1502fd1c428a9f5330ea5db2df",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_상점.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_상점/Box01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_상점/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_상점/간판_상점.anim",
+                "Assets/Art/Imported/model/해변마을/간판_상점/간판_상점.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_basign.bmp",
+                    "Hash": "8be33e5d5263dcc2c59358ddf5357c6228ca6ee6ed672d36c53bb5d4ce4a30f9"
+                },
+                {
+                    "Source": "texture/외부소품/be_stsign.bmp",
+                    "Hash": "2f09463441e971f7cdc49c3ae5110444c0c877ad34f5693ca6c777b5d1d0878a"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_주점.rsm",
+            "SourceHash": "fe5ac73d7d24466546ae57b355858cac91d2663539283a2c73889bded3e8bc4f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_주점.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_주점/Box04.asset",
+                "Assets/Art/Imported/model/해변마을/간판_주점/Plane03.asset",
+                "Assets/Art/Imported/model/해변마을/간판_주점/간판_주점.anim",
+                "Assets/Art/Imported/model/해변마을/간판_주점/간판_주점.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_andsign.bmp",
+                    "Hash": "c991f6b62456b784e50e6505d0489f38d075234a3772a5f1641f5774890788aa"
+                },
+                {
+                    "Source": "texture/외부소품/be_basign.bmp",
+                    "Hash": "8be33e5d5263dcc2c59358ddf5357c6228ca6ee6ed672d36c53bb5d4ce4a30f9"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_카지노.rsm",
+            "SourceHash": "075d0c819dd580bf86d844e80395b945c99ffb0d495bf8c78452d5b41b0ef1fb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_카지노.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_카지노/Cylinder02.asset",
+                "Assets/Art/Imported/model/해변마을/간판_카지노/Plane03.asset",
+                "Assets/Art/Imported/model/해변마을/간판_카지노/간판_카지노.anim",
+                "Assets/Art/Imported/model/해변마을/간판_카지노/간판_카지노.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_casign.bmp",
+                    "Hash": "8e041de6cb80eaff06fec6f49dcba4c2f88306b9ab7d5b2e37b3afb8163abdb0"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_카프라.rsm",
+            "SourceHash": "cfa3f5962c29d7dbb33fb933a63acd14beeeca770e7c034bbd030f9475528429",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_카프라.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_카프라/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_카프라/Plane02.asset",
+                "Assets/Art/Imported/model/해변마을/간판_카프라/간판_카프라.anim",
+                "Assets/Art/Imported/model/해변마을/간판_카프라/간판_카프라.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_kasign.bmp",
+                    "Hash": "5772a13e6fb5db8069c6425e4a44ddb7884d261d47288fa6b4eb54a91930afaa"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/간판_훌라댄스.rsm",
+            "SourceHash": "235f3e2afca29916e86e2f82706480c93018ca9d572b6d4fe42d5fc6460de748",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/간판_훌라댄스.prefab",
+                "Assets/Art/Imported/model/해변마을/간판_훌라댄스/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/간판_훌라댄스/Plane03.asset",
+                "Assets/Art/Imported/model/해변마을/간판_훌라댄스/간판_훌라댄스.anim",
+                "Assets/Art/Imported/model/해변마을/간판_훌라댄스/간판_훌라댄스.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_andsign.bmp",
+                    "Hash": "c991f6b62456b784e50e6505d0489f38d075234a3772a5f1641f5774890788aa"
+                },
+                {
+                    "Source": "texture/외부소품/be_husign.bmp",
+                    "Hash": "af8939144b7f41d36868daf42c8efded902ec18dc8b1990db2baa7cec699c86f"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/바베큐.rsm",
+            "SourceHash": "87abaf67ff72421fdee330cff605594b79bedc1e43392f5e27d9b965a07620ca",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/바베큐.prefab",
+                "Assets/Art/Imported/model/해변마을/바베큐/Cylinder01.asset",
+                "Assets/Art/Imported/model/해변마을/바베큐/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/바베큐/바베큐.anim",
+                "Assets/Art/Imported/model/해변마을/바베큐/바베큐.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/beach_bbq.bmp",
+                    "Hash": "473b7184b5d72fd53a963f85c28c5968648b191fabe24dacd6933fa71a82a3e9"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/코모도_대문02.rsm",
+            "SourceHash": "d1e813bb7ca9dd12da42dc41d1819c8edf1dff912e528d1f7b07e72596311d69",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/코모도_대문02.prefab",
+                "Assets/Art/Imported/model/해변마을/코모도_대문02/Plane01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/be_door1.bmp",
+                    "Hash": "303e451ffa278f1227970299ed6e28d08d539657641327ca8bece16d7c25bab6"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/코모도화로.rsm",
+            "SourceHash": "ff782eedbc6a5a3cb99706bc983f18d14e8814c07dcff975cd21b2926d7a0e4d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/코모도화로.prefab",
+                "Assets/Art/Imported/model/해변마을/코모도화로/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/be_brazier1.bmp",
+                    "Hash": "10e3ecd413999abcae279064d54c7d1e7aa6f24701eac9437e9a2887efe828fe"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_그물침대1.rsm",
+            "SourceHash": "68f8096e0c9bdb9fe3c4d4158d4bc95eede229939fa3b75b20265eadec2ff0f8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_그물침대1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_그물침대1/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_그물침대1/해변가_그물침대1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_그물침대1/해변가_그물침대1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/b_hamkk.bmp",
+                    "Hash": "38809c59ca5769d5b04ee2d9240dae70a761b0375c6ef62c337604ef08681cd8"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_나무기둥1.rsm",
+            "SourceHash": "1368f2dae346186fc50ccf4d88b633165463c26e853ba899f8736f075bab1a27",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_나무기둥1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_나무기둥1/Object02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/b_pillar.bmp",
+                    "Hash": "21b58bfcec5ba893f14451de13a8f23e342eb26ef5e23896db74e83bdb030b63"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_나무판1.rsm",
+            "SourceHash": "5756feb2ce9732110c4a3d4a18c980b06840a78bcf1f944574219869c0e8f4e3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_나무판1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_나무판1/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/cmd_w01.bmp",
+                    "Hash": "c06005f793895462ed5786fb334caf6a4611de20d735ba2206143249dcebedab"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_나무판2.rsm",
+            "SourceHash": "313e913c10292aeb64eda67e03e3700938c83c4240855f8cc904d13e993f845a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_나무판2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_나무판2/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/cmd_w01.bmp",
+                    "Hash": "c06005f793895462ed5786fb334caf6a4611de20d735ba2206143249dcebedab"
+                },
+                {
+                    "Source": "texture/나무잡초꽃/cmd_w02.bmp",
+                    "Hash": "4daae74ec669a506cf65ea090b1699cf9df5b97a2620243ea3f914cca190f85f"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_돌상2.rsm",
+            "SourceHash": "7105df26aa45fdaa49873aea862370eb2702365e964624244cde5ac457accd6d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_돌상2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_돌상2/Plane01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/beach_stoneimage.bmp",
+                    "Hash": "4531002442c621591b5b54a3807f8cb8c1674f4cfbc7d548c2f75bc51021e67e"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_동입구1.rsm",
+            "SourceHash": "388c0bb21e3000a9eafeceaf80371bb56af68b4da923eb84ece01000a0da7ab4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_동입구1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_동입구1/Object04.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/sea_door copy.bmp",
+                    "Hash": "bd68039a6e952fd81fc09b900465980d6ee4166f19323d731711eec993e1ad83"
+                },
+                {
+                    "Source": "texture/기타마을/sea_door2 copy.bmp",
+                    "Hash": "33e748b014a40c409f55dd83aec1fda373480bfa4e5a04e8e56b54c09018a6d1"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_동입구2.rsm",
+            "SourceHash": "937a3e7502ae0b92f20e297e509dbac19c19c2d8aadc942110694e8bf58a867b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_동입구2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_동입구2/Object02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beatch_ip1 copy.bmp",
+                    "Hash": "086cb85ccc6c9373b522d26beffc4d4e81e3af3fd4c5a40340b05931ee077f52"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_ip2 copy.bmp",
+                    "Hash": "813f797febe5c20be905774d24db3c4ebd52886192f9f1ba0a80842d9724e9b7"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_ip3 copy.bmp",
+                    "Hash": "6ec953b57554606d2256ebf7977aa019e12a5fbdc8bffdf2769a94b43b10e70a"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_ip4 copy.bmp",
+                    "Hash": "8bf5cf976bfd2851a4ef67d342bc970db4e52b12be4b3e2980561776f9a926c8"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_ip5 copy.bmp",
+                    "Hash": "bbb0b0a8d483853a06f3cb1dd35f32cd4d0ad8c8cff5e7ab74aa7af064c17fbe"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_돛단배1.rsm",
+            "SourceHash": "197ce40b09a54fc8a53f3db9d0cb37fa93954e235d79653be970e07905bbd064",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_돛단배1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_돛단배1/Object04.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_돛단배1/해변가_돛단배1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_돛단배1/해변가_돛단배1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_sail01.bmp",
+                    "Hash": "dca4b51cdae9eeba97d3ac7e34ed1b999964a74e92966f7b32555b5f6808e7de"
+                },
+                {
+                    "Source": "texture/기타마을/beach_sail02.bmp",
+                    "Hash": "9c0ed3db639817ea6129397d66fe086da592bc41a73161993f587fe3495b21e9"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_등1.rsm",
+            "SourceHash": "af571cd96c427dc370c120755349d1a9298459aedbe6bd33519a0fe69a6d8abb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_등1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_등1/Cylinder10.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_등1/해변가_등1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_등1/해변가_등1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/lamp.bmp",
+                    "Hash": "9467de96336efffccb7b3036bd6bd2504b9497984806dc9ca2b7e561160bdc35"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_등기둥1.rsm",
+            "SourceHash": "4cf45d901bdd4d8a0e832dbac8f55960c3b748aec75d18d4164f822dde772143",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_등기둥1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_등기둥1/Cylinder02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/lamp.bmp",
+                    "Hash": "9467de96336efffccb7b3036bd6bd2504b9497984806dc9ca2b7e561160bdc35"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_등기둥만1.rsm",
+            "SourceHash": "d80b49f8bf321114bc43cc11319a8e968a509b0f7d61c087b86bb8a07ad8093b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_등기둥만1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_등기둥만1/Cylinder02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/lamp.bmp",
+                    "Hash": "9467de96336efffccb7b3036bd6bd2504b9497984806dc9ca2b7e561160bdc35"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_민가1.rsm",
+            "SourceHash": "b5c84c56a8d69eb82417e64bdac7d44d11331faf8dd5f1d67911e06b2d70d358",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_민가1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh03.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh04.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh06.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Mesh07.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object03.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object04.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object05.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/Object06.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/해변가_민가1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_민가1/해변가_민가1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beatch_minga copy.bmp",
+                    "Hash": "ac5b2f08fa799fbda49658daf747781de8bbe8bc9d07855b1c9bb2df24f62600"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_minga2 copy.bmp",
+                    "Hash": "1f7ad1dd318110b7d34f12d9a828a09458df85b71d1f09f654de81ebc18206af"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_minga3 copy.bmp",
+                    "Hash": "e19181d3f0b9b841c5259e2db20b0c5e8f5f9b19f9929c719e5e4f40a7d7be84"
+                },
+                {
+                    "Source": "texture/기타마을/beatch_minga4 copy.bmp",
+                    "Hash": "58f0b495aa413125dc29072f0560ffb83c85411f77b4d7b85f91f10b48ebe173"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_민가2.rsm",
+            "SourceHash": "982dca16b81c247da744864fc9b25af0310fa93d8c2bd7668e1f9bdead2af721",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_민가2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_민가2/Mesh01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가2/Mesh02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가2/Plane01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_민가2/해변가_민가2.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_민가2/해변가_민가2.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/min2_1 copy.bmp",
+                    "Hash": "b32259999b82777631dc2a6d0639792e57cfda57ee0b15bc6c2d94eebc1534b4"
+                },
+                {
+                    "Source": "texture/기타마을/min2_2 copy.bmp",
+                    "Hash": "08b1a770cba3a5f2c55b7e2d5aa81b7f1a4e09d3bca4337ea64976e5cc8e0f44"
+                },
+                {
+                    "Source": "texture/기타마을/min2_3 copy.bmp",
+                    "Hash": "856e89a664c84cb8c185ae6a5d30e804526f236dbea558fc791df586fa72ff05"
+                },
+                {
+                    "Source": "texture/기타마을/min2_4 copy.bmp",
+                    "Hash": "43b8e6bc708aaf7f2366ea610f56375d4f4706dd98cafe8a6eac596647ba8443"
+                },
+                {
+                    "Source": "texture/기타마을/min2_5 copy.bmp",
+                    "Hash": "a14d011a127c7c84f9fd0c5701119f1cd543be77422776e23b1a09daa9aae478"
+                },
+                {
+                    "Source": "texture/기타마을/min2_6 copy.bmp",
+                    "Hash": "ccc83d661b7be0e119b5d605e76e3d5d6bec174afdcffce2ebbd753034ca1dd0"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_불가사리1.rsm",
+            "SourceHash": "c45767a61e809e0bcb2a59cc59cd7f799d344379e5780dd4af71ca10edf16239",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_불가사리1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_불가사리1/Plane01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/lion.bmp",
+                    "Hash": "bd4c1b7dcc3c16e836c74a5df32f18fac4d6540a7a0e74b14b2781ee0d47ec7c"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_불가사리2.rsm",
+            "SourceHash": "b806a4ee5ddc5beb4a78ae137efa00baa72f530b7d6c4e889e2ef781082d33b5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_불가사리2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_불가사리2/Plane03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/lion.bmp",
+                    "Hash": "bd4c1b7dcc3c16e836c74a5df32f18fac4d6540a7a0e74b14b2781ee0d47ec7c"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_소라바위1.rsm",
+            "SourceHash": "05881d17474677939a2ddf7d46c43b3704889214366d90872129ab41ba2eaa55",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_소라바위1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_소라바위1/QuadPatch01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/rock1_1.bmp",
+                    "Hash": "be4ab0cac1dd1aa9165661a80de4ab82292b39612b8af228654f68333c8d6327"
+                },
+                {
+                    "Source": "texture/외부소품/rock1_2.bmp",
+                    "Hash": "67be57c54c5f4531fdf92221527392892010898a07b156bd485aebd7e29f8915"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_소라바위2.rsm",
+            "SourceHash": "030209ead8a172cf9c78276e4afee7070b91d20b581b5664fc32dd3b85da0847",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_소라바위2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_소라바위2/Cylinder01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/rock1_2.bmp",
+                    "Hash": "67be57c54c5f4531fdf92221527392892010898a07b156bd485aebd7e29f8915"
+                },
+                {
+                    "Source": "texture/외부소품/rock2_1.bmp",
+                    "Hash": "d7da056d3a178982d346b0645c4a26cecd1f34a2a6faeb536b206a1e543dabf1"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_아이스크림1.rsm",
+            "SourceHash": "e7fa12a86ab2fa4554ce8e86ef15b6c722f657a7bfdda350cbac84fee03cdce4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_아이스크림1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_아이스크림1/Object02.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_ice_shop.bmp",
+                    "Hash": "7732b944cf66a9b7ddf577dad76317ffb0fb1d9bea5566728ecc15910bb65f1d"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_의자1.rsm",
+            "SourceHash": "52f4f4561bdc90d2920124e61725062085f96cd56c4095b3354074ecb0850b46",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_의자1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_의자1/Object09.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/beach_ch.bmp",
+                    "Hash": "dbb36ee47970883cd1e522aa007198d94c9e2be17c16040515213e95d26ca923"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_조개상점.rsm",
+            "SourceHash": "53e6c4bcfed9ecb9520852cc8cb13c285311ab01fc9ca53d36d45d4079f5914b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_조개상점.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_조개상점/Mesh01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/jogae_1 copy.bmp",
+                    "Hash": "674d2347513113b889b7903116f606e108a3f1a6465918ef84e4dcd5731c8648"
+                },
+                {
+                    "Source": "texture/기타마을/jogae_2 copy.bmp",
+                    "Hash": "95ac590c485993747d55aff8dcc8ea5d6bd58e793bbd5d24c8db18396c4d4ec6"
+                },
+                {
+                    "Source": "texture/기타마을/jogae_3 copy.bmp",
+                    "Hash": "6f39b4ef55644ceb89a760e32f53b0945c3ea8cf7377b95fe18e32c8c3f334bc"
+                },
+                {
+                    "Source": "texture/기타마을/jogae_6 copy.bmp",
+                    "Hash": "4fcac8e8730e1d1966784abf2d1cf3d3af8340f57815585880e565c66e9e3560"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_종1.rsm",
+            "SourceHash": "317904addfe840d7d08c459fcdf33124e8fe22b5a7be162f2820ddd3a2ba1aec",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_종1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_종1/Cylinder01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_종1/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_종1/해변가_종1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_종1/해변가_종1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/beach_bell.bmp",
+                    "Hash": "1b2451c7c64bb66fcb6f2770b91c7f2d1dd7a20fb4eac6f72175e6e95c01a5c0"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_주점1.rsm",
+            "SourceHash": "82fa7023dee51135568e7143efdea4cf5137a57e97d6fbadcc01ad5582693539",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_주점1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_주점1/Mesh01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_주점1/Plane02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_주점1/해변가_주점1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_주점1/해변가_주점1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/bar-1 copy.bmp",
+                    "Hash": "b5c1892a4aefd60dd03f0b6646726bed06d5dddf67d857dcca10f3f87b58904f"
+                },
+                {
+                    "Source": "texture/기타마을/bar-2 copy.bmp",
+                    "Hash": "e48f241c6e3ae2ff6beb7bc0cdd3e48a9f5dad3fefb33480a150b379f8472789"
+                },
+                {
+                    "Source": "texture/기타마을/bar-3 copy.bmp",
+                    "Hash": "2fcca9e7b3e496cd921d03f1df4330f97d8976654175e8bd07f6e55f530ca2c1"
+                },
+                {
+                    "Source": "texture/기타마을/bar-4 copy.bmp",
+                    "Hash": "795da39cd477848428b0d6d08a8bcc65fe6aed9e2a887ee1db279cba4e949ca2"
+                },
+                {
+                    "Source": "texture/기타마을/bar-5 copy.bmp",
+                    "Hash": "fb396e0a8caff05953c484cc9e011530d41f18cc3b361f6e41d15b5cfd207a8a"
+                },
+                {
+                    "Source": "texture/기타마을/bar-6 copy.bmp",
+                    "Hash": "b3c0a26a8ce055317910f305012a1d7653617ca42e2127bf8654c8223dd4dd79"
+                },
+                {
+                    "Source": "texture/기타마을/min2_5 copy.bmp",
+                    "Hash": "a14d011a127c7c84f9fd0c5701119f1cd543be77422776e23b1a09daa9aae478"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_창1.rsm",
+            "SourceHash": "e0bc2866e943a7d27492191778b74f0a05002eed9412276bff49bcb4c2172ec1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_창1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_창1/Object03.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/b_lance.bmp",
+                    "Hash": "d540006407215fc01c1b153208a0b4ca7f1604c9bd5afe533e8e3ae0d154b0af"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_침낭1.rsm",
+            "SourceHash": "6f6d7d07da7c4fc81d404fb913cf0fce82745b6f079bb40951832f86ba5b986b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_침낭1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_침낭1/Plane01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/내부소품/easebed.bmp",
+                    "Hash": "47a5bf00910a7a8bd59e195f78c6b6532dd3169f6a9d7f0e3a453ebd3ae1fe3c"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_카프라서부.rsm",
+            "SourceHash": "4db23915654a103021494cf08544c05fb024d3a9c1f66e7f1241f8f5f9ffadaf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_카프라서부.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_카프라서부/Mesh01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_카프라서부/Mesh02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_카프라서부/해변가_카프라서부.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_카프라서부/해변가_카프라서부.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_we07.bmp",
+                    "Hash": "5cd88d1fcf12b447a0767adb48d09fd22bbdccba13e5502eb8ef9e4746e9c848"
+                },
+                {
+                    "Source": "texture/기타마을/cafra copy.bmp",
+                    "Hash": "8afcbd3ca66ccc015fb0458de02f023cc9f6abc306f7701a99708c28f592dde9"
+                },
+                {
+                    "Source": "texture/기타마을/cafra2 copy.bmp",
+                    "Hash": "a75d8f82d769fa974e922ea069f5b5afc2ab5fa7fbdb4439f9bc73a3c960f7d8"
+                },
+                {
+                    "Source": "texture/기타마을/cafra3 copy.bmp",
+                    "Hash": "0677e241f29ed8aa1107c56fec7ead9262d70691d4f5b642f73a8afeb4b8ce86"
+                },
+                {
+                    "Source": "texture/기타마을/cafra4.bmp",
+                    "Hash": "96e528090eaf605548fc6b027e52c3a673fe65c70669fa7785bd142f742db650"
+                },
+                {
+                    "Source": "texture/기타마을/cafra5 copy.bmp",
+                    "Hash": "2c46646cb9fcb716e4be25a16a9f4aca3535662e4a6e63b7d5e3864d60dfbde1"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_파라솔1.rsm",
+            "SourceHash": "3c36b4c761bf10e616755f82ce6b88fbb6aff109c561a89bd9f5b94e87bfb05d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1/Cylinder02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1/Object02.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1/해변가_파라솔1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_파라솔1/해변가_파라솔1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/be_parasol00.bmp",
+                    "Hash": "bd03cae4943e697a824c859e6887793588abb7fa74881a1107a38cc496a4dce1"
+                },
+                {
+                    "Source": "texture/기타마을/be_parasol01.bmp",
+                    "Hash": "90ef88863e2bdc09bb73ee6c3abfae7fd37b9b123963bc7117913aff268a0f8a"
+                },
+                {
+                    "Source": "texture/기타마을/be_parasol02.bmp",
+                    "Hash": "1d356e1240bfae292464a96f101b51e8450fca7672cc9b8018f402f4ebbbc228"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_포세이돈상.rsm",
+            "SourceHash": "fe97705d0bece2988b34a282990132946d49af7b547ce26a0ac0c26d9bf4219f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_포세이돈상.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_포세이돈상/Object01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/외부소품/pbar.bmp",
+                    "Hash": "0d9cf4d74d49ea393830dc4f09a1212cb8ce5b8652c7e0b32386e60f2b915c1b"
+                },
+                {
+                    "Source": "texture/외부소품/poseidon.bmp",
+                    "Hash": "7f9f4771429cc51c74d6909abdc521d798515e3f74a2377ca040f1a727c88fbb"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_해초1.rsm",
+            "SourceHash": "7baa6b4010a75c862f0d1669384d344b17b5b9ad5d662fb1d3faa4288c380b3b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_해초1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_해초1/Box01.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/seaweed.bmp",
+                    "Hash": "b8298c990f0cf7efe773e6c1a1d926ed73744552d01ea39fbb185d3db58a704c"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_해초2.rsm",
+            "SourceHash": "1b1394e3ef633ffe90ede494b1f96513a255a52d200fb65a784f10aaec6e2e00",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_해초2.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_해초2/Box09.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/나무잡초꽃/weedstick copy.bmp",
+                    "Hash": "695a6444eddda49a0ef8b9f86c96724d8bfc8ce6b6b6c3ba420af4b7895c5b6e"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변가_훌라댄1.rsm",
+            "SourceHash": "975d0309066b5caad44398910467467cb7843dff4495aba926984706f2eacdea",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1.prefab",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/Cylinder01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/Object03.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/Object04.asset",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/해변가_훌라댄1.anim",
+                "Assets/Art/Imported/model/해변마을/해변가_훌라댄1/해변가_훌라댄1.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_dance01.bmp",
+                    "Hash": "2e3593716d500b77d755df7f1845b06f2f191d791eb41a0460cb9a6d92915e25"
+                },
+                {
+                    "Source": "texture/기타마을/beach_dance02.bmp",
+                    "Hash": "5cb035bea7f949a90ca9772ac9438c4fb2c6af2d390446e8ed8511dd9e54ed4d"
+                },
+                {
+                    "Source": "texture/기타마을/beach_dance03.bmp",
+                    "Hash": "db82af4853140f6474134512fd2afeacee70abcb5177f46264683d8266bbd72f"
+                },
+                {
+                    "Source": "texture/기타마을/beach_dance04.bmp",
+                    "Hash": "adda55d5c464d24133cfc5df7bddcee7ad2951b8befb1b4ac2a328a613704745"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변감시탑.rsm",
+            "SourceHash": "db7bbd0d6905ef8c74a5c409a49160e4563117771ec4c681b91e98d05ae3e4ee",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변감시탑.prefab",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/Mesh01.asset",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/Mesh02.asset",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/Mesh03.asset",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/Object04.asset",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/해변감시탑.anim",
+                "Assets/Art/Imported/model/해변마을/해변감시탑/해변감시탑.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/ob_tower01.bmp",
+                    "Hash": "b9abb24b8979449f924a913c5f43da2a8f6901401cafeceefda615f25e2a23c1"
+                },
+                {
+                    "Source": "texture/기타마을/ob_tower02.bmp",
+                    "Hash": "49fa8d499c0fde05ba091c0c180c9367794b9493093c3bc82b0d4cd497791b06"
+                },
+                {
+                    "Source": "texture/기타마을/ob_tower03.bmp",
+                    "Hash": "80c711b21e04bcbcefcf46818dc3b55897b0a22aba56cee24a8c6ed1b2599aee"
+                },
+                {
+                    "Source": "texture/기타마을/ob_tower04.bmp",
+                    "Hash": "c165d5aa76e3e3d7624564c9fbd696e6a723fa016de6790bf1f27e5e8b346e52"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변도구점.rsm",
+            "SourceHash": "5f2374d05a2b1f516ca579730ac4695b636998e46a90e9d385431ee049fdc1bf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변도구점.prefab",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object02.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object03.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object04.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object05.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/Object06.asset",
+                "Assets/Art/Imported/model/해변마을/해변도구점/해변도구점.anim",
+                "Assets/Art/Imported/model/해변마을/해변도구점/해변도구점.controller",
+                "Assets/Art/Imported/model/해변마을/해변도구점/해변도구점_2.anim"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_tool01.bmp",
+                    "Hash": "7d13e5ee09fbe1e864b6f0fb160e6a6225a2c70dcd07c907c89102e60bc9c09a"
+                },
+                {
+                    "Source": "texture/기타마을/beach_tool02.bmp",
+                    "Hash": "2b774e8d391081423d2e28a6e2d8da01d89ef8daca2e259fe731eb4a70e5fddf"
+                },
+                {
+                    "Source": "texture/기타마을/beach_tool03.bmp",
+                    "Hash": "12ce80b9b895a50918f3be50cd6b68ad3dbdfaa4bbbe85c2320056af086dfb6a"
+                },
+                {
+                    "Source": "texture/기타마을/beach_tool04.bmp",
+                    "Hash": "d06633c9fd294a484fe968cee9081f26855203d88e7fd2582974c6df3fef37aa"
+                },
+                {
+                    "Source": "texture/기타마을/beach_tool05.bmp",
+                    "Hash": "33b15280355986c11ced3f9043a6596075e3fb59e4de234ae89e29d4adb532e7"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변무기점.rsm",
+            "SourceHash": "ebcb5fd67997d5c71183ba88d408e92308b4c85c7071dffee2b96455c3a4bbe4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변무기점.prefab",
+                "Assets/Art/Imported/model/해변마을/해변무기점/Object01.asset",
+                "Assets/Art/Imported/model/해변마을/해변무기점/Object02.asset",
+                "Assets/Art/Imported/model/해변마을/해변무기점/Object03.asset",
+                "Assets/Art/Imported/model/해변마을/해변무기점/해변무기점.anim",
+                "Assets/Art/Imported/model/해변마을/해변무기점/해변무기점.controller",
+                "Assets/Art/Imported/model/해변마을/해변무기점/해변무기점_2.anim"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/beach_we01.bmp",
+                    "Hash": "ac827d709eeed8185ebe347961d74ffa6bdbbd4f2466fe5663ed3494cd2eaf5f"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we02.bmp",
+                    "Hash": "908de3892607cc52740d27dc73acbe97396675e7e328037cd777a82c0ef88bf5"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we03.bmp",
+                    "Hash": "c6a24fc07dceee9edbf4c5eb960172712c7978b625692cdd59f83901a019c17b"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we04.bmp",
+                    "Hash": "eacfe64362d91027958487a819c8de191eda336516c4107467d3e80275d38899"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we05.bmp",
+                    "Hash": "7d4af65e55ddc44bc602e9753c96f47e657e74411e13f1362d96235c91b43182"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we06.bmp",
+                    "Hash": "4c03d98249d757b5c6e22b9ec979c8375174895f3ebe5740d97070c8f0ad0a1d"
+                },
+                {
+                    "Source": "texture/기타마을/beach_we07.bmp",
+                    "Hash": "5cd88d1fcf12b447a0767adb48d09fd22bbdccba13e5502eb8ef9e4746e9c848"
+                }
+            ]
+        },
+        {
+            "Source": "model/해변마을/해변카지노.rsm",
+            "SourceHash": "def108662a6844a3a02cf9f8c7ef1a858b8a06e9a1a0bc03942e5a82b968e75a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/model/해변마을/해변카지노.prefab",
+                "Assets/Art/Imported/model/해변마을/해변카지노/Box01.asset",
+                "Assets/Art/Imported/model/해변마을/해변카지노/Box07.asset",
+                "Assets/Art/Imported/model/해변마을/해변카지노/해변카지노.anim",
+                "Assets/Art/Imported/model/해변마을/해변카지노/해변카지노.controller"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/기타마을/be_casino01.bmp",
+                    "Hash": "b79a88636fce18b23c14a8c2e30f69cb1a292e917a59b6b76e8a94a4f3ff0bd3"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino02.bmp",
+                    "Hash": "1739ed89208b911526509f8a3c1085bc637a4fc207ab422317adaa31945fe08d"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino03.bmp",
+                    "Hash": "cec8c885f6671403279a96579887e3173bff73a7923faa12944ae809532e3613"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino04.bmp",
+                    "Hash": "11d5f5e116499ed042c4b6fd9fea01d3ad9621e973b96bbeb36ffec0354c89b4"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino05.bmp",
+                    "Hash": "29aea56fcea1c5beccdf143edbe5e607cb5e8711ef4642ee6c07721ce6080ce7"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino06.bmp",
+                    "Hash": "25e11b15b92fdd0849f40929d630061209b1472edc0912b5f63d3f5ad8dfc032"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino07.bmp",
+                    "Hash": "380d7b6904cbd0cde21d2fbcdb99ca00e81754287d134c00294d5860b3d7208b"
+                },
+                {
+                    "Source": "texture/기타마을/be_casino08.bmp",
+                    "Hash": "993d068f9a726c8155b6d2c4ec6b8a8e906bb97c671a3ccd3b56ac49c1976385"
                 }
             ]
         },

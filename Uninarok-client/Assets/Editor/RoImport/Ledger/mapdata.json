@@ -19,6 +19,32 @@
             ]
         },
         {
+            "Source": "comodo.gat",
+            "SourceHash": "baa297d2217fc0dd49a505272411942f68f6dae656975ae40c7ec39d9e47e79a",
+            "Rules": 5001,
+            "Outputs": [
+                "Assets/Data/map/comodo.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "comodo.gnd",
+                    "Hash": "b09937ff8621b6bad9c7ff92be1eae1aa0eedcec533492652e9b2ad4067e4bf8"
+                },
+                {
+                    "Source": "comodo.rsw",
+                    "Hash": "61826c7aa2acc685b53cbb973c357a31878bd29e60dca835e75df66b41a8ee8a"
+                },
+                {
+                    "Source": "luafiles514/lua files/effecttool/comodo.lub",
+                    "Hash": "0f240954199e41b9292d33f343387f3bec887513089979dc04a21eed8e7ad891"
+                },
+                {
+                    "Source": "luafiles514/lua files/mapskydata/mapskydata.lub",
+                    "Hash": "b4372d9d826514977a4b788d87983320642471e71d73f31f79eb2e3558c50221"
+                }
+            ]
+        },
+        {
             "Source": "icecastle.gat",
             "SourceHash": "7f98518c291f4b3f171dbc132c7cf364347fe3cbd1aee7881bb2f2da0c7d7fcd",
             "Rules": 4001,
@@ -89,6 +115,28 @@
                 {
                     "Source": "jor_back3.rsw",
                     "Hash": "abb50155171ff1378d322ce3612f982532ff4c64215760ba688783c8acec247c"
+                }
+            ]
+        },
+        {
+            "Source": "pay_dun00.gat",
+            "SourceHash": "65f1bd34437955b08c98d2714a88a62f8445756582d35825c9f1cfecdd64631d",
+            "Rules": 5001,
+            "Outputs": [
+                "Assets/Data/map/pay_dun00.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "luafiles514/lua files/mapskydata/mapskydata.lub",
+                    "Hash": "b4372d9d826514977a4b788d87983320642471e71d73f31f79eb2e3558c50221"
+                },
+                {
+                    "Source": "pay_dun00.gnd",
+                    "Hash": "a8d0b3d895fb42311d4235da7488f62cc925eff29daf5ea27f3034f99a32a0f2"
+                },
+                {
+                    "Source": "pay_dun00.rsw",
+                    "Hash": "b6ff2b2fbea83b372fb95306bd6e6d6724edf8338e35f3ae644ca59750efe72e"
                 }
             ]
         },

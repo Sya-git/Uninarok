@@ -181,6 +181,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/필드바닥/gp-lostdun_g03.bmp",
+            "SourceHash": "8b7c01e7c4fa2cd4f8c44f15ed76a8f4767295698d002f45e15c54a0b6a98305",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/gp-lostdun_g03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/필드바닥/prt_도시01.bmp",
             "SourceHash": "b086b532d229e775c02da094edaeb52eba4e05e50ca12631dc09a644b74db18b",
             "Rules": 2,
@@ -415,6 +424,69 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/필드바닥/동굴던전00.bmp",
+            "SourceHash": "2b98fbb89919ef6a54271486e1120c35b21b850140b47ce84123ba8e4280b8c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/동굴던전00__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전01.bmp",
+            "SourceHash": "3caf8ea4c7f47e9bf4706c1a10735f807cec866d3106f2ccc1bd600e62b1057f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/동굴던전01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전02.bmp",
+            "SourceHash": "0dda75df5850c6df608f4f51b889a925c2a16b900679c0dfe3585e1af8c51eee",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/동굴던전02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전03.bmp",
+            "SourceHash": "dbfbc7b21e07e27b37a4f675291c60ee1fc7b5667b0ddef54b243e66555e0a83",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/동굴던전03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽01.bmp",
+            "SourceHash": "026c102c2f3ecc2465033ee05ef0d808f72257c75f54c7c5a6277b1fecbfd547",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/코모도절벽01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽02.bmp",
+            "SourceHash": "3178ebc9872f4fe1397e4cf50ab42757955b261bf52cd57349daaebb74a3e661",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/코모도절벽02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽03.bmp",
+            "SourceHash": "2b81dea6cc0d6bc115e33c5e071bdfbab9243505444511b65942b6726e0adbf0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/코모도절벽03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/필드바닥/태국풀바닥20.bmp",
             "SourceHash": "6cf37cb3eea690e59084d229e8f5fae9c4ed8372f1f26110828234bf31beda22",
             "Rules": 2,
@@ -483,6 +555,87 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/필드바닥/프론절벽-06__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변모래바닥01.bmp",
+            "SourceHash": "6960cee4ad5710b3888b3eb14467bb5d7cb7e47d2bd064b5e51b471a2e1f35cf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변모래바닥01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변물바닥03.bmp",
+            "SourceHash": "0f310bfcd8a88563871f0e75cd1cfc528c5858c1924ca75be2d01ead59102adb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변물바닥03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽01.bmp",
+            "SourceHash": "16055a5de545077211fb7e5c62c2d6dcb6019a075cd767fd5e0d78471ed8c430",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변절벽01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽02.bmp",
+            "SourceHash": "5972ce0e63a42762cca1e2547d2ecca32ec0781df40b5e12d91e556934a25131",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변절벽02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽03.bmp",
+            "SourceHash": "2e37c1b0f963250ad1df59db53d4e3423328317f9477c01ec63f5acce179579d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변절벽03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥01.bmp",
+            "SourceHash": "53462ddcdf05730bc648c4ad8fa2c96ef65a69fe39747b5e839c5db2b795bdb3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변풀바닥01__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥02.bmp",
+            "SourceHash": "bfe67f6ff75f1c27de3dd0efd774c6a10af26420960ba8a8d2e29be1686e8c0e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변풀바닥02__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥03.bmp",
+            "SourceHash": "45e7fd3acadffa7ee0541cfa35bc2a8c738f9217d4eabc30f523fdc886679ca6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변풀바닥03__ground.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥04.bmp",
+            "SourceHash": "2a165b6b8fc83a81299129f40d3e1ea3324fb398f3a109200ecb59984cf369f7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/필드바닥/해변풀바닥04__ground.png"
             ],
             "Dependencies": []
         }
