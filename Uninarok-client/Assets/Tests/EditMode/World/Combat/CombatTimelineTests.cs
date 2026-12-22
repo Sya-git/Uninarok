@@ -341,6 +341,22 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(MotionKind.None, KindOf(_q), "a walk that starts ends an attack motion");
         }
 
+        [TestCase(false, TestName = "CombatTimeline_HurtWhileWalking_PlayerWalksOn")]
+        [TestCase(true, TestName = "CombatTimeline_WalkStartsDuringHurt_PlayerWalksOn")]
+        public void CombatTimeline_HurtOnAWalk(bool startsDuringHurt)
+        {
+            if (!startsDuringHurt) _model.Walk(P, 10, 10, 18, 10, T, T);
+            Add(Hit(M, P, T, 10));
+            At(T + 500);
+            Assert.AreEqual(MotionKind.Hurt, KindOf(_p));
+            if (startsDuringHurt) _model.Walk(P, 10, 10, 18, 10, T + 600, T + 600);
+            At(T + 799);
+            Assert.AreEqual(MotionKind.Hurt, KindOf(_p), "o andar não termina o dano recebido");
+            At(T + 800);
+            Assert.IsTrue(_model[_p].Walking);
+            Assert.AreEqual(MotionKind.None, KindOf(_p), "volta ao andar, sem standby");
+        }
+
         [Test]
         public void CombatTimeline_NewBlowRestarts()
         {

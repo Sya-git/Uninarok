@@ -683,6 +683,13 @@ namespace Uninarok.World
             if (!e.Walking) _walkedAtStart[slot] = false;
             if (m.DurationMs <= 0 || ServerClock.Diff(now, m.Starts) < m.DurationMs) return;
 
+            // Quem está andando volta ao andar: um standby iniciado durante o andar não teria o que o terminasse.
+            if (e.Walking)
+            {
+                End(slot);
+                return;
+            }
+
             // D11: after an attack or a hurt a player stands by.
             uint ends = unchecked(m.Starts + (uint)m.DurationMs);
             if ((m.Kind == MotionKind.Attack || m.Kind == MotionKind.Hurt || m.Kind == MotionKind.SkillUse) && e.Kind == EntityKind.Player && _settings.StandbyMs != 0)
