@@ -35,6 +35,8 @@ Material:
     RenderType: Transparent
   disabledShaderPasses:
   - DepthOnly
+  - SHADOWCASTER
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -66,7 +68,7 @@ Material:
     - _DstBlend: 10
     - _DstBlendAlpha: 10
     - _Opacity: 0.6
-    - _QueueControl: -1
+    - _QueueControl: 1
     - _QueueOffset: 0
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _SrcBlend: 5
