@@ -85,6 +85,25 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(IndexFormat.UInt16, m.indexFormat);
         }
 
+        // Quad autorado voltado para a câmera (plano 4.2): o deslocamento inteiro, com o eixo do chão, vai no pivô; os cantos
+        // ficam em torno dele. No chão, os cantos já estão no lugar e o pivô fica 0.
+        [Test]
+        public void AuthoredQuad_CameraFacing_PutsTheWholeOffsetInThePivot()
+        {
+            writer.BeginLayout(); int s = writer.AddQuads(); Assert.IsTrue(writer.EndLayout(bounds));
+            var q = new AuthoredQuadSample { Offset = new Vector3(0.5f, 0.9f, -0.6f), Size = 1f, AngleDegrees = 0f, Color = Color.white };
+
+            AuthoredPart.WriteQuad(writer, s, 0, q, EffectFacing.Camera);
+            for (int i = 0; i < 4; i++) Assert.AreEqual(q.Offset, writer.Vertices[i].Pivot, "pivot of vertex " + i);
+            Assert.AreEqual(new Vector3(-0.25f, 0.25f, 0f), writer.Vertices[0].Position, "corner 0 around the pivot");
+            Assert.AreEqual(new Vector3(0.25f, -0.25f, 0f), writer.Vertices[2].Position, "corner 2 around the pivot");
+
+            AuthoredPart.WriteQuad(writer, s, 0, q, EffectFacing.Ground);
+            Assert.AreEqual(Vector3.zero, writer.Vertices[0].Pivot);
+            Assert.That(Vector3.Distance(new Vector3(0.25f, 0.9f, -0.35f), writer.Vertices[0].Position), Is.LessThan(1e-5f),
+                "ground corner 0 at the offset");
+        }
+
         [Test]
         public void ThreeLayerStr_Writes12VerticesIn3SubMeshes()
         {
