@@ -9,8 +9,9 @@ namespace Uninarok.Effects
     /// one-shot; the cycle index is the runtime's count of completed loops. Random values come from the instance seed only
     /// (<see cref="AuthoredSampler"/>), so every cycle repeats the same path.
     /// <para>Quad: corners (-h, +h), (+h, +h), (+h, -h), (-h, -h) with h = size / 2 in units (Size is in cells × GatCell),
-    /// rotated by the angle, then centred on the offset; local y is up in the picture. Camera facing: object-space (x, y), z 0
-    /// (the shader expands them along the camera right and up). Ground: flat on the xz plane (local y is object +z) at the
+    /// rotated by the angle, then centred on the offset; local y is up in the picture. Camera facing: os cantos são (x, y, 0)
+    /// em torno do pivô, e o pivô é o deslocamento (x, altura, y do chão em unidades, espaço do objeto); o shader abre os cantos
+    /// ao longo da direita e do alto da câmera a partir do pivô, então o deslocamento se move no mundo. Ground: flat on the xz plane (local y is object +z) at the
     /// offset's height. uv is the full rectangle, v flipped to Unity's bottom-up convention exactly as in <see cref="StrPart"/>
     /// (top-left (0, 1)). Cylinder: <see cref="EffectMeshWriter.WriteCylinder"/>, ground (object space), RepeatU &gt; 1 enables
     /// repeat wrap. A part that cannot draw (invalid Sides, unknown procedure) writes nothing and says so in
@@ -165,8 +166,11 @@ namespace Uninarok.Effects
             float rad = q.AngleDegrees * Mathf.Deg2Rad, cos = Mathf.Cos(rad), sin = Mathf.Sin(rad);
             Vector3 c0 = Corner(-h, h, cos, sin, q.Offset, facing), c1 = Corner(h, h, cos, sin, q.Offset, facing);
             Vector3 c2 = Corner(h, -h, cos, sin, q.Offset, facing), c3 = Corner(-h, -h, cos, sin, q.Offset, facing);
+            // Voltado para a câmera, o deslocamento é um ponto do mundo (no espaço do objeto): vai no pivô e o shader abre os
+            // cantos em torno dele. No chão o pivô não é lido.
+            Vector3 pivot = facing == EffectFacing.Ground ? Vector3.zero : q.Offset;
             writer.WriteQuad(submesh, index, c0, c1, c2, c3,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), ToColor32(q.Color));
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), ToColor32(q.Color), pivot);
         }
 
         static Vector3 Corner(float x, float y, float cos, float sin, Vector3 offset, EffectFacing facing)
@@ -174,7 +178,7 @@ namespace Uninarok.Effects
             float px = x * cos - y * sin, py = x * sin + y * cos;
             return facing == EffectFacing.Ground
                 ? new Vector3(offset.x + px, offset.y, offset.z + py)
-                : new Vector3(offset.x + px, offset.y + py, 0f);
+                : new Vector3(px, py, 0f);
         }
 
         static Color32 ToColor32(Color c) => new Color32(Byte(c.r), Byte(c.g), Byte(c.b), Byte(c.a));

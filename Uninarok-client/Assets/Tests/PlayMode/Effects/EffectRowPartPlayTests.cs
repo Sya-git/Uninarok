@@ -268,8 +268,8 @@ namespace Uninarok.Effects.PlayTests
             var w = Writer(h);
             Assert.AreEqual(6, Drawn(w).Count);
             AssertNear(new Vector3(2f * EffectUnits.GatCell, 0f, 0f), w.Vertices[3].Position, "bottom corner, object space");
-            Assert.AreEqual(1f, w.Vertices[3].Uv.y, "v 1 at the bottom");
-            Assert.AreEqual(0f, w.Vertices[0].Uv.y, "v 0 at the top");
+            Assert.AreEqual(0f, w.Vertices[3].Uv.y, "bottom v: base da imagem");
+            Assert.AreEqual(1f, w.Vertices[0].Uv.y, "top v: topo da imagem");
             Assert.AreEqual(1f, w.Vertices[5 * 4 + 1].Uv.x, 1e-5f, "u spans the shown sides");
         }
 

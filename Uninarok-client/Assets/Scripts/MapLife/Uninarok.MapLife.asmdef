@@ -1,0 +1,19 @@
+{
+    "name": "Uninarok.MapLife",
+    "rootNamespace": "Uninarok.MapLife",
+    "references": [
+        "Uninarok.Map",
+        "Uninarok.Effects",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

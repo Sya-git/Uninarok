@@ -6,6 +6,7 @@
         "Uninarok.Units",
         "Uninarok.CameraRig",
         "Uninarok.Map",
+        "Uninarok.MapLife",
         "Uninarok.SpriteCatalog",
         "Uninarok.Sprites",
         "Uninarok.Networking",
@@ -14,6 +15,7 @@
         "Uninarok.SkillData",
         "Uninarok.Audio",
         "Uninarok.Effects",
+        "Unity.RenderPipelines.Core.Runtime",
         "Unity.InputSystem",
         "Unity.Addressables",
         "Unity.ResourceManager"

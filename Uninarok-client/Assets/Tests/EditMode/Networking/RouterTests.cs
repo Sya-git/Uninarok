@@ -157,6 +157,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.FRIEND_REMOVED,
                 // SPEC-0024
                 PacketIds.RESTART_ACK, PacketIds.DISCONNECT_ACK,
+                // SPEC-0006
+                PacketIds.NOTIFY_EFFECT,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

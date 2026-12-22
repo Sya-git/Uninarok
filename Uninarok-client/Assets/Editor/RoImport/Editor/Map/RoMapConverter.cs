@@ -28,7 +28,7 @@ namespace Uninarok.RoImport.Editor.Map
     public sealed class RoMapConverter : IRoConverter
     {
         public const string Category = "map";
-        public const int RulesVersion = 2;
+        public const int RulesVersion = 5;   // 5: um Light pontual em cada lâmpada do grupo Lights (FR-25, plano §4.14); 4: material da água na fila 2900 (FR-15, plano §4.13); 3: água por grupo, um filho Water_<n> no prefab e saídas com índice (D27)
 
         public RoJobKind Kind => RoJobKind.Map;
 
@@ -154,14 +154,14 @@ namespace Uninarok.RoImport.Editor.Map
             };
             dependencies.AddRange(modelDependencies);
             dependencies.AddRange(waterDependencies.Where(w => dependencies.All(d => d.Source != w.Source)));
+            var outputs = water == null ? new[] { paths.Scene } : new[] { paths.Scene }.Concat(water.AllPaths()).ToArray();
+            DeleteStaleWater(ledger.Find(path), outputs);
             ledger.Record(new RoLedgerEntry
             {
                 Source = path.Canonical,
                 SourceHash = hash,
                 Rules = RulesVersion,
-                Outputs = water == null
-                    ? new[] { paths.Scene }
-                    : new[] { paths.Scene, water.MeshPath, water.MaterialPath, water.PrefabPath },
+                Outputs = outputs,
                 Dependencies = dependencies.OrderBy(d => d.Source, StringComparer.Ordinal).ToArray()
             }, ctx.Report);
 
@@ -174,16 +174,34 @@ namespace Uninarok.RoImport.Editor.Map
         /// </summary>
         static RoWaterOutputs BuildWater(RoImportContext ctx, RoPath map, RoPath gndPath, string mapName, Uninarok.Map.MapSettings settings)
         {
-            if (settings.WaterAnimPeriod == 0) return null;
             if (!ctx.Source.TryGetFile(gndPath, out var gndFile)) return null;
             if (!RoGndReader.TryRead(gndPath, gndFile.ReadAllBytes(), new RoReport(), out var gnd, out _)) return null;
 
-            var mesh = RoWaterMesh.Build(gnd, settings);
-            if (mesh.QuadCount == 0) return null;
+            // Sem água (período 0 e sem zonas do GND) ou sem cubo na regra, o conjunto vem vazio.
+            var set = RoWaterMesh.BuildSet(gnd, settings);
+            if (set.Groups.Count == 0) return null;
 
-            var frames = ctx.WaterTexture(settings.WaterType, map.Canonical);
-            if (frames.Status == RoStatus.Failed || frames.Value == null) return null;
-            return RoWaterPrefabBuilder.Build(ctx, mapName, mesh, settings, frames.Value);
+            // Um tipo sem quadros omite só os grupos dele (o aviso WaterTextureMissing sai uma vez por tipo).
+            return RoWaterPrefabBuilder.Build(ctx, mapName, set, type =>
+            {
+                var frames = ctx.WaterTexture(type, map.Canonical);
+                return frames.Status == RoStatus.Failed ? null : frames.Value;
+            });
+        }
+
+        /// <summary>
+        /// Apaga as malhas e os materiais de água que a conversão anterior gravou e esta não grava mais (por exemplo o
+        /// <c>&lt;mapa&gt;.mesh.asset</c> dos nomes antigos, ou um grupo que sumiu).
+        /// </summary>
+        static void DeleteStaleWater(RoLedgerEntry previous, string[] current)
+        {
+            if (previous == null) return;
+            foreach (string output in previous.Outputs)
+            {
+                if (output.EndsWith(".unity", StringComparison.Ordinal) || System.Array.IndexOf(current, output) >= 0) continue;
+                if (!output.Contains("/Water/") || output.Contains("/_textures/")) continue;
+                AssetDatabase.DeleteAsset(output);
+            }
         }
 
         static RoStatus BuildAndSave(RoImportContext ctx, RoMapOutputPaths paths, RoMapSceneBuilder.Input input, RoMapSceneBuilder.Notes notes)

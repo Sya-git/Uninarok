@@ -135,11 +135,13 @@ namespace Uninarok.Effects.PlayTests
             Assert.AreEqual(4, w.Mesh.vertexCount);
             Assert.AreEqual(1, w.SubMeshCount);
             Assert.That(inst.Length, Is.EqualTo(1f), "the part's bind gives the asset Length");
-            // half size 0.5 units; 90 degrees: (x, y) -> (-y, x); centre (1, 3) in object x, y (z 0: the shader expands x and y)
-            AssertNear(new Vector3(0.5f, 2.5f, 0f), w.Vertices[0].Position, "corner 0");
-            AssertNear(new Vector3(0.5f, 3.5f, 0f), w.Vertices[1].Position, "corner 1");
-            AssertNear(new Vector3(1.5f, 3.5f, 0f), w.Vertices[2].Position, "corner 2");
-            AssertNear(new Vector3(1.5f, 2.5f, 0f), w.Vertices[3].Position, "corner 3");
+            // meio lado 0,5 unidade; 90 graus: (x, y) -> (-y, x); os cantos ficam em torno do pivô (z 0: o shader abre x e y
+            // ao longo da câmera), e o pivô é o deslocamento no mundo: x 1, altura 3, y do chão 2 (não é descartado)
+            AssertNear(new Vector3(-0.5f, -0.5f, 0f), w.Vertices[0].Position, "corner 0");
+            AssertNear(new Vector3(-0.5f, 0.5f, 0f), w.Vertices[1].Position, "corner 1");
+            AssertNear(new Vector3(0.5f, 0.5f, 0f), w.Vertices[2].Position, "corner 2");
+            AssertNear(new Vector3(0.5f, -0.5f, 0f), w.Vertices[3].Position, "corner 3");
+            for (int i = 0; i < 4; i++) AssertNear(new Vector3(1f, 3f, 2f), w.Vertices[i].Pivot, "pivot of vertex " + i);
             Assert.AreEqual(new Vector2(0f, 1f), w.Vertices[0].Uv);
             Assert.AreEqual(new Vector2(1f, 0f), w.Vertices[2].Uv);
             var mat = inst.Object.GetComponent<MeshRenderer>().sharedMaterials[0];
@@ -241,17 +243,17 @@ namespace Uninarok.Effects.PlayTests
         public void LoopedQuad_RepeatsTheSameOffsetPath_InTheNextCycle()
         {
             var w = DrawAt(RandomQuad, 0.3f, out var inst);
-            var first = new Vector3[4];
-            for (int i = 0; i < 4; i++) first[i] = w.Vertices[i].Position;
+            // voltado para a câmera: o deslocamento sorteado está no pivô
+            var first = w.Vertices[0].Pivot;
             Assert.AreEqual(0, inst.Cycle);
 
             runtime.Seek(inst.Handle, 1.3f);                      // the same cycle position, the next cycle
             runtime.Tick(Dt);
 
             Assert.AreEqual(1, inst.Cycle);
-            for (int i = 0; i < 4; i++) AssertNear(first[i], w.Vertices[i].Position, "corner " + i + " in cycle 1");
+            for (int i = 0; i < 4; i++) AssertNear(first, w.Vertices[i].Pivot, "pivot of vertex " + i + " in cycle 1");
             // the box is wide, so the draw is not the box's centre by accident
-            Assert.That(Vector3.Distance(first[0], new Vector3(-0.5f, -0.5f, 0f)), Is.GreaterThan(1e-3f));
+            Assert.That(Vector3.Distance(first, new Vector3(0f, 0.75f, 0f)), Is.GreaterThan(1e-3f));
         }
 
         // ---- Procedural (FR-4, D20) ----

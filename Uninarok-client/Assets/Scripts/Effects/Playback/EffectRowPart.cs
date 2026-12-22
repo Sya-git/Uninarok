@@ -217,7 +217,7 @@ namespace Uninarok.Effects
 
         /// <summary>
         /// <c>ShownSides</c> quads de mundo. O lado i vai do ângulo i ao i + 1 de <c>TotalSides</c>; giro vertical, depois a
-        /// inclinação x, y, z (a ordem do `Ring::mesh` do rustnarok) e por fim o giro da câmera. v 1 embaixo e 0 em cima.
+        /// inclinação x, y, z (a ordem do `Ring::mesh` do rustnarok) e por fim o giro da câmera. v 0 embaixo e 1 em cima (no Unity v 0 é a base da imagem).
         /// </summary>
         static void DrawRing(ref EffectDrawSpan draw, int batch, in EffectRingSample r, float cameraYaw)
         {
@@ -238,7 +238,7 @@ namespace Uninarok.Effects
                     P1 = r.Center + turn * (next * r.TopRadius + up),
                     P2 = r.Center + turn * (next * r.BottomRadius),
                     P3 = r.Center + turn * (low * r.BottomRadius),
-                    Uv0 = new Vector2(u0, 0f), Uv1 = new Vector2(u1, 0f), Uv2 = new Vector2(u1, 1f), Uv3 = new Vector2(u0, 1f),
+                    Uv0 = new Vector2(u0, 1f), Uv1 = new Vector2(u1, 1f), Uv2 = new Vector2(u1, 0f), Uv3 = new Vector2(u0, 0f),
                     Color = r.Color,
                 });
                 low = next;

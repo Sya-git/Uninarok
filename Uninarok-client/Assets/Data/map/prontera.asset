@@ -489250,6 +489250,10 @@ MonoBehaviour:
     waveSpeed: 2
     wavePitch: 50
     waterAnimPeriod: 3
+    waterSplitWidth: 1
+    waterSplitHeight: 1
+    waterZones: []
+    backgroundColor: {r: 0, g: 0, b: 0, a: 1}
     ambient: {r: 0.55, g: 0.5, b: 0.5, a: 1}
     sunColor: {r: 1, g: 1, b: 1, a: 1}
     longitude: 45
@@ -489258,3 +489262,65 @@ MonoBehaviour:
     gndVersion: 1.7
     gatVersion: 1.2
     rswVersion: 2.1
+  emitters:
+  - position: {x: 79.200005, y: 0.7, z: 101.15}
+    dir1: {x: -3, y: 5, z: -3}
+    dir2: {x: 5, y: -0, z: 5}
+    gravity: {x: 0.07, y: 0.2, z: 0.07}
+    radius: {x: 0, y: 0, z: 0}
+    rate: {x: 3, y: 4}
+    life: {x: 4, y: 4}
+    size: {x: 1.5, y: 2}
+    speed: 0
+    color: {r: 0.019607844, g: 0.05882353, b: 0.078431375, a: 0.19607843}
+    texture: effect\smoke1.bmp
+    srcMode: 9
+    destMode: 2
+    maxCount: 20
+    zEnable: 1
+    billboardOff: 0
+    eternity: 0
+    rotateAngle: {x: 0, y: -0, z: 0}
+    scale: {x: 0, y: 0}
+  - position: {x: 77.94, y: 0.3, z: 103.39001}
+    dir1: {x: -3, y: 5, z: -3}
+    dir2: {x: 5, y: -0, z: 5}
+    gravity: {x: 0.07, y: 0.2, z: 0.07}
+    radius: {x: 0, y: 0, z: 0}
+    rate: {x: 3, y: 4}
+    life: {x: 4, y: 4}
+    size: {x: 1.5, y: 2}
+    speed: 0
+    color: {r: 0.019607844, g: 0.05882353, b: 0.078431375, a: 0.19607843}
+    texture: effect\smoke1.bmp
+    srcMode: 9
+    destMode: 2
+    maxCount: 20
+    zEnable: 1
+    billboardOff: 0
+    eternity: 0
+    rotateAngle: {x: 0, y: -0, z: 0}
+    scale: {x: 0, y: 0}
+  - position: {x: 77.61, y: 0.3, z: 100.69}
+    dir1: {x: -3, y: 5, z: -3}
+    dir2: {x: 5, y: -0, z: 5}
+    gravity: {x: 0.07, y: 0.2, z: 0.07}
+    radius: {x: 0, y: 0, z: 0}
+    rate: {x: 3, y: 4}
+    life: {x: 4, y: 4}
+    size: {x: 1.5, y: 2}
+    speed: 0
+    color: {r: 0.019607844, g: 0.05882353, b: 0.078431375, a: 0.19607843}
+    texture: effect\smoke1.bmp
+    srcMode: 9
+    destMode: 2
+    maxCount: 20
+    zEnable: 1
+    billboardOff: 0
+    eternity: 0
+    rotateAngle: {x: 0, y: -0, z: 0}
+    scale: {x: 0, y: 0}
+  sky:
+    starEffect: 0
+    backgroundFog: 0
+    clouds: []

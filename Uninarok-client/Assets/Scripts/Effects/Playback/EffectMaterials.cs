@@ -108,7 +108,7 @@ namespace Uninarok.Effects
             material.SetFloat(SrcBlendId, (float)src);
             material.SetFloat(DstBlendId, (float)dst);
             material.SetFloat(ZTestId, (float)(overlay ? CompareFunction.Always : CompareFunction.LessEqual));
-            material.SetFloat(DepthBiasId, settings.DepthBias);
+            material.SetFloat(DepthBiasId, facing == EffectFacing.Camera ? settings.BillboardDepthBias : settings.DepthBias);
             // A source factor that ignores the texture's alpha (One, SrcColor, ...) would draw the RGB under a keyed texel: discard it (D37).
             material.SetFloat(CutoffId, src == BlendMode.SrcAlpha ? 0f : KeyedCutoff);
             material.SetFloat(AlphaFloorId, Mathf.Clamp01(alphaFloor));

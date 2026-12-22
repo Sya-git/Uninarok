@@ -11,3 +11,4 @@ Effect,Family,Reference,Source,ToCheck,Note
 39,layered_parts,src/fx/prims/first.rs,Lead,1,Aqua Benedicta: the bottle sprite (HOLY_WATER) as an animated sprite Billboard
 170,layered_parts,src/fx/prims/first.rs,Lead,1,Cart Revolution: GroundRing + Dome next to the authored str (part 0 in effects/merchant.csv)
 310,layered_parts,src/fx/prims/first.rs,Lead,1,Sand Attack: texture Particles (SPRINKLE_SAND)
+44,layered_parts,src/fx/prims/map_looks.rs,Lead,1,fumaca das chamines do RSW (SPEC-0006 D40): Particles do sprite de baforada que sobem e somem em 50 ticks

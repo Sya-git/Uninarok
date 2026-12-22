@@ -16,6 +16,10 @@ Shader "Uninarok/RoSprite"
         [NoScaleOffset] _PaletteTex ("Palette (256 x 1)", 2D) = "black" {}
         [Toggle] _PaletteOn ("Use Palette", Float) = 0
         _DepthBias ("Depth Bias (world units toward the camera)", Float) = 0
+        // Água (SPEC-0006 FR-15, PLAN-0006 4.13): abaixo da altura mundial _WaterLevel, rgb = lerp(rgb, rgb * _WaterTint, _WaterStrength).
+        _WaterLevel ("Water Level (world y)", Float) = -1000000
+        _WaterTint ("Water Tint", Color) = (1,1,1,1)
+        _WaterStrength ("Water Strength", Range(0, 1)) = 0
 
         // Legacy properties, as in URP's sprite shaders, so the material falls back gracefully.
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
@@ -40,6 +44,14 @@ Shader "Uninarok/RoSprite"
             #pragma vertex RoSpriteVertex
             #pragma fragment RoSpriteFragment
             #pragma multi_compile_instancing
+            // Lâmpadas (SPEC-0006 FR-26): as mesmas variantes de luzes adicionais que o RoLit usa, para o laço do URP (Forward+).
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile _ _LIGHT_FALLOFF_QUADRATIC
+            // Neblina (SPEC-0006 FR-22): as variantes do URP 17 (FOG_LINEAR/EXP/EXP2), como no RoLit.
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
 
             struct Attributes
             {
@@ -51,6 +63,7 @@ Shader "Uninarok/RoSprite"
             {
                 COMMON_2D_OUTPUTS_SHARED
                 half4 color : COLOR;
+                float worldY : TEXCOORD4; // altura mundial do fragmento, para a água
             };
 
             TEXTURE2D(_MainTex);
@@ -64,7 +77,40 @@ Shader "Uninarok/RoSprite"
                 half4 _Color;
                 float _PaletteOn;
                 float _DepthBias;
+                float _WaterLevel;
+                half4 _WaterTint;
+                float _WaterStrength;
             CBUFFER_END
+
+            // Globais das lâmpadas (MapLamps, runtime): _RoLampsOn liga e desliga o tom; _RoLampTintStrength é a força (0 a 1).
+            float _RoLampsOn;
+            float _RoLampTintStrength;
+
+            // Soma das lâmpadas na posição do pivô da unidade (uma amostra por unidade, contínua no espaço): cor · atenuação.
+            half3 SumLampsAtPivot()
+            {
+                half3 lamps = half3(0.0, 0.0, 0.0);
+            #if defined(_ADDITIONAL_LIGHTS)
+                float4x4 m = GetObjectToWorldMatrix();
+                InputData inputData = (InputData)0; // os macros do cluster leem inputData.positionWS e normalizedScreenSpaceUV
+                inputData.positionWS = float3(m._m03, m._m13, m._m23);
+                inputData.normalizedScreenSpaceUV = ComputeNormalizedDeviceCoordinatesWithZ(inputData.positionWS, UNITY_MATRIX_VP).xy;
+                uint pixelLightCount = GetAdditionalLightsCount();
+            #if USE_CLUSTER_LIGHT_LOOP
+                [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
+                {
+                    CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
+                    Light dirLight = GetAdditionalLight(lightIndex, inputData.positionWS);
+                    lamps += dirLight.color * dirLight.distanceAttenuation;
+                }
+            #endif
+                LIGHT_LOOP_BEGIN(pixelLightCount)
+                    Light lamp = GetAdditionalLight(lightIndex, inputData.positionWS);
+                    lamps += lamp.color * lamp.distanceAttenuation;
+                LIGHT_LOOP_END
+            #endif
+                return lamps;
+            }
 
             // SpriteActor.HeightOffset: keeps the z scale that carries the height positive.
             #define HEIGHT_OFFSET 16.0
@@ -103,6 +149,7 @@ Shader "Uninarok/RoSprite"
                     float4 biased = TransformWViewToHClip(positionVS);
                     o.positionCS.z = biased.z / biased.w * o.positionCS.w;
                 }
+                o.worldY = TransformObjectToWorld(input.positionOS).y;
                 o.uv = input.uv;
                 o.color = input.color * _Color * unity_SpriteColor;
                 return o;
@@ -117,7 +164,20 @@ Shader "Uninarok/RoSprite"
                     if (index > 0.5)
                         c.rgb = SAMPLE_TEXTURE2D_LOD(_PaletteTex, sampler_PaletteTex, float2((index + 0.5) / 256.0, 0.5), 0).rgb;
                 }
-                return c * input.color;
+                c *= input.color;
+                // Abaixo do nível da água: tinge o rgb, sem mexer no alfa (nada é cortado).
+                if (input.worldY < _WaterLevel)
+                    c.rgb = lerp(c.rgb, c.rgb * _WaterTint.rgb, _WaterStrength);
+                // Lâmpadas (FR-26): k = saturate(max(L)), tom = lerp(1, L / max(L, eps), k). O tom nunca passa de 1, então o
+                // sprite nunca fica mais claro que a textura. Sem luzes L = 0, k = 0 e o tom é 1.
+                half3 lamps = SumLampsAtPivot() * _RoLampsOn;
+                half peak = max(lamps.r, max(lamps.g, lamps.b));
+                half k = saturate(peak) * _RoLampTintStrength;
+                half3 tone = lerp(half3(1.0, 1.0, 1.0), lamps / max(peak, 1e-4), k);
+                c.rgb *= tone;
+                // Neblina do RenderSettings (FR-22), o MixFog do URP 17: sem neblina o resultado é o mesmo.
+                c.rgb = BlendDistanceFog(c.rgb, input.positionCS);
+                return c;
             }
             ENDHLSL
         }

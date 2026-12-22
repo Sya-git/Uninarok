@@ -259,10 +259,32 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(reason, Does.Contain("line 1"));
         }
 
+        // TASKS-0006 T15.3a (FR-29): strings longas [[...]] e [=[...]=]
         [Test]
-        public void RejectsLongStringsAndUnclosedInput()
+        public void ReadsLongStrings()
         {
-            Assert.That(RoLuaReader.TryRead("T = { name = [[x]] }", null, null, out _, out _), Is.False, "long string");
+            var t = Table(Read("T = { a = [[smoke2.bmp]], b = [==[x]]y]==], c = [[\nfirst\\n]], d = [=[]=], e = \"q\", f = [[a\nb]] }"), "T");
+            Assert.That(Text(t.Fields["a"]), Is.EqualTo("smoke2.bmp"));
+            Assert.That(Text(t.Fields["b"]), Is.EqualTo("x]]y"), "o nível precisa coincidir");
+            Assert.That(Text(t.Fields["c"]), Is.EqualTo("first\\n"), "o \\n inicial é descartado e não há escapes");
+            Assert.That(Text(t.Fields["d"]), Is.EqualTo(""));
+            Assert.That(Text(t.Fields["e"]), Is.EqualTo("q"));
+            Assert.That(Text(t.Fields["f"]), Is.EqualTo("a\nb"));
+        }
+
+        [Test]
+        public void LongStrings_AsCallArgument_AreCaptured()
+        {
+            var chunk = Read("f([[s]])\ng[[t]]");
+            Assert.That(Text(chunk.Calls[0].Arguments[0]), Is.EqualTo("s"));
+            Assert.That(Text(chunk.Calls[1].Arguments[0]), Is.EqualTo("t"));
+        }
+
+        [Test]
+        public void RejectsUnclosedInput()
+        {
+            Assert.That(RoLuaReader.TryRead("T = { name = [[x }", null, null, out _, out _), Is.False, "unclosed long string");
+            Assert.That(RoLuaReader.TryRead("T = { name = [==[x]] }", null, null, out _, out _), Is.False, "long string of another level");
             Assert.That(RoLuaReader.TryRead("T = { A = 1", null, null, out _, out _), Is.False, "unclosed table");
             Assert.That(RoLuaReader.TryRead("T = { A = \"x }", null, null, out _, out _), Is.False, "unclosed string");
             Assert.That(RoLuaReader.TryRead("f = function() if x then", null, null, out _, out _), Is.False, "unclosed function");

@@ -17,6 +17,9 @@ namespace Uninarok.Map
         [SerializeField] int waterType;
         [SerializeField] float waveHeight, waveSpeed, wavePitch;
         [SerializeField] int waterAnimPeriod;
+        [SerializeField] int waterSplitWidth = 1, waterSplitHeight = 1;
+        [SerializeField] MapWaterZone[] waterZones = Array.Empty<MapWaterZone>();
+        [SerializeField] Color backgroundColor = Color.black;
         [SerializeField] Color ambient, sunColor;
         [SerializeField] int longitude, latitude;
         [SerializeField] float shadowOpacity;
@@ -36,6 +39,52 @@ namespace Uninarok.Map
         public float WavePitch => wavePitch;
         /// <summary>Período da troca de quadro da textura da água, em quadros de 60 Hz (PLAN-0006 4.10); 0 quando o mapa não tem água.</summary>
         public int WaterAnimPeriod => waterAnimPeriod;
+        /// <summary>Divisão da grade de planos de água do GND (PLAN-0006 4.11); 1 por 1 nos mapas de plano único.</summary>
+        public int WaterSplitWidth => waterSplitWidth;
+        public int WaterSplitHeight => waterSplitHeight;
+        /// <summary>Os planos de água do GND em unidades Unity; vazio no RSW, onde os campos escalares são o plano único.</summary>
+        public MapWaterZone[] WaterZones => waterZones;
+        /// <summary>Cor de limpeza da câmera do jogo (PLAN-0006 4.12, FR-34): preto, ou a <c>BG_Color</c> do <c>mapskydata</c>.</summary>
+        public Color BackgroundColor => backgroundColor;
+
+        /// <summary>O plano de água do cubo, o do GND ou o escalar do RSW sintetizado; falso sem água (PLAN-0006 4.11).</summary>
+        public bool TryGetWater(int col, int row, out MapWaterZone zone)
+        {
+            if (waterZones.Length > 0)
+            {
+                int index = MapWaterZones.IndexOf(col, row, widthCubes, heightCubes, waterSplitWidth, waterSplitHeight);
+                if ((uint)index < (uint)waterZones.Length)
+                {
+                    zone = waterZones[index];
+                    return true;
+                }
+            }
+            else if (waterAnimPeriod > 0)
+            {
+                // RSW: os campos escalares são o plano único.
+                zone = new MapWaterZone
+                {
+                    Level = waterLevel, Type = waterType, WaveHeight = waveHeight,
+                    WaveSpeed = waveSpeed, WavePitch = wavePitch, AnimPeriod = waterAnimPeriod,
+                };
+                return true;
+            }
+
+            zone = default;
+            return false;
+        }
+
+        /// <summary>Preenche a divisão e os planos de água do GND (o importador e os testes).</summary>
+        internal void AssignWaterZones(int splitWidth, int splitHeight, MapWaterZone[] zones)
+        {
+            waterSplitWidth = splitWidth;
+            waterSplitHeight = splitHeight;
+            waterZones = zones ?? Array.Empty<MapWaterZone>();
+        }
+
+        /// <summary>Preenche a cor de fundo (o importador e os testes).</summary>
+        internal void AssignBackground(Color color) => backgroundColor = color;
+
         public Color Ambient => ambient;
         public Color SunColor => sunColor;
         /// <summary>Sun angles in degrees; latitude is measured from the zenith.</summary>

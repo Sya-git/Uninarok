@@ -1,4 +1,5 @@
 using System;
+using Uninarok.RoImport.Core.Gnd;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -9,7 +10,7 @@ using EncodingService = Utilities.Services.EncodingService;
 namespace Uninarok.RoImport.Tests.Rsw
 {
     /// <summary>
-    /// Writes synthetic <c>.rsw</c> files (version 2.1) for the converter tests (TASKS-0006 T2.1), following the layout of
+    /// Writes synthetic <c>.rsw</c> files (version 2.1 por padrão, ou a do RoRsw) for the converter tests (TASKS-0006 T2.1), following the layout of
     /// the community format document: header, water, light, ground box, objects, then the quad tree (absent before 2.1).
     /// Test code only: production code never writes or parses these bytes (PLAN-0002 §1).
     /// </summary>
@@ -32,19 +33,33 @@ namespace Uninarok.RoImport.Tests.Rsw
             }
 
             b.AddRange(Encoding.ASCII.GetBytes("GRSW"));
-            b.Add(2);
-            b.Add(1);
+            // A versão pedida é a do RoRsw (padrão 2.1 se não definida). A partir da 2.5 o cabeçalho ganha o número de
+            // build (int) e um byte; a partir da 2.6 não há bloco de água (ele vive no GND).
+            int major = rsw.VersionMajor == 0 ? 2 : rsw.VersionMajor;
+            int minor = rsw.VersionMajor == 0 ? 1 : rsw.VersionMinor;
+            bool v25 = major > 2 || (major == 2 && minor >= 5);
+            bool hasWater = !(major > 2 || (major == 2 && minor >= 6));
+            b.Add((byte)major);
+            b.Add((byte)minor);
+            if (v25)
+            {
+                I(rsw.Build);
+                b.Add(0);
+            }
             S("", 40);
             S(rsw.GndFile, 40);
             S(rsw.GatFile, 40);
             S("", 40);
 
-            F(rsw.Water.Level);
-            I(rsw.Water.Type);
-            F(rsw.Water.WaveHeight);
-            F(rsw.Water.WaveSpeed);
-            F(rsw.Water.WavePitch);
-            I(3);   // texture cycling
+            if (hasWater)
+            {
+                F(rsw.Water.Level);
+                I(rsw.Water.Type);
+                F(rsw.Water.WaveHeight);
+                F(rsw.Water.WaveSpeed);
+                F(rsw.Water.WavePitch);
+                I(3);   // texture cycling
+            }
 
             I(rsw.Light.Longitude);
             I(rsw.Light.Latitude);
@@ -133,6 +148,29 @@ namespace Uninarok.RoImport.Tests.Rsw
                 F(0); F(0); F(0); F(0);
                 I(0); I(-1); I(-1);
             }
+            return b.ToArray();
+        }
+
+        /// <summary>
+        /// Um GND 1.9 como <see cref="Gnd"/>, mais o bloco de água por zonas (grade <paramref name="splitWidth"/> por
+        /// <paramref name="splitHeight"/>, zonas na ordem do arquivo; níveis e alturas em unidades Ragnarok). O layout foi
+        /// conferido lendo o resultado de volta pelo <c>RoGndReader</c> (GRF): uma zona legada, a divisão (largura, altura) e as zonas
+        /// (nível, tipo, altura da onda, velocidade, pitch, período).
+        /// </summary>
+        public static byte[] GndWithWater(int width, int height, int splitWidth, int splitHeight, RoGndWaterZone[] zones, float zoom = 10f)
+        {
+            var b = new List<byte>(Gnd(width, height, zoom));
+            b[5] = 9;
+            void I(int v) => b.AddRange(BitConverter.GetBytes(v));
+            void F(float v) => b.AddRange(BitConverter.GetBytes(v));
+            void Zone(float level, int type, float h, float speed, float pitch, int cycling)
+            {
+                F(level); I(type); F(h); F(speed); F(pitch); I(cycling);
+            }
+            Zone(0f, 0, 1f, 2f, 50f, 3);   // a zona legada do GND 1.8, que o GRF lê e o importador ignora
+            I(splitWidth);
+            I(splitHeight);
+            foreach (var z in zones) Zone(z.Level, z.Type, z.WaveHeight, z.WaveSpeed, z.WavePitch, z.TextureCycling);
             return b.ToArray();
         }
 

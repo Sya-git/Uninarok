@@ -1,6 +1,15 @@
 {
     "entries": [
         {
+            "Source": "texture/backside.bmp__opaque",
+            "SourceHash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/backside__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/backside.bmp__opaque_ground",
             "SourceHash": "c23d886dfe22c30d1c5c4af1ee8da4a0e0822eba29c3c5aa9731ee283d102df4",
             "Rules": 2,
@@ -28,6 +37,33 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/camp/camp_mtent01.bmp__cutout_2s",
+            "SourceHash": "0e162a0af4224b7892d8a1ef1e3b198542c785e0edd643bb25f05821f49e32e8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/camp/camp_mtent01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/camp/camp_mtent02.bmp__cutout",
+            "SourceHash": "59070b5d2e78d632bb6fcb4c9de7b2ee87141f2013b944477f3cf6ea59f18ee0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/camp/camp_mtent02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/comodo/comodo_s_02.bmp__cutout",
+            "SourceHash": "316f3bfb3c402a62c458d357be35a1a584fbfeaae98491042f05b1dafb23dd3e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/comodo/comodo_s_02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/dewata/indo_17.bmp__cutout",
             "SourceHash": "ec36a5202c2964f50b6771308d644d02f1be51df96bdd5184e6b47b6361c9d67",
             "Rules": 2,
@@ -46,11 +82,209 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/eclage/ecl_wood04.bmp__cutout",
+            "SourceHash": "5890ae6b6b63418a6841a2efbdcfab14b79df1e6ee2e6e3aa01b393450b6d2aa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/eclage/ecl_wood04__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/event/3rd_pilar01.bmp__opaque",
             "SourceHash": "4dd3f08f38ed5f91bd97878c8b2ad2d4b619d9b67937cccbd42579a2c0565e57",
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/event/3rd_pilar01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/event/fa_day.bmp__cutout",
+            "SourceHash": "70ced50edb70461853cf4f492958a0ce4852921eb6ff21e69af6bc741bad247f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/event/fa_day__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_1.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_1__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_2.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_2__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot03_3.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot03_3__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_1.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_1__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_2.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_2__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot04_3.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot04_3__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_bot05.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_bot05__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall04__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_k_wall05.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_k_wall05__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall01.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall02.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall03.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/issgard/jor_y_wall04.bmp__opaque_ground",
+            "SourceHash": "",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/issgard/jor_y_wall04__opaque_ground.mat"
             ],
             "Dependencies": []
         },
@@ -442,11 +676,488 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을/al_toolshop_07.bmp__cutout_2s",
+            "SourceHash": "95e2a7af84cec1e934cab08ef4800449449931acba602b72318c9ed0b76e91d6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/al_toolshop_07__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/alde_entrance03.bmp__cutout_2s",
+            "SourceHash": "c64692adb3152b851dd585fd175ccfeb28a15c174515f9207548893b290ba958",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/alde_entrance03__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/기타마을/aru_board.bmp__opaque",
             "SourceHash": "2cf280f2b500c76667148d6126ce2c9efc70486eeadd77ca82e8d42c01f77000",
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/기타마을/aru_board__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-1 copy.bmp__opaque",
+            "SourceHash": "b5c1892a4aefd60dd03f0b6646726bed06d5dddf67d857dcca10f3f87b58904f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-1 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-2 copy.bmp__cutout",
+            "SourceHash": "e48f241c6e3ae2ff6beb7bc0cdd3e48a9f5dad3fefb33480a150b379f8472789",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-2 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-3 copy.bmp__opaque_2s",
+            "SourceHash": "2fcca9e7b3e496cd921d03f1df4330f97d8976654175e8bd07f6e55f530ca2c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-3 copy__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-4 copy.bmp__opaque",
+            "SourceHash": "795da39cd477848428b0d6d08a8bcc65fe6aed9e2a887ee1db279cba4e949ca2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-4 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-5 copy.bmp__cutout_2s",
+            "SourceHash": "fb396e0a8caff05953c484cc9e011530d41f18cc3b361f6e41d15b5cfd207a8a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-5 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/bar-6 copy.bmp__cutout_2s",
+            "SourceHash": "b3c0a26a8ce055317910f305012a1d7653617ca42e2127bf8654c8223dd4dd79",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/bar-6 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino01.bmp__cutout",
+            "SourceHash": "b79a88636fce18b23c14a8c2e30f69cb1a292e917a59b6b76e8a94a4f3ff0bd3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino01__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino02.bmp__cutout",
+            "SourceHash": "1739ed89208b911526509f8a3c1085bc637a4fc207ab422317adaa31945fe08d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino03.bmp__cutout",
+            "SourceHash": "cec8c885f6671403279a96579887e3173bff73a7923faa12944ae809532e3613",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino03__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino04.bmp__cutout",
+            "SourceHash": "11d5f5e116499ed042c4b6fd9fea01d3ad9621e973b96bbeb36ffec0354c89b4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino04__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino05.bmp__cutout_2s",
+            "SourceHash": "29aea56fcea1c5beccdf143edbe5e607cb5e8711ef4642ee6c07721ce6080ce7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino05__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino06.bmp__cutout",
+            "SourceHash": "25e11b15b92fdd0849f40929d630061209b1472edc0912b5f63d3f5ad8dfc032",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino06__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino07.bmp__cutout",
+            "SourceHash": "380d7b6904cbd0cde21d2fbcdb99ca00e81754287d134c00294d5860b3d7208b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino07__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_casino08.bmp__cutout",
+            "SourceHash": "993d068f9a726c8155b6d2c4ec6b8a8e906bb97c671a3ccd3b56ac49c1976385",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_casino08__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_parasol00.bmp__cutout_2s",
+            "SourceHash": "bd03cae4943e697a824c859e6887793588abb7fa74881a1107a38cc496a4dce1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_parasol00__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_parasol01.bmp__cutout_2s",
+            "SourceHash": "90ef88863e2bdc09bb73ee6c3abfae7fd37b9b123963bc7117913aff268a0f8a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_parasol01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/be_parasol02.bmp__cutout_2s",
+            "SourceHash": "1d356e1240bfae292464a96f101b51e8450fca7672cc9b8018f402f4ebbbc228",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/be_parasol02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_dance01.bmp__opaque_2s",
+            "SourceHash": "2e3593716d500b77d755df7f1845b06f2f191d791eb41a0460cb9a6d92915e25",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_dance01__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_dance02.bmp__cutout_2s",
+            "SourceHash": "5cb035bea7f949a90ca9772ac9438c4fb2c6af2d390446e8ed8511dd9e54ed4d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_dance02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_dance03.bmp__cutout_2s",
+            "SourceHash": "db82af4853140f6474134512fd2afeacee70abcb5177f46264683d8266bbd72f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_dance03__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_dance04.bmp__cutout_2s",
+            "SourceHash": "adda55d5c464d24133cfc5df7bddcee7ad2951b8befb1b4ac2a328a613704745",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_dance04__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_ice_shop.bmp__cutout_2s",
+            "SourceHash": "7732b944cf66a9b7ddf577dad76317ffb0fb1d9bea5566728ecc15910bb65f1d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_ice_shop__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_sail01.bmp__opaque_2s",
+            "SourceHash": "dca4b51cdae9eeba97d3ac7e34ed1b999964a74e92966f7b32555b5f6808e7de",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_sail01__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_sail02.bmp__opaque",
+            "SourceHash": "9c0ed3db639817ea6129397d66fe086da592bc41a73161993f587fe3495b21e9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_sail02__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_tool01.bmp__cutout",
+            "SourceHash": "7d13e5ee09fbe1e864b6f0fb160e6a6225a2c70dcd07c907c89102e60bc9c09a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_tool01__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_tool02.bmp__cutout_2s",
+            "SourceHash": "2b774e8d391081423d2e28a6e2d8da01d89ef8daca2e259fe731eb4a70e5fddf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_tool02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_tool03.bmp__cutout",
+            "SourceHash": "12ce80b9b895a50918f3be50cd6b68ad3dbdfaa4bbbe85c2320056af086dfb6a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_tool03__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_tool04.bmp__cutout_2s",
+            "SourceHash": "d06633c9fd294a484fe968cee9081f26855203d88e7fd2582974c6df3fef37aa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_tool04__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_tool05.bmp__cutout",
+            "SourceHash": "33b15280355986c11ced3f9043a6596075e3fb59e4de234ae89e29d4adb532e7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_tool05__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we01.bmp__cutout",
+            "SourceHash": "ac827d709eeed8185ebe347961d74ffa6bdbbd4f2466fe5663ed3494cd2eaf5f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we01__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we02.bmp__cutout_2s",
+            "SourceHash": "908de3892607cc52740d27dc73acbe97396675e7e328037cd777a82c0ef88bf5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we03.bmp__cutout",
+            "SourceHash": "c6a24fc07dceee9edbf4c5eb960172712c7978b625692cdd59f83901a019c17b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we03__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we04.bmp__cutout_2s",
+            "SourceHash": "eacfe64362d91027958487a819c8de191eda336516c4107467d3e80275d38899",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we04__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we05.bmp__cutout",
+            "SourceHash": "7d4af65e55ddc44bc602e9753c96f47e657e74411e13f1362d96235c91b43182",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we05__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we06.bmp__cutout_2s",
+            "SourceHash": "4c03d98249d757b5c6e22b9ec979c8375174895f3ebe5740d97070c8f0ad0a1d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we06__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we07.bmp__cutout",
+            "SourceHash": "5cd88d1fcf12b447a0767adb48d09fd22bbdccba13e5502eb8ef9e4746e9c848",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we07__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beach_we07.bmp__cutout_2s",
+            "SourceHash": "5cd88d1fcf12b447a0767adb48d09fd22bbdccba13e5502eb8ef9e4746e9c848",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beach_we07__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_ip1 copy.bmp__opaque",
+            "SourceHash": "086cb85ccc6c9373b522d26beffc4d4e81e3af3fd4c5a40340b05931ee077f52",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_ip1 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_ip2 copy.bmp__opaque",
+            "SourceHash": "813f797febe5c20be905774d24db3c4ebd52886192f9f1ba0a80842d9724e9b7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_ip2 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_ip3 copy.bmp__opaque",
+            "SourceHash": "6ec953b57554606d2256ebf7977aa019e12a5fbdc8bffdf2769a94b43b10e70a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_ip3 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_ip4 copy.bmp__opaque",
+            "SourceHash": "8bf5cf976bfd2851a4ef67d342bc970db4e52b12be4b3e2980561776f9a926c8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_ip4 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_ip5 copy.bmp__opaque_2s",
+            "SourceHash": "bbb0b0a8d483853a06f3cb1dd35f32cd4d0ad8c8cff5e7ab74aa7af064c17fbe",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_ip5 copy__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_minga copy.bmp__cutout_2s",
+            "SourceHash": "ac5b2f08fa799fbda49658daf747781de8bbe8bc9d07855b1c9bb2df24f62600",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_minga copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_minga2 copy.bmp__cutout_2s",
+            "SourceHash": "1f7ad1dd318110b7d34f12d9a828a09458df85b71d1f09f654de81ebc18206af",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_minga2 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_minga3 copy.bmp__cutout",
+            "SourceHash": "e19181d3f0b9b841c5259e2db20b0c5e8f5f9b19f9929c719e5e4f40a7d7be84",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_minga3 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/beatch_minga4 copy.bmp__cutout",
+            "SourceHash": "58f0b495aa413125dc29072f0560ffb83c85411f77b4d7b85f91f10b48ebe173",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/beatch_minga4 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/cafra copy.bmp__cutout_2s",
+            "SourceHash": "8afcbd3ca66ccc015fb0458de02f023cc9f6abc306f7701a99708c28f592dde9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/cafra copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/cafra2 copy.bmp__cutout_2s",
+            "SourceHash": "a75d8f82d769fa974e922ea069f5b5afc2ab5fa7fbdb4439f9bc73a3c960f7d8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/cafra2 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/cafra3 copy.bmp__cutout",
+            "SourceHash": "0677e241f29ed8aa1107c56fec7ead9262d70691d4f5b642f73a8afeb4b8ce86",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/cafra3 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/cafra4.bmp__cutout",
+            "SourceHash": "96e528090eaf605548fc6b027e52c3a673fe65c70669fa7785bd142f742db650",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/cafra4__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/cafra5 copy.bmp__cutout_2s",
+            "SourceHash": "2c46646cb9fcb716e4be25a16a9f4aca3535662e4a6e63b7d5e3864d60dfbde1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/cafra5 copy__cutout_2s.mat"
             ],
             "Dependencies": []
         },
@@ -568,6 +1279,51 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을/jogae_1 copy.bmp__opaque_2s",
+            "SourceHash": "674d2347513113b889b7903116f606e108a3f1a6465918ef84e4dcd5731c8648",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/jogae_1 copy__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/jogae_2 copy.bmp__cutout",
+            "SourceHash": "95ac590c485993747d55aff8dcc8ea5d6bd58e793bbd5d24c8db18396c4d4ec6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/jogae_2 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/jogae_3 copy.bmp__opaque_2s",
+            "SourceHash": "6f39b4ef55644ceb89a760e32f53b0945c3ea8cf7377b95fe18e32c8c3f334bc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/jogae_3 copy__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/jogae_6 copy.bmp__cutout",
+            "SourceHash": "4fcac8e8730e1d1966784abf2d1cf3d3af8340f57815585880e565c66e9e3560",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/jogae_6 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/jogae_6 copy.bmp__cutout_2s",
+            "SourceHash": "4fcac8e8730e1d1966784abf2d1cf3d3af8340f57815585880e565c66e9e3560",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/jogae_6 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/기타마을/lt_tree01.bmp__opaque",
             "SourceHash": "c4f6f95b13923b1d289c5d8a398eab2ca29f78db0edff45bbe32883e1af70907",
             "Rules": 2,
@@ -582,6 +1338,105 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/기타마을/lt_tree02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_1 copy.bmp__opaque",
+            "SourceHash": "b32259999b82777631dc2a6d0639792e57cfda57ee0b15bc6c2d94eebc1534b4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_1 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_2 copy.bmp__opaque",
+            "SourceHash": "08b1a770cba3a5f2c55b7e2d5aa81b7f1a4e09d3bca4337ea64976e5cc8e0f44",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_2 copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_3 copy.bmp__cutout",
+            "SourceHash": "856e89a664c84cb8c185ae6a5d30e804526f236dbea558fc791df586fa72ff05",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_3 copy__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_4 copy.bmp__cutout_2s",
+            "SourceHash": "43b8e6bc708aaf7f2366ea610f56375d4f4706dd98cafe8a6eac596647ba8443",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_4 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_5 copy.bmp__cutout_2s",
+            "SourceHash": "a14d011a127c7c84f9fd0c5701119f1cd543be77422776e23b1a09daa9aae478",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_5 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/min2_6 copy.bmp__cutout_2s",
+            "SourceHash": "ccc83d661b7be0e119b5d605e76e3d5d6bec174afdcffce2ebbd753034ca1dd0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/min2_6 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/mo0-line2.bmp__cutout_2s",
+            "SourceHash": "354d5e5496bcb1dd27cf4b8f94ed28869a433210b4cfc5cb466e96bb4b9687fb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/mo0-line2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/ob_tower01.bmp__cutout_2s",
+            "SourceHash": "b9abb24b8979449f924a913c5f43da2a8f6901401cafeceefda615f25e2a23c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/ob_tower01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/ob_tower02.bmp__cutout_2s",
+            "SourceHash": "49fa8d499c0fde05ba091c0c180c9367794b9493093c3bc82b0d4cd497791b06",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/ob_tower02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/ob_tower03.bmp__opaque",
+            "SourceHash": "80c711b21e04bcbcefcf46818dc3b55897b0a22aba56cee24a8c6ed1b2599aee",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/ob_tower03__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/ob_tower04.bmp__cutout_2s",
+            "SourceHash": "c165d5aa76e3e3d7624564c9fbd696e6a723fa016de6790bf1f27e5e8b346e52",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/ob_tower04__cutout_2s.mat"
             ],
             "Dependencies": []
         },
@@ -685,6 +1540,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을/sea_door copy.bmp__opaque",
+            "SourceHash": "bd68039a6e952fd81fc09b900465980d6ee4166f19323d731711eec993e1ad83",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/sea_door copy__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/sea_door2 copy.bmp__cutout_2s",
+            "SourceHash": "33e748b014a40c409f55dd83aec1fda373480bfa4e5a04e8e56b54c09018a6d1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/sea_door2 copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/기타마을/st_bi_01.bmp__opaque_2s",
             "SourceHash": "69201f3376c2f05440e9ae5e8dc2345df739f05036596e89c167b7ecdc6227e3",
             "Rules": 2,
@@ -753,6 +1626,33 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/기타마을/st_bi_08__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/st_comdoor.bmp__opaque_ground",
+            "SourceHash": "fc71dfe6104eafdf0d550df9c3d8e9adaf1053aecc3e19855e66b404fae3cbb8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/st_comdoor__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/st_comgu01.bmp__cutout_ground",
+            "SourceHash": "9c04af535fb51684bced0d35a78d9afd56fb9a8c1681fe4b0cba7504a33119e4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/st_comgu01__cutout_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을/st_comsi02.bmp__cutout_ground",
+            "SourceHash": "cad79ba2981cdf366c7d9712a24c15ab5b77efa20201bdd6cd67f1a211786faa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을/st_comsi02__cutout_ground.mat"
             ],
             "Dependencies": []
         },
@@ -874,6 +1774,78 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/기타마을내부/tru_alpha copy.tga__blend_2s",
+            "SourceHash": "b53c60b0ccba03812ddc96925553886aaa502cc96f68979202162f5e6190e61f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/tru_alpha copy__blend_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/uno_bottom02.bmp__opaque_ground",
+            "SourceHash": "a757f3c63c20c2c7e77f34e766ffa847eca52e9fb3f0946fabcd8443a9adf58e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/uno_bottom02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/uno_in07.bmp__opaque_ground",
+            "SourceHash": "cd63b3c4878c25e2cdb12ab6f8922e20e6556fca5f1cf02c44a0ee0b49282c36",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/uno_in07__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_bott01.bmp__opaque_ground",
+            "SourceHash": "32eb93b56748aeca958264719a89f8e4dc08dd919a5b858679c5f924fb33f823",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/up_bott01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_bott02.bmp__opaque_ground",
+            "SourceHash": "c62ef379f8c53df832983eca1333a0114200a675d3a78407a4b0256db7db4483",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/up_bott02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in01.bmp__opaque_ground",
+            "SourceHash": "5d9abb2364e67e510a445623487b8f43adbb8034984d43c71b826ea1f016f720",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/up_in01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in02.bmp__opaque_ground",
+            "SourceHash": "5c96af2dbe5ff32174c3286c6d6b90231c4273830de455db7c80cee6c5c260fd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/up_in02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/기타마을내부/up_in03.bmp__opaque_ground",
+            "SourceHash": "0d1351403311e4fbeefc3f38c58e4376530d97d10c45e03d13d4c7b2259fe857",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/기타마을내부/up_in03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/기타마을내부/xmas_bread.bmp__opaque",
             "SourceHash": "f0622302f7d1d9ba8032b5afaca85f3702e6a1bfd88f6f35afe789f641a7dc34",
             "Rules": 2,
@@ -888,6 +1860,51 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/기타마을내부/xmas_bread0__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/cmd_w01.bmp__cutout_2s",
+            "SourceHash": "c06005f793895462ed5786fb334caf6a4611de20d735ba2206143249dcebedab",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/cmd_w01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/cmd_w02.bmp__cutout",
+            "SourceHash": "4daae74ec669a506cf65ea090b1699cf9df5b97a2620243ea3f914cca190f85f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/cmd_w02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/ge_tree1_01.bmp__cutout_2s",
+            "SourceHash": "265a60ae0b215e7123854cb9419edee065d133591ae895ac4cacfc28ee6c8a7f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/ge_tree1_01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/ge_tree1_02.bmp__cutout_2s",
+            "SourceHash": "d7f9a5263a171ddcd6db09d169988b85bac0d66619ca8f9381d9be2dea2ea870",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/ge_tree1_02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/ge_tree1_04.bmp__opaque_2s",
+            "SourceHash": "2b37c7f3118892b31e662d40e1ad41711a42e6d8a48834b436cd3cb1e93e8348",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/ge_tree1_04__opaque_2s.mat"
             ],
             "Dependencies": []
         },
@@ -928,6 +1945,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/나무잡초꽃/mo-tree-leaf.bmp__cutout_2s",
+            "SourceHash": "a0cb9fc2c11c9a0f766e37e95f1bc659a27c6f1d89f5083e94982dd28e99d888",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/mo-tree-leaf__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/mo-tree.bmp__opaque",
+            "SourceHash": "0a6cf2572f7b88e69fcc668a34558129515f27995850c739521526bd7f4e788f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/mo-tree__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/나무잡초꽃/mo-tree1.bmp__opaque",
             "SourceHash": "fb38ac3fd835bc9b078ade38d666ba8281a35baaa2e73fa9525b74d1dc250b2a",
             "Rules": 2,
@@ -960,6 +1995,24 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/나무잡초꽃/mo-v-1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/mo-v-2.bmp__cutout_2s",
+            "SourceHash": "14c44011a56c3b6eef4330a207d9eb095de5b9d769d436223b2f83e542ac8bd8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/mo-v-2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/mo-v-3.bmp__cutout_2s",
+            "SourceHash": "9a0321e576d1c44db9b5af5e82e5a64bd1d5aca8102185fd84bf76f5f0bc6758",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/mo-v-3__cutout_2s.mat"
             ],
             "Dependencies": []
         },
@@ -1054,6 +2107,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/나무잡초꽃/pron-leaf_2.bmp__cutout",
+            "SourceHash": "a324bdf8e27c4febf4c202da6d38e4769c3b4e935afa26bdb87193c7c1268f7e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/pron-leaf_2__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/prt-fie-tree1.bmp__opaque",
+            "SourceHash": "a0134988b2315971607d4474008fa78a8181cb3f815ac0435ff6596dcbc328e2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/prt-fie-tree1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/나무잡초꽃/prt-fie-tree2.bmp__opaque",
             "SourceHash": "af0de1a817ae9d3a1f750b8fbeb7f422bef88b87b84623e9f1a27510af16d091",
             "Rules": 2,
@@ -1077,6 +2148,15 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/나무잡초꽃/prt-leaf1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/seaweed.bmp__cutout_2s",
+            "SourceHash": "b8298c990f0cf7efe773e6c1a1d926ed73744552d01ea39fbb185d3db58a704c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/seaweed__cutout_2s.mat"
             ],
             "Dependencies": []
         },
@@ -1108,11 +2188,137 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/나무잡초꽃/tree3_1.bmp__opaque_2s",
+            "SourceHash": "175bba1fa4088b34a5a54943835215edb7f908055cc737665095f38df62e1b58",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree3_1__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree3_3.bmp__opaque_2s",
+            "SourceHash": "40adf1fa8c51a6210d064620f81121b8e3db1eb9039528438f609b7cee54373c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree3_3__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree3_4.bmp__cutout_2s",
+            "SourceHash": "2dfa1f60d9778a18b2dd9642a6c7e9d0be2c7db4a83ea8e55d1f9c348551513d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree3_4__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree4_1.bmp__opaque_2s",
+            "SourceHash": "a9ebfb94b51d31b7e1c6361c057df047cdd28f16163134761047008dcf7199a5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree4_1__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree4_2.bmp__cutout_2s",
+            "SourceHash": "2a2f9956fbcdb828e90563b682eced1e7fb126ef1b40b0e29df5474603b51182",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree4_2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree4_3.bmp__opaque_2s",
+            "SourceHash": "e4703f108ad19cd70f9eb6b176c8eac6845b252ba8e8aa03fe9ca1dd12843a15",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree4_3__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree4_4.bmp__cutout_2s",
+            "SourceHash": "e6480ba879a81f83663c9712f56c71282a10bc09138fb58f2486d8216bbf6b3a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree4_4__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree_01.bmp__opaque",
+            "SourceHash": "693bf7bfb2c24556e028064bc54bfb7dee2424a417a2b3ead237061ab600cd47",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree_01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree_02.bmp__cutout",
+            "SourceHash": "b60e6f001c57d82b8648bbeb52c4f61cfc8f4c59fa71d045da33729a4bec6cd6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree_02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tree_02.bmp__cutout_2s",
+            "SourceHash": "b60e6f001c57d82b8648bbeb52c4f61cfc8f4c59fa71d045da33729a4bec6cd6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tree_02__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/나무잡초꽃/treeside1.bmp__opaque",
             "SourceHash": "a52acdf0a9bbfec86e6beb3c7749e8eaa0e8162594c452034666731f2d46bc63",
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/나무잡초꽃/treeside1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/tro_undbr01.bmp__cutout_2s",
+            "SourceHash": "8bdd86e2ae097b7cd6e0d7f71f87bd6ea36d97eaf447fa8da7f4265288619b2a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/tro_undbr01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/나무잡초꽃/weedstick copy.bmp__cutout_2s",
+            "SourceHash": "695a6444eddda49a0ef8b9f86c96724d8bfc8ce6b6b6c3ba420af4b7895c5b6e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/나무잡초꽃/weedstick copy__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/be_brazier1.bmp__opaque",
+            "SourceHash": "10e3ecd413999abcae279064d54c7d1e7aa6f24701eac9437e9a2887efe828fe",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/be_brazier1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/be_brazier1.bmp__opaque_2s",
+            "SourceHash": "10e3ecd413999abcae279064d54c7d1e7aa6f24701eac9437e9a2887efe828fe",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/be_brazier1__opaque_2s.mat"
             ],
             "Dependencies": []
         },
@@ -1167,6 +2373,33 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/내부소품/ch-side3__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/ch3-side1.bmp__opaque",
+            "SourceHash": "a9b8fe742dae8390ad7208744f236dc7139753d3a808b1e5712cff722ceba904",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/ch3-side1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/ch3-side2.bmp__opaque",
+            "SourceHash": "e742c01f0a97ecac3deee660c3da22721133efdf8c248d4eb0200b05218bb50c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/ch3-side2__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/ch3-up.bmp__opaque",
+            "SourceHash": "bafd19c2ecfe797fafb1e93f7230f9efd5ac7ccf4b4bd32c0863bc519b5ad95f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/ch3-up__opaque.mat"
             ],
             "Dependencies": []
         },
@@ -1297,6 +2530,51 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/내부소품/easebed.bmp__cutout",
+            "SourceHash": "47a5bf00910a7a8bd59e195f78c6b6532dd3169f6a9d7f0e3a453ebd3ae1fe3c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/easebed__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/f-n1.bmp__cutout_2s",
+            "SourceHash": "96fb88a7fb68b5cb0719d08f1ea8d11fe06fb254f112a56f3f802b2a4a452859",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/f-n1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/f-nan1.bmp__cutout_2s",
+            "SourceHash": "5b66f129d377c811ab3b44fdb672360d1016840dc763ae237d3ab8cacbbdbfd8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/f-nan1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/f-side1.bmp__opaque_2s",
+            "SourceHash": "b6538b89830e52b3ec17cd40d3737a3230e1b838b0b7070aaf865174be2b9f61",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/f-side1__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/f-up.bmp__opaque_2s",
+            "SourceHash": "36789103f520ffb257acfa15d785d4e500764c5fcf2017b5e8574782a055b5c2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/f-up__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/내부소품/halberd.bmp__cutout",
             "SourceHash": "655f6886fc51fd1452f3978903fd3fbffc0919ab3862ab922983327e47c542d0",
             "Rules": 2,
@@ -1378,6 +2656,96 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/내부소품/lion.bmp__cutout",
+            "SourceHash": "bd4c1b7dcc3c16e836c74a5df32f18fac4d6540a7a0e74b14b2781ee0d47ec7c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/lion__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/mdesk1.bmp__opaque",
+            "SourceHash": "e5eef8de7683505c338f149afae0d215a0db413f99ab8f65aa3c15721ce5509a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/mdesk1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/mdesk2.bmp__cutout_2s",
+            "SourceHash": "60e1c273fdfcf276f1cbb57b5bc33c088b9bc5374b36cfa93f0ee3d37583e672",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/mdesk2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/mdesk3.bmp__opaque",
+            "SourceHash": "ffa85ee69f1f3130ea17a4602532c164450b5fd5617d1ce2f10fcc132c3ec6aa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/mdesk3__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/okt-1.bmp__opaque",
+            "SourceHash": "7c8b5b4f294f25871d679ddc414243042a24c4641ecc9b3afc9a3796d0f36047",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/okt-1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/okt-2.bmp__opaque",
+            "SourceHash": "d3ac3e7648026312059001a2794dee25b0b54cf40df3c9485476b49f7767bc32",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/okt-2__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/okt-3.bmp__cutout_2s",
+            "SourceHash": "86b1fbef4ee012c0d0e2a8544f49910dbe8aa6ede2b14bad4ddfeec37bd00440",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/okt-3__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/one2_01.bmp__opaque",
+            "SourceHash": "45126bc681f33951da0d1dfc3d9283450043d3ac9f07fa53c60643fa0330ba1e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/one2_01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/one2_02.bmp__cutout",
+            "SourceHash": "142ce51ff73490f8a95ffa4a3ab94a7afcca70f87aa369e4321b5e34ddf34d77",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/one2_02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/one2_03.bmp__opaque",
+            "SourceHash": "e8c4d5a4808c6e3270556d7d9d661055de1a377324badbff8da9a1d6610c068d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/one2_03__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/내부소품/pron-spai.bmp__cutout_2s",
             "SourceHash": "c09f02fa0aae0e1c76bee1c05b3adf8833410febaf77ba9baaa2ecaf3d848240",
             "Rules": 2,
@@ -1405,6 +2773,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/내부소품/tr3-side1.bmp__opaque",
+            "SourceHash": "4209ec7b99fdb957ea81a1fb8022b1e1b172b394faff480cb54c4ffabea77914",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/tr3-side1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/내부소품/trea-arch.bmp__cutout",
             "SourceHash": "adceeb236bffd5d890a1b96f79fa2519c74c715fcb3c8d1042cc786dd764ac69",
             "Rules": 2,
@@ -1428,6 +2805,24 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/내부소품/trea-bed__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/trea-coral1.bmp__opaque",
+            "SourceHash": "f058836ca9db5d8d04c1b5c0b254b356e1e145e537b1b360e6c8523997e81509",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/trea-coral1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/내부소품/trea-coral2.bmp__cutout_2s",
+            "SourceHash": "a49ba81811372095518bacef08cae749dbf32f53bd6249a5bf17a94b2053960d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/내부소품/trea-coral2__cutout_2s.mat"
             ],
             "Dependencies": []
         },
@@ -1540,6 +2935,393 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/외부소품/alde_para01.bmp__cutout",
+            "SourceHash": "4d2fff8d049b410bd542d28bef38f2d1f23cbcd674e3297a9feb071c718507d8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/alde_para01__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/alde_para01.bmp__cutout_2s",
+            "SourceHash": "4d2fff8d049b410bd542d28bef38f2d1f23cbcd674e3297a9feb071c718507d8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/alde_para01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/alde_para02.bmp__cutout",
+            "SourceHash": "d4c745772ffa67645d654929b491c64ca5e03bee4d5a113ff434f660d4022e75",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/alde_para02__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/b_hamkk.bmp__cutout_2s",
+            "SourceHash": "38809c59ca5769d5b04ee2d9240dae70a761b0375c6ef62c337604ef08681cd8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/b_hamkk__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/b_lance.bmp__cutout_2s",
+            "SourceHash": "d540006407215fc01c1b153208a0b4ca7f1604c9bd5afe533e8e3ae0d154b0af",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/b_lance__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/b_pillar.bmp__opaque",
+            "SourceHash": "21b58bfcec5ba893f14451de13a8f23e342eb26ef5e23896db74e83bdb030b63",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/b_pillar__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/b_pillar.bmp__opaque_2s",
+            "SourceHash": "21b58bfcec5ba893f14451de13a8f23e342eb26ef5e23896db74e83bdb030b63",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/b_pillar__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_andsign.bmp__cutout_2s",
+            "SourceHash": "c991f6b62456b784e50e6505d0489f38d075234a3772a5f1641f5774890788aa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_andsign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_basign.bmp__cutout_2s",
+            "SourceHash": "8be33e5d5263dcc2c59358ddf5357c6228ca6ee6ed672d36c53bb5d4ce4a30f9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_basign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_casign.bmp__cutout",
+            "SourceHash": "8e041de6cb80eaff06fec6f49dcba4c2f88306b9ab7d5b2e37b3afb8163abdb0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_casign__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_casign.bmp__cutout_2s",
+            "SourceHash": "8e041de6cb80eaff06fec6f49dcba4c2f88306b9ab7d5b2e37b3afb8163abdb0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_casign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_door1.bmp__cutout_2s",
+            "SourceHash": "303e451ffa278f1227970299ed6e28d08d539657641327ca8bece16d7c25bab6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_door1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_husign.bmp__cutout_2s",
+            "SourceHash": "af8939144b7f41d36868daf42c8efded902ec18dc8b1990db2baa7cec699c86f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_husign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_kasign.bmp__cutout_2s",
+            "SourceHash": "5772a13e6fb5db8069c6425e4a44ddb7884d261d47288fa6b4eb54a91930afaa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_kasign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_stsign.bmp__cutout_2s",
+            "SourceHash": "2f09463441e971f7cdc49c3ae5110444c0c877ad34f5693ca6c777b5d1d0878a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_stsign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_tosign.bmp__cutout",
+            "SourceHash": "b6bc04d564f19020a3927713f573c3e3e689edb21ef19b14e23fc28d15c7f233",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_tosign__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_tosign.bmp__cutout_2s",
+            "SourceHash": "b6bc04d564f19020a3927713f573c3e3e689edb21ef19b14e23fc28d15c7f233",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_tosign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/be_wesign.bmp__cutout_2s",
+            "SourceHash": "1e9ea30ad320446d8c83049f0f0d7c4888eaee21f2883f698c85c7f310ffb7ab",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/be_wesign__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/beach_bbq.bmp__cutout_2s",
+            "SourceHash": "473b7184b5d72fd53a963f85c28c5968648b191fabe24dacd6933fa71a82a3e9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/beach_bbq__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/beach_bell.bmp__cutout_2s",
+            "SourceHash": "1b2451c7c64bb66fcb6f2770b91c7f2d1dd7a20fb4eac6f72175e6e95c01a5c0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/beach_bell__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/beach_ch.bmp__cutout_2s",
+            "SourceHash": "dbb36ee47970883cd1e522aa007198d94c9e2be17c16040515213e95d26ca923",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/beach_ch__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/beach_stoneimage.bmp__cutout_2s",
+            "SourceHash": "4531002442c621591b5b54a3807f8cb8c1674f4cfbc7d548c2f75bc51021e67e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/beach_stoneimage__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/boat_shop01.bmp__cutout_2s",
+            "SourceHash": "38eddeb3d3fafe49854d16f63a990e97a44f0abf3909b4da577c19e73eacdae5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/boat_shop01__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/boat_shop02.bmp__opaque_2s",
+            "SourceHash": "1a06f9c8f480e3532963771eb4e2c67d8424692a40fce4db3afd4acc8653fd41",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/boat_shop02__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/boat_shop03.bmp__opaque",
+            "SourceHash": "2bbfecf3eacc4fab7ce131a977d0df0d2c66ed13c41206a12d0872cea3af3c13",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/boat_shop03__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/boat_shop04.bmp__opaque_2s",
+            "SourceHash": "94357b32c864a2b63041f1c3e485cc5f4c81c0154cdf4ea4d0e998a0c4990787",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/boat_shop04__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/boat_shop05.bmp__opaque",
+            "SourceHash": "aa93fda693fb0ec0e8812b3c5a2bfc44cc0763b5f7904fa2704ee2024e2fbcf4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/boat_shop05__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/du-ston-00.bmp__cutout",
+            "SourceHash": "47f35ad474cd56aeb2a2b8213877eed365091a0733ecad4057a8e5388f369c47",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/du-ston-00__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/du-ston.bmp__cutout",
+            "SourceHash": "617596be67e320ca7644eae0feb4c7e2199487a3859771e0322a7e068cfedefe",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/du-ston__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/fil-well.bmp__cutout",
+            "SourceHash": "a78676483e8aee9d644728dd9a2e92d7e9b51786db17738be47ec7e993269871",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/fil-well__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/fil-well.bmp__cutout_2s",
+            "SourceHash": "a78676483e8aee9d644728dd9a2e92d7e9b51786db17738be47ec7e993269871",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/fil-well__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/fil-well2.bmp__cutout_2s",
+            "SourceHash": "47833db23c858de18ceaaab74692fe00052e56022a9ac8de52fb9abc638a725d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/fil-well2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/gef-tlsc5.bmp__cutout",
+            "SourceHash": "93d8825edd74addb13f6b07b3717bb7218feeb7344f16bd99898bff4a299ef8c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/gef-tlsc5__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/gef-tlsc9.bmp__cutout_2s",
+            "SourceHash": "5644fc1d246536f6767f3b9f5f31691fc77c1c108f6a5df64c9ebe13d77298e8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/gef-tlsc9__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/lamp.bmp__cutout_2s",
+            "SourceHash": "9467de96336efffccb7b3036bd6bd2504b9497984806dc9ca2b7e561160bdc35",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/lamp__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/m_rail01.bmp__cutout",
+            "SourceHash": "5e60ddf510fb5003e3a8ec59e82fd3d171d53ebf13c21c3daab724715807b140",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/m_rail01__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/ma_ha_01.bmp__opaque",
+            "SourceHash": "0d0add9c2277066cc88a4ba0ddf1a03bed2ef8f7b5079c2993bb9b8b4ba4d9b7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/ma_ha_01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/ma_ha_02.bmp__opaque",
+            "SourceHash": "317e74d46e5225570133e022a3063d538c8b5ac8ac0d048b4ee1c1fa071db4dd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/ma_ha_02__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/ma_ho2_01.bmp__opaque",
+            "SourceHash": "4f85d3ed5fcfc5368b1a69fb29c82efb3689bdc38555a176f85fe7ab12258439",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/ma_ho2_01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/ma_ho2_02.bmp__opaque",
+            "SourceHash": "ef3f31a736ad398b3fa48155be11e3e5b9238340cdb332c47f9cb47c6975af0a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/ma_ho2_02__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/mo-fie02.bmp__opaque",
+            "SourceHash": "ed3bd7d53ec4af54b1d1aa98326e7480ffcd87466f71db8e65eadd66fdacaba7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/mo-fie02__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/mo-fie03.bmp__opaque",
+            "SourceHash": "b8ea73dff518c737ee06a3f3ba3c4f3215a0b3bfcddb6552646fdc57605ae6bc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/mo-fie03__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/mo0-line.bmp__cutout_2s",
+            "SourceHash": "dd6c2c0c42bbb14780c28b123ab05791d397ce0285f171a054e59efc75add8db",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/mo0-line__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/외부소품/myo-brd1.bmp__cutout",
             "SourceHash": "df08908e1ca3fa12e524ce1fd3660b3ccf017159c6e3d5adf6890e24bda71de0",
             "Rules": 2,
@@ -1563,6 +3345,42 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/외부소품/myo-msign1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/myo-orc4.bmp__cutout",
+            "SourceHash": "ae074af66430a12423f62ceacf9685b1f9e759b0984b7f3a6fd15063d305eeb7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/myo-orc4__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/myo-orc6.bmp__cutout",
+            "SourceHash": "d068a45f30089a202776a4796b0668854ecd9a18cd0a0b99a4378c781eaed705",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/myo-orc6__cutout.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/pbar.bmp__opaque",
+            "SourceHash": "0d9cf4d74d49ea393830dc4f09a1212cb8ce5b8652c7e0b32386e60f2b915c1b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/pbar__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/poseidon.bmp__opaque",
+            "SourceHash": "7f9f4771429cc51c74d6909abdc521d798515e3f74a2377ca040f1a727c88fbb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/poseidon__opaque.mat"
             ],
             "Dependencies": []
         },
@@ -1801,6 +3619,42 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/외부소품/rock1_1.bmp__opaque",
+            "SourceHash": "be4ab0cac1dd1aa9165661a80de4ab82292b39612b8af228654f68333c8d6327",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/rock1_1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/rock1_2.bmp__cutout_2s",
+            "SourceHash": "67be57c54c5f4531fdf92221527392892010898a07b156bd485aebd7e29f8915",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/rock1_2__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/rock2_1.bmp__opaque",
+            "SourceHash": "d7da056d3a178982d346b0645c4a26cecd1f34a2a6faeb536b206a1e543dabf1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/rock2_1__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/외부소품/skel-1.bmp__opaque_2s",
+            "SourceHash": "16d5177b3dd838c0619fee0197667333e7ace14ec6adeedb72f3a4b6d5af4611",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/외부소품/skel-1__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/외부소품/statue-support.bmp__opaque",
             "SourceHash": "dc440ff2cd50723d62a14f49736a511b8d4cfc6aa9c797037ba96601e90b5f8e",
             "Rules": 2,
@@ -1824,6 +3678,33 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/외부소품/trap1__cutout_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/페이욘/fire_01.bmp__opaque",
+            "SourceHash": "2d4f270da73ab342693614599dd8334627770001a702a142c628e10b256dfbe7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/페이욘/fire_01__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/페이욘/fire_02.bmp__opaque",
+            "SourceHash": "52e9fb23c3567f56588048ef8295d055ef65b8cd20cc168b67871d347b89a912",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/페이욘/fire_02__opaque.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/페이욘/fire_03.bmp__opaque",
+            "SourceHash": "b893bb8ba26b5ec48fe2907ee211116e398fd3a4cfc0473148dccbc549878599",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/페이욘/fire_03__opaque.mat"
             ],
             "Dependencies": []
         },
@@ -3421,6 +5302,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/필드바닥/dong-ki.bmp__opaque_2s",
+            "SourceHash": "8bf9c1c4ffad801108b2bcd2b29ab1ee832f44338ad0715397a406c6299e74c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/dong-ki__opaque_2s.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/gp-lostdun_g03.bmp__opaque_ground",
+            "SourceHash": "8b7c01e7c4fa2cd4f8c44f15ed76a8f4767295698d002f45e15c54a0b6a98305",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/gp-lostdun_g03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/필드바닥/prt_도시01.bmp__opaque_ground",
             "SourceHash": "b086b532d229e775c02da094edaeb52eba4e05e50ca12631dc09a644b74db18b",
             "Rules": 2,
@@ -3655,6 +5554,69 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/필드바닥/동굴던전00.bmp__opaque_ground",
+            "SourceHash": "2b98fbb89919ef6a54271486e1120c35b21b850140b47ce84123ba8e4280b8c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/동굴던전00__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전01.bmp__opaque_ground",
+            "SourceHash": "3caf8ea4c7f47e9bf4706c1a10735f807cec866d3106f2ccc1bd600e62b1057f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/동굴던전01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전02.bmp__opaque_ground",
+            "SourceHash": "0dda75df5850c6df608f4f51b889a925c2a16b900679c0dfe3585e1af8c51eee",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/동굴던전02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/동굴던전03.bmp__opaque_ground",
+            "SourceHash": "dbfbc7b21e07e27b37a4f675291c60ee1fc7b5667b0ddef54b243e66555e0a83",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/동굴던전03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽01.bmp__opaque_ground",
+            "SourceHash": "026c102c2f3ecc2465033ee05ef0d808f72257c75f54c7c5a6277b1fecbfd547",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/코모도절벽01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽02.bmp__opaque_ground",
+            "SourceHash": "3178ebc9872f4fe1397e4cf50ab42757955b261bf52cd57349daaebb74a3e661",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/코모도절벽02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/코모도절벽03.bmp__opaque_ground",
+            "SourceHash": "2b81dea6cc0d6bc115e33c5e071bdfbab9243505444511b65942b6726e0adbf0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/코모도절벽03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/필드바닥/태국풀바닥20.bmp__opaque_ground",
             "SourceHash": "6cf37cb3eea690e59084d229e8f5fae9c4ed8372f1f26110828234bf31beda22",
             "Rules": 2,
@@ -3723,6 +5685,87 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/_materials/texture/필드바닥/프론절벽-06__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변모래바닥01.bmp__opaque_ground",
+            "SourceHash": "6960cee4ad5710b3888b3eb14467bb5d7cb7e47d2bd064b5e51b471a2e1f35cf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변모래바닥01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변물바닥03.bmp__opaque_ground",
+            "SourceHash": "0f310bfcd8a88563871f0e75cd1cfc528c5858c1924ca75be2d01ead59102adb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변물바닥03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽01.bmp__opaque_ground",
+            "SourceHash": "16055a5de545077211fb7e5c62c2d6dcb6019a075cd767fd5e0d78471ed8c430",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변절벽01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽02.bmp__opaque_ground",
+            "SourceHash": "5972ce0e63a42762cca1e2547d2ecca32ec0781df40b5e12d91e556934a25131",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변절벽02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변절벽03.bmp__opaque_ground",
+            "SourceHash": "2e37c1b0f963250ad1df59db53d4e3423328317f9477c01ec63f5acce179579d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변절벽03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥01.bmp__opaque_ground",
+            "SourceHash": "53462ddcdf05730bc648c4ad8fa2c96ef65a69fe39747b5e839c5db2b795bdb3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변풀바닥01__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥02.bmp__opaque_ground",
+            "SourceHash": "bfe67f6ff75f1c27de3dd0efd774c6a10af26420960ba8a8d2e29be1686e8c0e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변풀바닥02__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥03.bmp__opaque_ground",
+            "SourceHash": "45e7fd3acadffa7ee0541cfa35bc2a8c738f9217d4eabc30f523fdc886679ca6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변풀바닥03__opaque_ground.mat"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/필드바닥/해변풀바닥04.bmp__opaque_ground",
+            "SourceHash": "2a165b6b8fc83a81299129f40d3e1ea3324fb398f3a109200ecb59984cf369f7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/_materials/texture/필드바닥/해변풀바닥04__opaque_ground.mat"
             ],
             "Dependencies": []
         }

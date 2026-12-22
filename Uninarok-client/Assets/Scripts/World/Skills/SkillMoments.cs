@@ -9,7 +9,7 @@ namespace Uninarok.World
     // Efeitos e sons dos momentos de uma skill (SPEC-0015 FR-10, FR-11, FR-15; PLAN-0015 4.6). Arrays fixos; nada de List,
     // closure ou string em Advance. Thread principal.
 
-    public enum SkillPlaceKind : byte { Unit, Cell, Travel }
+    public enum SkillPlaceKind : byte { Unit, Cell, Travel, Point }
 
     /// <summary>Onde um efeito toca: numa unidade, numa célula, ou viajando de uma unidade a outra (PLAN-0015 4.6).</summary>
     public readonly struct SkillPlace
@@ -21,12 +21,23 @@ namespace Uninarok.World
         public readonly short Hits;
         /// <summary>Diferente de 0: o id de alinhamento do resultado retido (só vale para partes que usam golpes).</summary>
         public readonly int Align;
+        /// <summary>Só para <see cref="SkillPlaceKind.Point"/>: o ponto no mundo (Unity) onde o efeito toca (D36).</summary>
+        public readonly Vector3 Position;
+
+        /// <summary>Um ponto do mundo com a altura dele (efeitos do RSW, PLAN-0006 4.16, D36); sem unidade nem célula.</summary>
+        public static SkillPlace Point(Vector3 position) => new SkillPlace(position);
+
+        SkillPlace(Vector3 position)
+        {
+            Kind = SkillPlaceKind.Point; UnitId = 0; FromId = 0; Launches = 0; Arrives = 0; X = 0; Y = 0;
+            Hits = 1; Align = 0; Position = position;
+        }
 
         public SkillPlace(SkillPlaceKind kind, uint unitId = 0, uint fromId = 0, uint launches = 0, uint arrives = 0, short x = 0, short y = 0,
                           short hits = 1, int align = 0)
         {
             Kind = kind; UnitId = unitId; FromId = fromId; Launches = launches; Arrives = arrives; X = x; Y = y;
-            Hits = hits > 1 ? hits : (short)1; Align = align;
+            Hits = hits > 1 ? hits : (short)1; Align = align; Position = default;
         }
     }
 
@@ -35,6 +46,8 @@ namespace Uninarok.World
     {
         int Start(string asset, in SkillPlace place, in EffectPart part, bool loop);
         void Stop(int token);
+        /// <summary>Põe o efeito na idade <paramref name="seconds"/> (um efeito que já vinha tocando).</summary>
+        void Seek(int token, float seconds);
         /// <summary>O efeito tem um objeto por golpe (FR-16); responde sem carregar o asset.</summary>
         bool UsesHits(string asset);
         /// <summary>Segundos de efeito, desde o <see cref="Start"/>, em que o objeto do golpe <paramref name="hit"/> (base 0) chega.</summary>
@@ -73,6 +86,8 @@ namespace Uninarok.World
             public uint Period, CycleDue;
             /// <summary>O ciclo já recomeçou ao menos uma vez: o som não se repete.</summary>
             public bool Restarted;
+            /// <summary>Parte pedida como já tocando: uma cópia atrasada começa na idade que teria.</summary>
+            public bool Warm;
             public byte Copy, Copies;
             /// <summary>O alinhamento que a parte ainda pode registrar; 0 depois de <see cref="Forget"/>.</summary>
             public int Align;
@@ -178,7 +193,7 @@ namespace Uninarok.World
         /// tudo, cópias em curso incluídas.
         /// </remarks>
         public void StartEffect(int effectId, in SkillPlace place, uint startsAt, int group = -1, bool loop = false,
-                                SkillPartFilter filter = SkillPartFilter.All, bool unit = false)
+                                SkillPartFilter filter = SkillPartFilter.All, bool unit = false, bool warm = false)
         {
             if (_db == null || _effects == null) return;
             if (group >= 0 && !IsAlive(group)) return; // o grupo já acabou
@@ -212,6 +227,9 @@ namespace Uninarok.World
                 }
                 ref var p = ref _pending[_pendingCount++];
                 p.Due = startsAt + (uint)Mathf.Max(0, part.DelayMs);
+                // Já vinha tocando: as cópias começam no passado e a primeira fica (cópias − 1) × intervalo mais velha.
+                p.Warm = warm;
+                if (warm && part.Duplicates > 1) p.Due -= (uint)((part.Duplicates - 1) * Mathf.Max(1, part.DuplicateIntervalMs));
                 p.CycleDue = p.Due;
                 p.Period = period;
                 p.Track = unit;
@@ -373,7 +391,10 @@ namespace Uninarok.World
                 if (!_activeWarned) { _activeWarned = true; Debug.LogWarning("[Skills] the active looping effects are full; the newest is dropped"); }
                 return;
             }
-            int token = sound || !EffectsEnabled ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
+            int late = p.Warm ? Mathf.Max(0, (int)(now - p.Due)) : 0;
+            bool over = late > 0 && p.Part.DurationMs > 0 && late >= p.Part.DurationMs;
+            int token = sound || over || !EffectsEnabled ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
+            if (late > 0 && token >= 0) _effects.Seek(token, late * 0.001f);
             if (p.Copy == 0 && p.Align != 0 && PartUsesHits(in p.Part)) Record(in p, token, now);
             if (p.Copy == 0 && !p.Restarted && p.Part.Cue != null && _sounds != null) PlaySound(in p);
             if (tracked && token >= 0)
@@ -382,7 +403,7 @@ namespace Uninarok.World
                 a.Token = token;
                 a.Group = p.Group;
                 a.HasEnd = p.Part.DurationMs > 0;
-                a.EndsAt = now + (uint)Mathf.Max(0, p.Part.DurationMs);
+                a.EndsAt = now + (uint)Mathf.Max(0, p.Part.DurationMs - late);
             }
         }
 
@@ -394,6 +415,9 @@ namespace Uninarok.World
             {
                 case SkillPlaceKind.Cell:
                     _sounds.PlayAt(cue, _stage.Cell(p.Place.X, p.Place.Y), category);
+                    break;
+                case SkillPlaceKind.Point:
+                    _sounds.PlayAt(cue, p.Place.Position, category);
                     break;
                 case SkillPlaceKind.Travel:
                     if (_stage.TryUnitPosition(p.Place.FromId, out var from)) _sounds.PlayAt(cue, from, category);

@@ -25,7 +25,7 @@ namespace Uninarok.RoImport.Core.Catalog.Lua
     /// turned into .NET values when asked (<see cref="Text"/>, <see cref="NumberValue"/>, <see cref="StringValue"/>), so a
     /// skipped value (<see cref="RoLuaOptions.SkipField"/>) allocates nothing. Symbols are the literal strings below, so
     /// they compare by reference. Comments (<c>--</c>, <c>--[[ ]]</c>, <c>--[==[ ]==]</c>) are skipped; long strings
-    /// (<c>[[ ]]</c>) are rejected (T0.3: none of the tables uses them).
+    /// (<c>[[ ]]</c>, <c>[=[ ]=]</c>) are strings without escapes (T15.3a: 1@def03.lub uses them).
     /// </summary>
     sealed class RoLuaLexer
     {
@@ -114,6 +114,11 @@ namespace Uninarok.RoImport.Core.Catalog.Lua
                 ScanString(c);
                 Kind = RoLuaToken.String;
             }
+            else if (c == '[' && LongBracketLevel(_pos) >= 0)
+            {
+                SkipLongBracket(_pos, LongBracketLevel(_pos), "string");
+                Kind = RoLuaToken.String;
+            }
             else
             {
                 Symbol = ScanSymbol(c);
@@ -139,6 +144,16 @@ namespace Uninarok.RoImport.Core.Catalog.Lua
         /// <summary>The decoded string of a <see cref="RoLuaToken.String"/> token (the escapes of Lua 5.1).</summary>
         public string StringValue()
         {
+            if (_text[Start] == '[')
+            {
+                // String longa [[...]] / [=[...]=]: sem escapes; um fim de linha logo após a abertura é descartado.
+                int level = LongBracketLevel(Start);
+                int begin = Start + level + 2, finish = End - level - 2;
+                if (begin < finish && _text[begin] == '\r') begin++;
+                if (begin < finish && _text[begin] == '\n') begin++;
+                return _text.Substring(begin, finish - begin);
+            }
+
             int from = Start + 1, to = End - 1;
             int backslash = _text.IndexOf('\\', from, to - from);
             if (backslash < 0) return _text.Substring(from, to - from);
@@ -297,10 +312,6 @@ namespace Uninarok.RoImport.Core.Catalog.Lua
                 case '^': return "^";
                 case '#': return "#";
                 case '[':
-                    if (n == '[' || n == '=')
-                    {
-                        if (LongBracketLevel(_pos - 1) >= 0) throw new RoLuaException(_pos - 1, "long strings ([[ ]]) are not supported");
-                    }
                     return "[";
                 case '=':
                     if (n == '=') { _pos++; return "=="; }

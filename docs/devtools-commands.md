@@ -109,6 +109,14 @@ Apenas dev.
 |---|---|---|
 | `/uisample` | Abre (ou, com as duas abertas, fecha) duas janelas de exemplo: uma com ícones arrastáveis (peças da skin), botão de minimizar (só visual) e lista com rolagem; outra com um slot que aceita (borda verde), um que recusa (borda vermelha) e o botão da skin, que a fecha. O resultado de cada soltura aparece na janela e no log. Imprime `uisample open` ou `uisample closed`. | implemented (0018) |
 
+### 1.9 Mapa (SPEC-0006)
+
+Apenas dev (editor e builds de desenvolvimento).
+
+| Comando | Faz | Status |
+|---|---|---|
+| `/lamps [on\|off]` | Liga ou desliga as lâmpadas do mapa (os `Light` do grupo `Lights` e a soma das lâmpadas no `RoLit`), para medir o custo da diferença. Sem argumento, alterna. Imprime `lamps on` ou `lamps off`; outro argumento imprime `usage: /lamps [on\|off]`. | implemented (0006) |
+
 ## 2. Teclas de debug
 
 Cada uma alterna uma leitura em texto (e, para Ctrl+Shift+F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.

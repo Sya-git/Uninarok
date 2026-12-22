@@ -23,6 +23,7 @@ namespace Uninarok.Effects.Tests
             settings.Shader = real.Shader;
             settings.PlaceholderTexture = real.PlaceholderTexture;
             settings.DepthBias = 0.75f;
+            settings.BillboardDepthBias = 7f;
             materials = new EffectMaterials(settings);
             texA = new Texture2D(2, 2);
             texB = new Texture2D(2, 2);
@@ -198,13 +199,14 @@ namespace Uninarok.Effects.Tests
             Assert.AreSame(texA, m.GetTexture("_BaseMap"));
             Assert.AreEqual((float)BlendMode.One, m.GetFloat("_SrcBlend"));
             Assert.AreEqual((float)BlendMode.OneMinusSrcColor, m.GetFloat("_DstBlend"));
-            Assert.AreEqual(0.75f, m.GetFloat("_DepthBias"));
+            Assert.AreEqual(7f, m.GetFloat("_DepthBias"));
             Assert.IsTrue(m.IsKeywordEnabled("_FACING_CAMERA"));
             Assert.IsTrue(m.IsKeywordEnabled("_UV_REPEAT"));
             Assert.AreEqual(settings.AfterEntitiesQueue, m.renderQueue);
 
             var g = materials.Get(texA, 2, 4, EffectFacing.Ground, false);
             Assert.IsFalse(g.IsKeywordEnabled("_FACING_CAMERA"));
+            Assert.AreEqual(0.75f, g.GetFloat("_DepthBias"));
             Assert.IsFalse(g.IsKeywordEnabled("_UV_REPEAT"));
         }
 

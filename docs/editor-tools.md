@@ -25,6 +25,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | Menu | O que faz |
 |---|---|
 | `Map Water Survey…` | Lê um `.grf` pela biblioteca GRF e grava `docs/specs/0006-rsw-map-scene/evidence/water-survey.md`: versão do RSW e do GND, valores de água, zonas de água do GND e cubos sob o nível, por mapa. |
+| `Map Life Survey…` | Lê um `.grf` pela biblioteca GRF e grava `docs/specs/0006-rsw-map-scene/evidence/life-survey-lamps.md`: lâmpadas (luzes pontuais do RSW), zonas de água e divisão da água por mapa, e os mapas com mais lâmpadas. |
 
 ## Catálogo de sprites (`Tools > Ragnarok`)
 

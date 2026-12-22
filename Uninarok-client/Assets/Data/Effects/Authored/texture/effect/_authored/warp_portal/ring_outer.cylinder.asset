@@ -27,8 +27,8 @@ MonoBehaviour:
     Texture: 0
     SrcBlend: 5
     DstBlend: 2
-    Tint: {r: 0.5, g: 0.5, b: 1, a: 1}
-    MaxAlpha: 0.4
+    Tint: {r: 0.392, g: 0.392, b: 1, a: 1}
+    MaxAlpha: 0.25
     Alpha:
       serializedVersion: 2
       m_Curve:
@@ -71,6 +71,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+    AlphaFloor: 0
     Rotation:
       serializedVersion: 2
       m_Curve: []
@@ -94,9 +95,9 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-    BottomRadius: 2
-    TopRadius: 3.3
-    Height: 1.1
+    BottomRadius: 1.2
+    TopRadius: 2
+    Height: 0.1
     Sides: 20
     RepeatU: 1
     RadiusScale:
@@ -128,26 +129,17 @@ MonoBehaviour:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 2
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 0.5
         value: 1
-        inSlope: 2
-        outSlope: -2
+        inSlope: 0
+        outSlope: 0
         tangentMode: 0
         weightedMode: 0
         inWeight: 0
         outWeight: 0
       - serializedVersion: 3
         time: 1
-        value: 0
-        inSlope: -2
+        value: 1
+        inSlope: 0
         outSlope: 0
         tangentMode: 0
         weightedMode: 0
@@ -157,21 +149,165 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
     Procedure: 
+    Params:
+      rid: -2
   Length: 4
   SpriteName: 
   SpriteAction: 0
   Model: {fileID: 0}
   Doubtful:
-  - 'BottomRadius: 2 cells, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'TopRadius: 3.3 cells, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'Height: 1.1 cells, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
+  - 'BottomRadius: 1.2 cells, estimate: the lead''s value (2 / 1.9) scaled by 0.6, the portal was much larger than the original (fitted to the owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
+  - 'TopRadius: 2 cells, estimate: the lead''s value (3.3 / 3.2) scaled by 0.6; visible edge about 1.5 cells from the centre (fitted to the owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
+  - 'Height: 0.1 cell, flat like effects.txt 316/317 instead of the 1.1 of the source roBrowserLegacy EffectTable EF_WARPZONE2 (lead) (lead; fitted to the owner capture of the original client in prontera: a flat disc with concentric rings, no dome; PLAN-0006 4.17)'
   - 'Sides: 20, lead default, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'RepeatU: 1, lead default, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'Tint: (0.5, 0.5, 1) rgb, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'MaxAlpha: 0.4, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
+  - 'Tint: (0.392, 0.392, 1) rgb, deep blue: the tint of the ring_blue rings of the original effects.txt 317 (lead 321 had (0.5, 0.5, 1)); the whitish-green (0.9, 1, 0.9) was too light (fitted to the owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
+  - 'MaxAlpha: 0.25, estimate (lead 0.4; 0.3 was too bright) (fitted to the owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
   - 'Alpha: 0 at t 0, 1 at t 0.25, 1 at t 0.75, 0 at t 1, linear segments, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'RadiusScale: 1 at t 0 to 0 at t 1, linear, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
-  - 'HeightScale: 0 at t 0, 1 at t 0.5, 0 at t 1, linear segments, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
+  - 'RadiusScale: 1 at t 0 to 0 at t 1, linear, the rings close in towards the centre, source roBrowserLegacy EffectTable EF_WARPZONE2; widening outward was the wrong direction (fitted to the owner review in game, 2026-12-21; PLAN-0006 4.17) (lead)'
+  - 'HeightScale: constant 1 (no rise) (lead; fitted to the owner capture of the original client in prontera: a flat disc with concentric rings, no dome; PLAN-0006 4.17)'
   - 'Length: 4 s, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'SrcBlend/DstBlend: SrcAlpha / One (5 / 2), the lead''s blendMode 2 converted by hand, source roBrowserLegacy EffectTable EF_WARPZONE2 (lead)'
   - 'zIndex / renderBeforeEntities / attachedEntity: not modelled (draw order and placement data, plan R8) (lead)'
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

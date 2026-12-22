@@ -144,6 +144,8 @@ namespace Uninarok.Effects
 
         public static void SetSpeed(EffectHandle h, float speed) => s_runtime?.SetSpeed(h, speed);
 
+        public static void Seek(EffectHandle h, float seconds) => s_runtime?.Seek(h, seconds);
+
         public static void Stop(EffectHandle h) => s_runtime?.Stop(h);
 
         public static void StopAll() => s_runtime?.StopAll();

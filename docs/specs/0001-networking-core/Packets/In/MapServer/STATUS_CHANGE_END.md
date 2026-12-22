@@ -22,4 +22,4 @@
 | AID | `uint` | 4 bytes | ID da unidade. |
 | state | `byte` | 1 byte | `0` fim, `1` início. |
 
-**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. O cliente usa só o ícone 29 (`SI_TRICKDEAD`, Fingir de Morto) de qualquer unidade: estado 0 põe a unidade de pé, estado 1 a deita sem os ganchos de morte (SPEC-0015 FR-4, PLAN-0015 D28).
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. O cliente usa só o ícone 29 (`SI_TRICKDEAD`, Fingir de Morto) de qualquer unidade: estado 0 põe a unidade de pé, estado 1 a deita sem os ganchos de morte (SPEC-0015 FR-4, PLAN-0015 D28). Do próprio personagem usa também o ícone 160 (noite): estado 1 liga a noite e 0 a desliga (`@night`/`@day` do servidor; SPEC-0006).

@@ -41,13 +41,14 @@ namespace Uninarok.RoImport.Core.Gnd
         /// <summary>
         /// The rules row of a GND version; false when the table has none (reported as
         /// <see cref="Results.RoIssueCode.UnsupportedGndVersion"/> by the converter). Only 1.7 is verified (T0.3: every
-        /// reference map is 1.7); no other row is guessed (PLAN-0004 4.6).
+        /// reference map is 1.7); 1.8 and 1.9 take the same rules (PLAN-0006 D38: the cube geometry is the same, they only
+        /// add the water block after the cubes). No other row is guessed (PLAN-0004 4.6).
         /// </summary>
         public static bool TryGet(int versionMajor, int versionMinor, out RoGndRules rules)
         {
-            if (versionMajor == 1 && versionMinor == 7)
+            if (versionMajor == 1 && versionMinor >= 7 && versionMinor <= 9)
             {
-                rules = new RoGndRules(1, 7, RoGndDiagonal.H10ToH01, RoGndWallFacing.TowardLowerSide);
+                rules = new RoGndRules(versionMajor, versionMinor, RoGndDiagonal.H10ToH01, RoGndWallFacing.TowardLowerSide);
                 return true;
             }
 

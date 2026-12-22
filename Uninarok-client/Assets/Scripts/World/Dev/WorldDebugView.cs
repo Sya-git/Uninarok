@@ -238,6 +238,7 @@ namespace Uninarok.World.Dev
             if (!go.TryGetComponent<SoundDebugView>(out _)) go.AddComponent<SoundDebugView>();
             SoundDevCommands.Register(line, world);
             MusicDevCommands.Register(line);
+            MapDevCommands.Register(line, world);
             UiSampleDevTools.Register(line);
             if (!go.TryGetComponent<SkillDebugView>(out var skills)) skills = go.AddComponent<SkillDebugView>();
             skills.Use(world);

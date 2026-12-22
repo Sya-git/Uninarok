@@ -7,7 +7,7 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 37,,1,Quad,texture/effect/_authored/incagility/streak.quad,,400,1000,,3,,1,,,,Lead,1,the table's delayOffset 400; alpha 0.75 there (the entry holds 1)
 37,,2,Quad,texture/effect/_authored/incagility/streak.quad,,,1000,,10,,1,,,,Lead,1,
 37,,3,Quad,texture/effect/_authored/incagility/arrow.quad,effect/ef_incagility.wav,,1000,,,,1,,,,Lead,1,
-51,,0,Quad,texture/effect/_authored/coldhit/ice.quad,_hit_fist3.wav,,140,,9,0,1,,,,Lead,1,the table's live part is only the sound (_hit_fist3 or _hit_fist4 at random per play); the ice quad is its commented-out block
+51,,0,Sound,,_hit_fist3.wav,,,,1,,1,,,,Lead,1,the table's live part is only the sound (_hit_fist3 or _hit_fist4 at random per play); the ice quad (ice.tga with 9 duplicates over 140 ms) is a commented-out block in roBrowserLegacy EffectTable.js entry 51 (EF_COLDHIT) so it is not authored; the opaque alpha-blended quad it made was wrong (the shards and smoke of the client come with PLAN-0014 D56 and T23.5)
 321,,0,Cylinder,texture/effect/_authored/warp_portal/ring_outer.cylinder,,,4000,1,4,1000,1,,,,Lead,1,warp portal ground unit; repeats until removed
 321,,1,Cylinder,texture/effect/_authored/warp_portal/ring_inner.cylinder,,,4000,1,4,1000,1,,,,Lead,1,
 321,,2,Quad,texture/effect/_authored/warp_portal/sparkle.quad,,,1000,1,5,300,1,,,,Lead,1,

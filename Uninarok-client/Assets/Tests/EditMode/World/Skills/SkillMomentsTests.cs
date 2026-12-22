@@ -238,6 +238,7 @@ namespace Uninarok.World.Tests
             public int Starts, Next = 1;
             public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop) { Starts++; return Next++; }
             public void Stop(int token) { }
+            public void Seek(int token, float seconds) { }
             public bool UsesHits(string asset) => false;
             public bool TryGetHitTime(int token, int hit, out float seconds) { seconds = 0f; return false; }
         }

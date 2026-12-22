@@ -1,15 +1,18 @@
 using System;
+using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using Uninarok.CameraRig;
 using Uninarok.Catalog;
 using Uninarok.Map;
+using Uninarok.MapLife;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
 using Uninarok.Units;
 using Uninarok.Audio;
 using Uninarok.Effects;
 using Uninarok.SkillData;
+using UnityEngine.Rendering;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Uninarok.World.View
@@ -41,6 +44,10 @@ namespace Uninarok.World.View
         public KeyBindings Keys { get; set; }
         [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
         public EffectSettings Effects;
+        [Tooltip("Valores do clima do mapa (SPEC-0006 FR-19 a FR-22; Assets/Data/Map/MapWeatherSettings.asset); sem eles o clima não aparece.")]
+        public MapWeatherSettings MapWeather;
+        [Tooltip("Perfil de pós-processamento da noite (SPEC-0006 FR-23; Assets/Data/Map/NightProfile.asset); sem ele a noite não escurece.")]
+        public VolumeProfile NightProfile;
 
         /// <summary>The skills' part of a frame: own use, timeline, effects and markers (SPEC-0015 FR-15).</summary>
         internal static readonly ProfilerMarker SkillsMarker = new ProfilerMarker("World.Skills");
@@ -59,12 +66,14 @@ namespace Uninarok.World.View
         AsyncOperationHandle<EffectCatalog> _effectLoad;
         AsyncOperationHandle<SpriteCatalog> _effectSpriteLoad;
         EffectCatalog _effectCatalog;
+        EffectMaterials _mapLifeMaterials;   // materiais dos emissores, do clima e das nuvens (SPEC-0006), com o shader no build
         SkillEffectPlayer _skillEffects;
         SkillUnitMarkers _skillMarkers;
         CastBarOverlay _castBars;
         Material _markerMaterial;
         bool _skillsUsed;
         MapData _map;
+        IReadOnlyList<MapEffectMarker> _effectMarkers;
         bool _mapReady;        // a model runs, with or without a map to show it on
         int _loads;
         bool _ownsAssets;
@@ -114,7 +123,7 @@ namespace Uninarok.World.View
         }
 
         // O EffectSystem só toca depois de receber catálogo e configurações; os efeitos de skill pedidos antes são descartados.
-        void LoadEffects()
+        internal void LoadEffects()
         {
             if (Effects == null)
             {
@@ -146,8 +155,25 @@ namespace Uninarok.World.View
                 }
                 _effectCatalog = catalog;
                 EffectSystem.Catalog = catalog;
+                ConfigureMapLife(catalog);
             };
         }
+
+        // SPEC-0006 (T15.8, T17.10): os emissores, o clima e as nuvens usam os materiais e as texturas do catálogo de efeitos; a
+        // Configure é o que põe o shader no build. Antes do catálogo eles usam materiais próprios e o disco macio.
+        void ConfigureMapLife(EffectCatalog catalog)
+        {
+            _mapLifeMaterials?.Dispose();
+            _mapLifeMaterials = new EffectMaterials(Effects);
+            var textures = MapEmitters.CatalogTextures(catalog);
+            MapEmitters.Configure(_mapLifeMaterials, textures);
+            MapWeatherVolume.Configure(_mapLifeMaterials, textures);
+            MapCloudField.ConfigureRuntime(_mapLifeMaterials, textures);
+        }
+
+        void OnMapEffectRequested(uint unitId, int effectId) => _presenter?.Life?.OnMapEffect(unitId, effectId);
+
+        void OnNightChanged(bool night) => _presenter?.Life?.OnNightChanged(night);
 
         internal void Connect(INetworkClient client, NetworkFlow flow, IClock clock)
         {
@@ -157,6 +183,8 @@ namespace Uninarok.World.View
             // Before this component listens: the session ends the old world first.
             Session = new WorldSession(client, flow, Clock, Settings);
             Session.UseOptions(Options);
+            Session.MapEffectRequested += OnMapEffectRequested;
+            Session.NightChanged += OnNightChanged;
             if (Combat != null)
             {
                 Session.UseCombat(Combat);
@@ -188,7 +216,7 @@ namespace Uninarok.World.View
         }, SpriteCatalogCategory.GroundItems);
 
         // SPEC-0015 FR-1, FR-13 (PLAN-0015 4.9): the data comes by Addressables; without it the model still runs.
-        void LoadSkills()
+        internal void LoadSkills()
         {
             if (Skills == null)
             {
@@ -231,6 +259,12 @@ namespace Uninarok.World.View
             _skillEffects?.Dispose();
             _skillEffects = new SkillEffectPlayer(transform, stage);
             Session.UseSkillView(_skillEffects, stage);
+            // SPEC-0006 FR-16 (portais), FR-18 a FR-24 (clima, noite, fogos): fogo só toca se o id está na tabela de efeitos.
+            var db = _skillDb;
+            _presenter.Life = new MapLifeBinder(Session.SkillTimeline.Moments, () => Clock.Now, db != null ? id => db.TryGetEffect(id, out _) : null,
+                effectDurationMs: db != null ? id => EffectDurationMs(db, id) : null);
+            _presenter.Life.UseWeather(MapWeather, NightProfile, transform, () => UnitSystem.Camera);
+            if (_map != null) _presenter.Life.OnMapLoaded(_map, _effectMarkers); // o mapa chegou antes das skills: o céu e os efeitos nascem agora
             var shader = Combat != null ? Combat.OverlayShader : null;
             _skillMarkers?.Dispose();
             _skillMarkers = null;
@@ -296,16 +330,39 @@ namespace Uninarok.World.View
                 if (result == MapSceneLoader.Result.MissingScene) Debug.LogWarning($"[World] map '{MapName}' has no converted scene, or it is not registered (Tools/Ragnarok/Register Map Scenes): it is tracked but not shown");
                 else if (result == MapSceneLoader.Result.Failed) Debug.LogWarning($"[World] the scene of map '{MapName}' could not be loaded: it is tracked but not shown");
 
-                CompleteMap(result == MapSceneLoader.Result.Loaded ? root.Data : null);
+                bool loaded = result == MapSceneLoader.Result.Loaded;
+                CompleteMap(loaded ? root.Data : null, loaded ? root.GetComponentsInChildren<MapEffectMarker>(true) : null);
                 _flow.MapLoaded();
             });
         }
 
+        // Duração do efeito em ms quando todas as partes acabam sozinhas; 0 se alguma parte (fora o som) só acaba com o grupo (PLAN-0006 D41).
+        static int EffectDurationMs(SkillDatabase db, int id)
+        {
+            if (!db.TryGetEffect(id, out var entry)) return 0;
+            var parts = db.Parts(entry);
+            int end = 0;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var part = parts.Array[parts.Offset + i];
+                if (part.Kind == EffectPartKind.Sound) continue;
+                if (part.DurationMs <= 0) return 0;
+                int copies = Mathf.Max(1, (int)part.Duplicates);
+                end = Mathf.Max(end, part.DelayMs + (copies - 1) * Mathf.Max(0, part.DuplicateIntervalMs) + part.DurationMs);
+            }
+            return end;
+        }
+
         // Fim do carregamento; mapa nulo: sem cena para mostrar.
-        internal void CompleteMap(MapData map)
+        internal void CompleteMap(MapData map, IReadOnlyList<MapEffectMarker> effectMarkers = null)
         {
             _map = map;
+            _effectMarkers = effectMarkers;
+            if (_map != null) MapBackdrop.Apply(UnitSystem.Camera, _map.Settings); // fundo preto ou BG_Color (FR-34)
+            if (_map != null) MapEmitters.Build(_map, transform); // emissores do effecttool (FR-29); o clima só nasce com pedido
             Session?.BeginMap(_map);
+            // Depois do BeginMap: ele limpa os grupos de efeito do SkillTimeline, e o grupo dos efeitos do RSW nasce aqui (FR-17).
+            if (_map != null) _presenter?.Life?.OnMapLoaded(_map, _effectMarkers); // céu do mapskydata (FR-30) e efeitos do RSW (FR-17)
             _mapReady = true;
             if (_map != null && _presenter != null) ShowMap();
             MapChanged?.Invoke(_map);
@@ -332,10 +389,14 @@ namespace Uninarok.World.View
         {
             if (CameraRig != null) CameraRig.Follow = null;
             _presenter?.ReleaseAll();
+            _presenter?.Life?.Leave(); // SPEC-0006 FR-16, FR-18 a FR-24: portais, clima, noite e emissores acabam com o mapa
+            MapEmitters.Clear();       // sem binder (skills ainda não carregadas) os emissores também saem
             if (_presenter != null) _presenter.Map = null;
             if (_overlay != null) _overlay.Clear();
             if (_castBars != null) _castBars.Clear();
+            MapBackdrop.Reset(UnitSystem.Camera);
             _map = null;
+            _effectMarkers = null;
             if (!_mapReady) return;
             _mapReady = false;
             MapChanged?.Invoke(null);
@@ -391,11 +452,22 @@ namespace Uninarok.World.View
                     if (_map != null) _skillMarkers?.Refresh();
                 }
             }
+            if (_map != null) _presenter?.Life?.Tick(Time.deltaTime, UnitSystem.Camera, CameraRig != null ? CameraRig.Target : Vector3.zero, _map.CellSize);
         }
 
         void OnDestroy()
         {
             Options.Changed -= ApplyViewOptions;
+            if (Session != null)
+            {
+                Session.MapEffectRequested -= OnMapEffectRequested;
+                Session.NightChanged -= OnNightChanged;
+            }
+            _presenter?.Life?.Leave();
+            MapEmitters.Configure(null, null);
+            MapWeatherVolume.Configure(null, null);
+            MapCloudField.ConfigureRuntime(null, null);
+            _mapLifeMaterials?.Dispose();
             // O EffectSystem é dono do catálogo que recebe: tirar o nosso o libera (outro que o tenha trocado já o liberou).
             if (_effectCatalog != null && ReferenceEquals(EffectSystem.Catalog, _effectCatalog)) EffectSystem.Catalog = null;
             if (_effectEntities != null && ReferenceEquals(EffectSystem.Entities, _effectEntities)) EffectSystem.Entities = null;

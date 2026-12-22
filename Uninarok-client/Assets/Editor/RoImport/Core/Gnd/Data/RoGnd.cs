@@ -19,6 +19,8 @@ namespace Uninarok.RoImport.Core.Gnd
         public IReadOnlyList<RoGndTile> Tiles = Array.Empty<RoGndTile>();
         /// <summary><c>Width * Height</c> entries; the cube at (column, row) is at <see cref="IndexOf"/>.</summary>
         public IReadOnlyList<RoGndCube> Cubes = Array.Empty<RoGndCube>();
+        /// <summary>Os blocos de água do GND 1.8 e 1.9 (PLAN-0006 4.11); nulo quando o GND não tem o bloco, <c>Zones</c> vazio quando não tem zonas.</summary>
+        public RoGndWater Water;
 
         /// <summary>The cube index of (column, row): <c>row * Width + column</c> (PLAN-0004 4.1, FR-4).</summary>
         public int IndexOf(int column, int row) => row * Width + column;

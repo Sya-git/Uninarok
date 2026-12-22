@@ -39,12 +39,13 @@ namespace Uninarok.RoImport.Core.Rsw
 
         /// <summary>
         /// The rules row of an RSW version; false when the table has none (reported as
-        /// <see cref="Results.RoIssueCode.UnsupportedRswVersion"/> by the converter). Only 2.1 is verified (T0.2: every
-        /// reference map is 2.1); no other row is guessed.
+        /// <see cref="Results.RoIssueCode.UnsupportedRswVersion"/> by the converter). Decisão D37 (PLAN-0006): toda versão
+        /// 2.x (2.0 a 2.7) usa <see cref="V1"/>; só a 2.1 foi conferida (T0.2), o posicionamento das outras não. As versões
+        /// 1.x e 3.x seguem recusadas.
         /// </summary>
         public static bool TryGet(int versionMajor, int versionMinor, out RoRswRules rules)
         {
-            if (versionMajor == 2 && versionMinor == 1)
+            if (versionMajor == 2 && versionMinor >= 0 && versionMinor <= 7)
             {
                 rules = V1;
                 return true;
